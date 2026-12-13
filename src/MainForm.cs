@@ -1,0 +1,626 @@
+using System;
+using System.Collections.Generic;
+using System.Drawing;
+using System.IO;
+using System.Reflection;
+using System.Runtime.InteropServices;
+using System.Text;
+using System.Threading;
+using System.Threading.Tasks;
+using System.Web.Script.Serialization;
+using System.Windows.Forms;
+using Microsoft.Web.WebView2.Core;
+using Microsoft.Web.WebView2.WinForms;
+
+namespace DualPaneFinder
+{
+    public class MainForm : Form
+    {
+        private WebView2 _webView;
+        private readonly FileService _fileService;
+        private readonly JavaScriptSerializer _json;
+        private readonly Dictionary<string, CancellationTokenSource> _runningJobs = new Dictionary<string, CancellationTokenSource>();
+        private readonly object _opLock = new object();
+        private volatile bool _isMaximized = true;
+
+        #region Win32 Frameless Window Interop
+
+        private const int WM_NCCALCSIZE = 0x0083;
+        private const int WM_NCLBUTTONDOWN = 0x00A1;
+        private const int HTCAPTION = 0x02;
+        private const int SM_CXSIZEFRAME = 32;
+        private const int SM_CYSIZEFRAME = 33;
+        private const int SM_CXPADDEDBORDER = 92;
+
+        [StructLayout(LayoutKind.Sequential)]
+        private struct RECT
+        {
+            public int Left, Top, Right, Bottom;
+        }
+
+        [StructLayout(LayoutKind.Sequential)]
+        private struct NCCALCSIZE_PARAMS
+        {
+            public RECT rgrc0;
+            public RECT rgrc1;
+            public RECT rgrc2;
+            public IntPtr lppos;
+        }
+
+        [DllImport("user32.dll")]
+        private static extern bool ReleaseCapture();
+
+        [DllImport("user32.dll")]
+        private static extern IntPtr SendMessage(IntPtr hWnd, int msg, int wParam, int lParam);
+
+        [DllImport("user32.dll")]
+        private static extern int GetSystemMetrics(int nIndex);
+
+        [DllImport("dwmapi.dll")]
+        private static extern int DwmSetWindowAttribute(IntPtr hwnd, int attr, ref int attrValue, int attrSize);
+
+        private const int DWMWA_WINDOW_CORNER_PREFERENCE = 33;
+        private const int DWMWCP_ROUND = 2;
+
+        #endregion
+
+        public MainForm()
+        {
+            _fileService = new FileService();
+            _json = new JavaScriptSerializer();
+            _json.MaxJsonLength = int.MaxValue;
+
+            Text = "DualPane — 듀얼 파일 탐색기";
+            StartPosition = FormStartPosition.CenterScreen;
+            Size = new Size(1340, 860);
+            MinimumSize = new Size(920, 620);
+            BackColor = Color.FromArgb(249, 250, 247);
+            FormBorderStyle = FormBorderStyle.Sizable;
+            WindowState = FormWindowState.Maximized;
+
+            try
+            {
+                Icon = Icon.ExtractAssociatedIcon(Application.ExecutablePath);
+            }
+            catch { }
+
+            _webView = new WebView2();
+            _webView.Dock = DockStyle.Fill;
+            _webView.DefaultBackgroundColor = Color.FromArgb(249, 250, 247);
+            Controls.Add(_webView);
+
+            Load += OnFormLoad;
+            Resize += OnFormResize;
+            FormClosing += OnFormClosing;
+        }
+
+        protected override void OnHandleCreated(EventArgs e)
+        {
+            base.OnHandleCreated(e);
+            try
+            {
+                int pref = DWMWCP_ROUND;
+                DwmSetWindowAttribute(Handle, DWMWA_WINDOW_CORNER_PREFERENCE, ref pref, sizeof(int));
+            }
+            catch { }
+        }
+
+        protected override void WndProc(ref Message m)
+        {
+            if (m.Msg == WM_NCCALCSIZE && m.WParam != IntPtr.Zero)
+            {
+                if (WindowState == FormWindowState.Maximized)
+                {
+                    int pad = GetSystemMetrics(SM_CXPADDEDBORDER);
+                    int fx = GetSystemMetrics(SM_CXSIZEFRAME) + pad;
+                    int fy = GetSystemMetrics(SM_CYSIZEFRAME) + pad;
+                    NCCALCSIZE_PARAMS nc = (NCCALCSIZE_PARAMS)Marshal.PtrToStructure(m.LParam, typeof(NCCALCSIZE_PARAMS));
+                    nc.rgrc0.Left += fx;
+                    nc.rgrc0.Top += fy;
+                    nc.rgrc0.Right -= fx;
+                    nc.rgrc0.Bottom -= fy;
+                    Marshal.StructureToPtr(nc, m.LParam, false);
+                }
+                m.Result = IntPtr.Zero;
+                return;
+            }
+            base.WndProc(ref m);
+        }
+
+        private async void OnFormLoad(object sender, EventArgs e)
+        {
+            try
+            {
+                string userDataDir = Path.Combine(
+                    Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+                    "DualPaneFinder",
+                    "WebView2");
+                Directory.CreateDirectory(userDataDir);
+
+                CoreWebView2Environment env = await CoreWebView2Environment.CreateAsync(null, userDataDir);
+                await _webView.EnsureCoreWebView2Async(env);
+
+                CoreWebView2Settings settings = _webView.CoreWebView2.Settings;
+                settings.AreDefaultContextMenusEnabled = false;
+                settings.AreDevToolsEnabled = false;
+                settings.IsStatusBarEnabled = false;
+                settings.AreBrowserAcceleratorKeysEnabled = false;
+                settings.IsZoomControlEnabled = false;
+
+                _webView.CoreWebView2.WebMessageReceived += OnWebMessageReceived;
+
+                string html = ReadEmbeddedResource("DualPaneFinder.index.html");
+                _webView.NavigateToString(html);
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show(
+                    "WebView2 초기화에 실패했습니다.\nMicrosoft Edge WebView2 런타임이 설치되어 있는지 확인하세요.\n\n상세 오류: " + ex.Message,
+                    "DualPane — 오류",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Error);
+                Close();
+            }
+        }
+
+        private void OnFormResize(object sender, EventArgs e)
+        {
+            bool isMax = WindowState == FormWindowState.Maximized;
+            _isMaximized = isMax;
+            PostEvent("windowState", new Dictionary<string, object>
+            {
+                { "maximized", isMax }
+            });
+        }
+
+        private void OnFormClosing(object sender, FormClosingEventArgs e)
+        {
+            CancelAllOperations();
+        }
+
+        private void OnWebMessageReceived(object sender, CoreWebView2WebMessageReceivedEventArgs e)
+        {
+            try
+            {
+                Dictionary<string, object> msg = _json.Deserialize<Dictionary<string, object>>(e.WebMessageAsJson);
+                if (msg == null) return;
+
+                string action = GetString(msg, "action");
+                string id = GetString(msg, "id");
+                Dictionary<string, object> payload = msg.ContainsKey("payload")
+                    ? msg["payload"] as Dictionary<string, object>
+                    : null;
+
+                if (string.IsNullOrEmpty(action)) return;
+
+                // Direct window commands (must run on UI thread)
+                if (action == "windowDrag")
+                {
+                    ReleaseCapture();
+                    SendMessage(Handle, WM_NCLBUTTONDOWN, HTCAPTION, 0);
+                    return;
+                }
+                if (action == "windowMinimize")
+                {
+                    WindowState = FormWindowState.Minimized;
+                    return;
+                }
+                if (action == "windowToggleMaximize")
+                {
+                    WindowState = WindowState == FormWindowState.Maximized
+                        ? FormWindowState.Normal
+                        : FormWindowState.Maximized;
+                    return;
+                }
+                if (action == "windowClose")
+                {
+                    Close();
+                    return;
+                }
+                if (action == "saveTheme")
+                {
+                    _fileService.SaveTheme(GetString(payload, "theme"));
+                    return;
+                }
+                if (action == "saveTabs")
+                {
+                    SaveTabsFromPayload(payload);
+                    return;
+                }
+                if (action == "cancelOperation" || action == "cancelJob")
+                {
+                    string jid = GetString(payload, "jobId");
+                    if (!string.IsNullOrEmpty(jid)) CancelJob(jid);
+                    else CancelAllOperations();
+                    return;
+                }
+                if (action == "copyText")
+                {
+                    string txt = GetString(payload, "text");
+                    if (!string.IsNullOrEmpty(txt)) Clipboard.SetText(txt);
+                    SendResponse(id, true, new Dictionary<string, object>(), null);
+                    return;
+                }
+
+                // Async RPC operations
+                HandleRpcAsync(id, action, payload);
+            }
+            catch { }
+        }
+
+        private async void HandleRpcAsync(string id, string action, Dictionary<string, object> payload)
+        {
+            try
+            {
+                object data = await Task.Run(delegate()
+                {
+                    return DispatchAction(action, payload);
+                });
+                SendResponse(id, true, data, null);
+            }
+            catch (Exception ex)
+            {
+                SendResponse(id, false, null, ex.Message);
+            }
+        }
+
+        private object DispatchAction(string action, Dictionary<string, object> payload)
+        {
+            if (action == "init")
+            {
+                List<SavedTabState> initialTabs = _fileService.GetInitialTabs();
+                int activeIdx = _fileService.Settings.activeTabIndex;
+                if (activeIdx < 0 || activeIdx >= initialTabs.Count) activeIdx = 0;
+                return new Dictionary<string, object>
+                {
+                    { "drives", _fileService.GetDrives() },
+                    { "quickFolders", _fileService.GetQuickFolders() },
+                    { "networkPaths", _fileService.Settings.networkPaths },
+                    { "favoriteFolders", _fileService.Settings.favoriteFolders },
+                    { "theme", _fileService.Settings.theme },
+                    { "maximized", _isMaximized },
+                    { "tabs", initialTabs },
+                    { "activeTabIndex", activeIdx },
+                    { "defaultLeftPath", _fileService.GetDefaultLeftPath() },
+                    { "defaultRightPath", _fileService.GetDefaultRightPath(_fileService.GetDefaultLeftPath()) }
+                };
+            }
+
+            if (action == "getDrives")
+            {
+                return new Dictionary<string, object>
+                {
+                    { "drives", _fileService.GetDrives() },
+                    { "quickFolders", _fileService.GetQuickFolders() },
+                    { "networkPaths", _fileService.Settings.networkPaths }
+                };
+            }
+
+            if (action == "listDirectory")
+            {
+                string path = GetString(payload, "path");
+                string pane = GetString(payload, "pane");
+                DirectoryListingResult listing = _fileService.ListDirectory(path);
+                if (!string.IsNullOrEmpty(pane))
+                {
+                    _fileService.RememberPanePath(pane, listing.path);
+                }
+                return listing;
+            }
+
+            if (action == "addNetworkPath")
+            {
+                string alias = GetString(payload, "alias");
+                string path = GetString(payload, "path");
+                List<NetworkPathEntry> list = _fileService.AddNetworkPath(alias, path);
+                return new Dictionary<string, object> { { "networkPaths", list } };
+            }
+
+            if (action == "removeNetworkPath")
+            {
+                string path = GetString(payload, "path");
+                List<NetworkPathEntry> list = _fileService.RemoveNetworkPath(path);
+                return new Dictionary<string, object> { { "networkPaths", list } };
+            }
+
+            if (action == "addFavoriteFolder")
+            {
+                string name = GetString(payload, "name");
+                string path = GetString(payload, "path");
+                List<FavoriteFolderEntry> list = _fileService.AddFavoriteFolder(name, path);
+                return new Dictionary<string, object> { { "favoriteFolders", list } };
+            }
+
+            if (action == "removeFavoriteFolder")
+            {
+                string path = GetString(payload, "path");
+                List<FavoriteFolderEntry> list = _fileService.RemoveFavoriteFolder(path);
+                return new Dictionary<string, object> { { "favoriteFolders", list } };
+            }
+
+            if (action == "scheduleShutdown")
+            {
+                int seconds = 15;
+                if (payload != null && payload.ContainsKey("seconds") && payload["seconds"] != null)
+                {
+                    try { seconds = Convert.ToInt32(payload["seconds"]); } catch { }
+                }
+                _fileService.ScheduleSystemShutdown(seconds);
+                return new Dictionary<string, object> { { "scheduled", true }, { "seconds", seconds } };
+            }
+
+            if (action == "cancelShutdown")
+            {
+                _fileService.CancelSystemShutdown();
+                return new Dictionary<string, object> { { "cancelled", true } };
+            }
+
+            if (action == "createFolder")
+            {
+                _fileService.CreateFolder(GetString(payload, "parentPath"), GetString(payload, "name"));
+                return new Dictionary<string, object> { { "ok", true } };
+            }
+
+            if (action == "renameItem")
+            {
+                _fileService.RenameItem(GetString(payload, "path"), GetString(payload, "newName"));
+                return new Dictionary<string, object> { { "ok", true } };
+            }
+
+            if (action == "openItem")
+            {
+                _fileService.OpenItem(GetString(payload, "path"));
+                return new Dictionary<string, object> { { "ok", true } };
+            }
+
+            if (action == "revealInExplorer")
+            {
+                _fileService.RevealInExplorer(GetString(payload, "path"));
+                return new Dictionary<string, object> { { "ok", true } };
+            }
+
+            if (action == "checkConflicts")
+            {
+                List<string> sources = GetStringList(payload, "sources");
+                string destDir = GetString(payload, "destinationDir");
+                return new Dictionary<string, object>
+                {
+                    { "conflicts", _fileService.CheckConflicts(sources, destDir) }
+                };
+            }
+
+            if (action == "copyItems" || action == "moveItems")
+            {
+                string jobId = GetString(payload, "jobId");
+                if (string.IsNullOrEmpty(jobId)) jobId = "job_" + Guid.NewGuid().ToString("N");
+                List<string> sources = GetStringList(payload, "sources");
+                string destDir = GetString(payload, "destinationDir");
+                string conflictMode = GetString(payload, "conflictMode");
+                if (string.IsNullOrEmpty(conflictMode)) conflictMode = "rename";
+
+                CancellationToken token = BeginJob(jobId);
+                try
+                {
+                    return _fileService.TransferItems(
+                        sources,
+                        destDir,
+                        action == "moveItems",
+                        conflictMode,
+                        token,
+                        delegate(ProgressPayload p)
+                        {
+                            p.jobId = jobId;
+                            PostEvent("progress", p);
+                        });
+                }
+                finally
+                {
+                    EndJob(jobId);
+                }
+            }
+
+            if (action == "deleteItems")
+            {
+                string jobId = GetString(payload, "jobId");
+                if (string.IsNullOrEmpty(jobId)) jobId = "job_" + Guid.NewGuid().ToString("N");
+                List<string> paths = GetStringList(payload, "paths");
+                bool recycleBin = GetBool(payload, "recycleBin", true);
+
+                CancellationToken token = BeginJob(jobId);
+                try
+                {
+                    return _fileService.DeleteItems(
+                        paths,
+                        recycleBin,
+                        token,
+                        delegate(ProgressPayload p)
+                        {
+                            p.jobId = jobId;
+                            PostEvent("progress", p);
+                        });
+                }
+                finally
+                {
+                    EndJob(jobId);
+                }
+            }
+
+            throw new NotSupportedException("지원하지 않는 작업입니다: " + action);
+        }
+
+        private CancellationToken BeginJob(string jobId)
+        {
+            lock (_opLock)
+            {
+                CancellationTokenSource cts = new CancellationTokenSource();
+                _runningJobs[jobId] = cts;
+                return cts.Token;
+            }
+        }
+
+        private void EndJob(string jobId)
+        {
+            lock (_opLock)
+            {
+                CancellationTokenSource cts;
+                if (_runningJobs.TryGetValue(jobId, out cts))
+                {
+                    _runningJobs.Remove(jobId);
+                    try { cts.Dispose(); } catch { }
+                }
+            }
+        }
+
+        private void CancelJob(string jobId)
+        {
+            lock (_opLock)
+            {
+                CancellationTokenSource cts;
+                if (_runningJobs.TryGetValue(jobId, out cts))
+                {
+                    try { cts.Cancel(); } catch { }
+                }
+            }
+        }
+
+        private void CancelAllOperations()
+        {
+            lock (_opLock)
+            {
+                foreach (KeyValuePair<string, CancellationTokenSource> kv in _runningJobs)
+                {
+                    try { kv.Value.Cancel(); } catch { }
+                }
+            }
+        }
+
+        private void SendResponse(string id, bool ok, object data, string error)
+        {
+            if (string.IsNullOrEmpty(id)) return;
+            Dictionary<string, object> envelope = new Dictionary<string, object>
+            {
+                { "type", "response" },
+                { "id", id },
+                { "ok", ok },
+                { "data", data },
+                { "error", error }
+            };
+            PostJson(envelope);
+        }
+
+        private void PostEvent(string eventType, object data)
+        {
+            Dictionary<string, object> envelope = new Dictionary<string, object>
+            {
+                { "type", eventType },
+                { "data", data }
+            };
+            PostJson(envelope);
+        }
+
+        private void PostJson(object obj)
+        {
+            if (IsDisposed || _webView == null || _webView.IsDisposed) return;
+            string payload = _json.Serialize(obj);
+            if (InvokeRequired)
+            {
+                try
+                {
+                    BeginInvoke((Action)delegate()
+                    {
+                        if (!IsDisposed && _webView != null && _webView.CoreWebView2 != null)
+                            _webView.CoreWebView2.PostWebMessageAsJson(payload);
+                    });
+                }
+                catch { }
+            }
+            else if (_webView.CoreWebView2 != null)
+            {
+                _webView.CoreWebView2.PostWebMessageAsJson(payload);
+            }
+        }
+
+        private void SaveTabsFromPayload(Dictionary<string, object> payload)
+        {
+            if (payload == null) return;
+            List<SavedTabState> list = new List<SavedTabState>();
+            System.Collections.IEnumerable rawTabs = payload.ContainsKey("tabs") ? payload["tabs"] as System.Collections.IEnumerable : null;
+            if (rawTabs != null)
+            {
+                foreach (object o in rawTabs)
+                {
+                    Dictionary<string, object> td = o as Dictionary<string, object>;
+                    if (td == null) continue;
+                    list.Add(new SavedTabState
+                    {
+                        leftPath = GetString(td, "leftPath"),
+                        rightPath = GetString(td, "rightPath"),
+                        activePane = GetString(td, "activePane")
+                    });
+                }
+            }
+            int activeIdx = 0;
+            if (payload.ContainsKey("activeTabIndex") && payload["activeTabIndex"] != null)
+            {
+                try { activeIdx = Convert.ToInt32(payload["activeTabIndex"]); } catch { }
+            }
+            if (list.Count > 0)
+            {
+                _fileService.SaveTabs(list, activeIdx);
+            }
+        }
+
+        private static string GetString(Dictionary<string, object> dict, string key)
+        {
+            if (dict == null || !dict.ContainsKey(key) || dict[key] == null) return "";
+            return Convert.ToString(dict[key]);
+        }
+
+        private static bool GetBool(Dictionary<string, object> dict, string key, bool defaultVal)
+        {
+            if (dict == null || !dict.ContainsKey(key) || dict[key] == null) return defaultVal;
+            try { return Convert.ToBoolean(dict[key]); }
+            catch { return defaultVal; }
+        }
+
+        private static List<string> GetStringList(Dictionary<string, object> dict, string key)
+        {
+            List<string> list = new List<string>();
+            if (dict == null || !dict.ContainsKey(key) || dict[key] == null) return list;
+            object[] arr = dict[key] as object[];
+            if (arr != null)
+            {
+                for (int i = 0; i < arr.Length; i++)
+                {
+                    if (arr[i] != null) list.Add(Convert.ToString(arr[i]));
+                }
+            }
+            else
+            {
+                System.Collections.ArrayList al = dict[key] as System.Collections.ArrayList;
+                if (al != null)
+                {
+                    for (int i = 0; i < al.Count; i++)
+                    {
+                        if (al[i] != null) list.Add(Convert.ToString(al[i]));
+                    }
+                }
+            }
+            return list;
+        }
+
+        private static string ReadEmbeddedResource(string resourceName)
+        {
+            Assembly asm = Assembly.GetExecutingAssembly();
+            using (Stream stream = asm.GetManifestResourceStream(resourceName))
+            {
+                if (stream == null)
+                    throw new InvalidOperationException("내장 리소스를 찾을 수 없습니다: " + resourceName);
+                using (StreamReader reader = new StreamReader(stream, Encoding.UTF8))
+                {
+                    return reader.ReadToEnd();
+                }
+            }
+        }
+    }
+}

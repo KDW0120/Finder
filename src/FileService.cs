@@ -1,0 +1,1421 @@
+using System;
+using System.Collections.Generic;
+using System.Diagnostics;
+using System.IO;
+using System.Runtime.InteropServices;
+using System.Text;
+using System.Threading;
+using System.Web.Script.Serialization;
+using Microsoft.VisualBasic.FileIO;
+using Microsoft.Win32;
+
+namespace DualPaneFinder
+{
+    public class FileService
+    {
+        private readonly string _settingsPath;
+        private readonly JavaScriptSerializer _json;
+        private AppSettings _settings;
+
+        public FileService()
+        {
+            _json = new JavaScriptSerializer();
+            _json.MaxJsonLength = int.MaxValue;
+            string appDir = Path.Combine(
+                Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
+                "DualPaneFinder");
+            Directory.CreateDirectory(appDir);
+            _settingsPath = Path.Combine(appDir, "settings.json");
+            _settings = LoadSettings();
+        }
+
+        #region Win32 P/Invoke
+
+        [DllImport("kernel32.dll", SetLastError = true, CharSet = CharSet.Unicode)]
+        [return: MarshalAs(UnmanagedType.Bool)]
+        private static extern bool GetDiskFreeSpaceEx(
+            string lpDirectoryName,
+            out ulong lpFreeBytesAvailable,
+            out ulong lpTotalNumberOfBytes,
+            out ulong lpTotalNumberOfFreeBytes);
+
+        [StructLayout(LayoutKind.Sequential, CharSet = CharSet.Unicode)]
+        private struct SHARE_INFO_1
+        {
+            public string shi1_netname;
+            public uint shi1_type;
+            public string shi1_remark;
+        }
+
+        [DllImport("netapi32.dll", CharSet = CharSet.Unicode)]
+        private static extern int NetShareEnum(
+            string ServerName,
+            int level,
+            ref IntPtr bufPtr,
+            uint prefmaxlen,
+            ref int entriesread,
+            ref int totalentries,
+            ref int resume_handle);
+
+        [DllImport("netapi32.dll")]
+        private static extern int NetApiBufferFree(IntPtr Buffer);
+
+        [DllImport("shell32.dll", CharSet = CharSet.Unicode)]
+        private static extern int SHGetKnownFolderPath(
+            [MarshalAs(UnmanagedType.LPStruct)] Guid rfid,
+            uint dwFlags,
+            IntPtr hToken,
+            out IntPtr pszPath);
+
+        private static readonly Guid FOLDERID_Downloads = new Guid("374DE290-123F-4565-9164-39C4925E467B");
+        private static readonly Guid FOLDERID_Desktop = new Guid("B4BFCC3A-DB2C-424C-B029-7FE99A87C641");
+        private static readonly Guid FOLDERID_Documents = new Guid("FDD39AD0-238F-46AF-ADB4-6C85480369C7");
+
+        private const uint MAX_PREFERRED_LENGTH = 0xFFFFFFFF;
+        private const uint STYPE_DISKTREE = 0;
+
+        #endregion
+
+        #region Settings
+
+        public AppSettings Settings { get { return _settings; } }
+
+        private AppSettings LoadSettings()
+        {
+            try
+            {
+                if (File.Exists(_settingsPath))
+                {
+                    string raw = File.ReadAllText(_settingsPath, Encoding.UTF8);
+                    AppSettings loaded = _json.Deserialize<AppSettings>(raw);
+                    if (loaded != null)
+                    {
+                        if (loaded.networkPaths == null) loaded.networkPaths = new List<NetworkPathEntry>();
+                        if (loaded.favoriteFolders == null) loaded.favoriteFolders = new List<FavoriteFolderEntry>();
+                        if (loaded.tabs == null) loaded.tabs = new List<SavedTabState>();
+                        if (string.IsNullOrEmpty(loaded.theme)) loaded.theme = "light";
+                        return loaded;
+                    }
+                }
+            }
+            catch { }
+            return new AppSettings();
+        }
+
+        public void SaveSettings()
+        {
+            try
+            {
+                string raw = _json.Serialize(_settings);
+                File.WriteAllText(_settingsPath, raw, new UTF8Encoding(false));
+            }
+            catch { }
+        }
+
+        public void SaveTheme(string theme)
+        {
+            _settings.theme = theme == "dark" ? "dark" : "light";
+            SaveSettings();
+        }
+
+        public void SaveTabs(List<SavedTabState> tabs, int activeTabIndex)
+        {
+            if (tabs == null) return;
+            _settings.tabs = tabs;
+            _settings.activeTabIndex = activeTabIndex;
+            if (activeTabIndex >= 0 && activeTabIndex < tabs.Count)
+            {
+                _settings.leftPath = tabs[activeTabIndex].leftPath;
+                _settings.rightPath = tabs[activeTabIndex].rightPath;
+            }
+            SaveSettings();
+        }
+
+        public string GetDefaultRootPath()
+        {
+            if (Directory.Exists("C:\\")) return "C:\\";
+            DriveInfo[] drives = DriveInfo.GetDrives();
+            for (int i = 0; i < drives.Length; i++)
+            {
+                if (drives[i].IsReady) return drives[i].RootDirectory.FullName;
+            }
+            return Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
+        }
+
+        public List<SavedTabState> GetInitialTabs()
+        {
+            string defaultPath = GetDefaultRootPath();
+            return new List<SavedTabState>
+            {
+                new SavedTabState
+                {
+                    leftPath = defaultPath,
+                    rightPath = defaultPath,
+                    activePane = "left"
+                }
+            };
+        }
+
+        public void RememberPanePath(string pane, string path)
+        {
+            if (string.IsNullOrEmpty(path)) return;
+            if (pane == "left") _settings.leftPath = path;
+            else if (pane == "right") _settings.rightPath = path;
+            SaveSettings();
+        }
+
+        public List<NetworkPathEntry> AddNetworkPath(string alias, string uncPath)
+        {
+            string normalized = NormalizePath(uncPath);
+            bool found = false;
+            for (int i = 0; i < _settings.networkPaths.Count; i++)
+            {
+                if (string.Equals(_settings.networkPaths[i].path, normalized, StringComparison.OrdinalIgnoreCase))
+                {
+                    _settings.networkPaths[i].alias = alias;
+                    found = true;
+                    break;
+                }
+            }
+            if (!found)
+            {
+                _settings.networkPaths.Add(new NetworkPathEntry { alias = alias, path = normalized });
+            }
+            SaveSettings();
+            return _settings.networkPaths;
+        }
+
+        public List<NetworkPathEntry> RemoveNetworkPath(string uncPath)
+        {
+            string normalized = NormalizePath(uncPath);
+            for (int i = _settings.networkPaths.Count - 1; i >= 0; i--)
+            {
+                if (string.Equals(_settings.networkPaths[i].path, normalized, StringComparison.OrdinalIgnoreCase) ||
+                    string.Equals(_settings.networkPaths[i].path, uncPath, StringComparison.OrdinalIgnoreCase))
+                {
+                    _settings.networkPaths.RemoveAt(i);
+                }
+            }
+            SaveSettings();
+            return _settings.networkPaths;
+        }
+
+        public List<FavoriteFolderEntry> AddFavoriteFolder(string name, string folderPath)
+        {
+            string normalized = NormalizePath(folderPath);
+            if (string.IsNullOrWhiteSpace(normalized)) return _settings.favoriteFolders;
+            string displayName = string.IsNullOrWhiteSpace(name) ? Path.GetFileName(normalized.TrimEnd('\\')) : name.Trim();
+            if (string.IsNullOrWhiteSpace(displayName)) displayName = normalized;
+
+            bool found = false;
+            for (int i = 0; i < _settings.favoriteFolders.Count; i++)
+            {
+                if (string.Equals(_settings.favoriteFolders[i].path, normalized, StringComparison.OrdinalIgnoreCase))
+                {
+                    _settings.favoriteFolders[i].name = displayName;
+                    found = true;
+                    break;
+                }
+            }
+            if (!found)
+            {
+                _settings.favoriteFolders.Add(new FavoriteFolderEntry { name = displayName, path = normalized });
+            }
+            SaveSettings();
+            return _settings.favoriteFolders;
+        }
+
+        public List<FavoriteFolderEntry> RemoveFavoriteFolder(string folderPath)
+        {
+            string normalized = NormalizePath(folderPath);
+            for (int i = _settings.favoriteFolders.Count - 1; i >= 0; i--)
+            {
+                if (string.Equals(_settings.favoriteFolders[i].path, normalized, StringComparison.OrdinalIgnoreCase) ||
+                    string.Equals(_settings.favoriteFolders[i].path, folderPath, StringComparison.OrdinalIgnoreCase))
+                {
+                    _settings.favoriteFolders.RemoveAt(i);
+                }
+            }
+            SaveSettings();
+            return _settings.favoriteFolders;
+        }
+
+        public void ScheduleSystemShutdown(int delaySeconds)
+        {
+            int sec = Math.Max(5, Math.Min(300, delaySeconds));
+            ProcessStartInfo psi = new ProcessStartInfo("shutdown.exe", string.Format("/s /t {0} /c \"DualPane 파일 작업이 완료되어 {0}초 후 시스템을 종료합니다.\"", sec));
+            psi.UseShellExecute = false;
+            psi.CreateNoWindow = true;
+            Process.Start(psi);
+        }
+
+        public void CancelSystemShutdown()
+        {
+            try
+            {
+                ProcessStartInfo psi = new ProcessStartInfo("shutdown.exe", "/a");
+                psi.UseShellExecute = false;
+                psi.CreateNoWindow = true;
+                Process.Start(psi);
+            }
+            catch { }
+        }
+
+        public string GetDefaultLeftPath()
+        {
+            return GetDefaultRootPath();
+        }
+
+        public string GetDefaultRightPath(string leftPath)
+        {
+            return GetDefaultRootPath();
+        }
+
+        #endregion
+
+        #region Drives & Directory Listing
+
+        public List<DriveEntry> GetDrives()
+        {
+            List<DriveEntry> result = new List<DriveEntry>();
+            DriveInfo[] drives = DriveInfo.GetDrives();
+            for (int i = 0; i < drives.Length; i++)
+            {
+                DriveInfo d = drives[i];
+                try
+                {
+                    if (!d.IsReady) continue;
+                    string letter = d.Name.TrimEnd('\\');
+                    string vol = d.VolumeLabel;
+                    string display;
+                    if (!string.IsNullOrWhiteSpace(vol))
+                    {
+                        display = string.Format("{0} ({1})", vol, letter);
+                    }
+                    else if (d.DriveType == DriveType.Fixed)
+                    {
+                        display = string.Format("로컬 디스크 ({0})", letter);
+                    }
+                    else if (d.DriveType == DriveType.Removable)
+                    {
+                        display = string.Format("이동식 디스크 ({0})", letter);
+                    }
+                    else if (d.DriveType == DriveType.Network)
+                    {
+                        display = string.Format("네트워크 드라이브 ({0})", letter);
+                    }
+                    else
+                    {
+                        display = string.Format("드라이브 ({0})", letter);
+                    }
+
+                    result.Add(new DriveEntry
+                    {
+                        path = d.RootDirectory.FullName,
+                        label = display,
+                        driveType = d.DriveType.ToString(),
+                        freeSpace = FormatBytes((ulong)Math.Max(0, d.AvailableFreeSpace))
+                    });
+                }
+                catch { }
+            }
+            return result;
+        }
+
+        private static string GetKnownFolderPathSafe(Guid folderId, string fallback)
+        {
+            IntPtr ptr = IntPtr.Zero;
+            try
+            {
+                int hr = SHGetKnownFolderPath(folderId, 0, IntPtr.Zero, out ptr);
+                if (hr == 0 && ptr != IntPtr.Zero)
+                {
+                    string resolved = Marshal.PtrToStringUni(ptr);
+                    if (!string.IsNullOrWhiteSpace(resolved))
+                        return resolved;
+                }
+            }
+            catch { }
+            finally
+            {
+                if (ptr != IntPtr.Zero)
+                {
+                    try { Marshal.FreeCoTaskMem(ptr); } catch { }
+                }
+            }
+            return fallback;
+        }
+
+        private static void DetectOneDrive(string userProfile, out string oneDrivePath, out string accountEmail)
+        {
+            oneDrivePath = "";
+            accountEmail = "";
+
+            string envDefault = Environment.GetEnvironmentVariable("OneDrive");
+            string envCommercial = Environment.GetEnvironmentVariable("OneDriveCommercial");
+            string envConsumer = Environment.GetEnvironmentVariable("OneDriveConsumer");
+
+            // Check HKCU\Software\Microsoft\OneDrive\Accounts for logged-in account email and folder
+            try
+            {
+                using (RegistryKey accountsKey = Registry.CurrentUser.OpenSubKey(@"Software\Microsoft\OneDrive\Accounts"))
+                {
+                    if (accountsKey != null)
+                    {
+                        string[] subNames = accountsKey.GetSubKeyNames();
+                        string bestPath = "";
+                        string bestEmail = "";
+                        int bestScore = -1;
+
+                        for (int i = 0; i < subNames.Length; i++)
+                        {
+                            using (RegistryKey sub = accountsKey.OpenSubKey(subNames[i]))
+                            {
+                                if (sub == null) continue;
+                                string folder = sub.GetValue("UserFolder") as string;
+                                string email = sub.GetValue("UserEmail") as string;
+                                if (string.IsNullOrWhiteSpace(folder)) continue;
+
+                                int score = 0;
+                                if (Directory.Exists(folder)) score += 10;
+                                if (!string.IsNullOrWhiteSpace(envDefault) &&
+                                    string.Equals(folder.TrimEnd('\\'), envDefault.TrimEnd('\\'), StringComparison.OrdinalIgnoreCase))
+                                {
+                                    score += 5;
+                                }
+                                if (!string.IsNullOrWhiteSpace(email)) score += 2;
+
+                                if (score > bestScore)
+                                {
+                                    bestScore = score;
+                                    bestPath = folder;
+                                    bestEmail = email ?? "";
+                                }
+                            }
+                        }
+
+                        if (!string.IsNullOrWhiteSpace(bestPath))
+                        {
+                            oneDrivePath = bestPath;
+                            accountEmail = bestEmail;
+                        }
+                    }
+                }
+            }
+            catch { }
+
+            // Fallback to environment variables
+            if (string.IsNullOrWhiteSpace(oneDrivePath) || !Directory.Exists(oneDrivePath))
+            {
+                string[] envCandidates = new string[] { envDefault, envCommercial, envConsumer };
+                for (int i = 0; i < envCandidates.Length; i++)
+                {
+                    if (!string.IsNullOrWhiteSpace(envCandidates[i]) && Directory.Exists(envCandidates[i]))
+                    {
+                        oneDrivePath = envCandidates[i];
+                        break;
+                    }
+                }
+            }
+
+            // Final fallback to %USERPROFILE%\OneDrive
+            if (string.IsNullOrWhiteSpace(oneDrivePath) && !string.IsNullOrWhiteSpace(userProfile))
+            {
+                string candidate = Path.Combine(userProfile, "OneDrive");
+                if (Directory.Exists(candidate))
+                {
+                    oneDrivePath = candidate;
+                }
+                else
+                {
+                    oneDrivePath = candidate;
+                }
+            }
+        }
+
+        public List<QuickFolderEntry> GetQuickFolders()
+        {
+            string userProfile = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
+
+            string desktop = Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory);
+            if (string.IsNullOrWhiteSpace(desktop))
+                desktop = GetKnownFolderPathSafe(FOLDERID_Desktop, Path.Combine(userProfile, "Desktop"));
+
+            string downloads = GetKnownFolderPathSafe(FOLDERID_Downloads, Path.Combine(userProfile, "Downloads"));
+
+            string documents = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments);
+            if (string.IsNullOrWhiteSpace(documents))
+                documents = GetKnownFolderPathSafe(FOLDERID_Documents, Path.Combine(userProfile, "Documents"));
+
+            string oneDrivePath;
+            string oneDriveEmail;
+            DetectOneDrive(userProfile, out oneDrivePath, out oneDriveEmail);
+
+            bool hasDesktop = !string.IsNullOrWhiteSpace(desktop) && Directory.Exists(desktop);
+            bool hasDownloads = !string.IsNullOrWhiteSpace(downloads) && Directory.Exists(downloads);
+            bool hasDocuments = !string.IsNullOrWhiteSpace(documents) && Directory.Exists(documents);
+            bool hasOneDrive = !string.IsNullOrWhiteSpace(oneDrivePath) && Directory.Exists(oneDrivePath);
+
+            string odTooltip = hasOneDrive
+                ? (!string.IsNullOrWhiteSpace(oneDriveEmail)
+                    ? string.Format("Windows 로그인 계정: {0} ({1})", oneDriveEmail, oneDrivePath)
+                    : oneDrivePath)
+                : "OneDrive 폴더를 찾을 수 없습니다";
+
+            return new List<QuickFolderEntry>
+            {
+                new QuickFolderEntry
+                {
+                    key = "Desktop",
+                    label = "바탕화면",
+                    subLabel = "Desktop",
+                    path = desktop ?? "",
+                    tooltip = hasDesktop ? desktop : "바탕화면 폴더를 찾을 수 없습니다",
+                    available = hasDesktop
+                },
+                new QuickFolderEntry
+                {
+                    key = "Downloads",
+                    label = "다운로드",
+                    subLabel = "Downloads",
+                    path = downloads ?? "",
+                    tooltip = hasDownloads ? downloads : "다운로드 폴더를 찾을 수 없습니다",
+                    available = hasDownloads
+                },
+                new QuickFolderEntry
+                {
+                    key = "Documents",
+                    label = "문서",
+                    subLabel = "Documents",
+                    path = documents ?? "",
+                    tooltip = hasDocuments ? documents : "문서 폴더를 찾을 수 없습니다",
+                    available = hasDocuments
+                },
+                new QuickFolderEntry
+                {
+                    key = "OneDrive",
+                    label = "OneDrive",
+                    subLabel = !string.IsNullOrWhiteSpace(oneDriveEmail) ? oneDriveEmail : "OneDrive",
+                    path = oneDrivePath ?? "",
+                    tooltip = odTooltip,
+                    available = hasOneDrive
+                }
+            };
+        }
+
+        public DirectoryListingResult ListDirectory(string rawPath)
+        {
+            string target = NormalizePath(rawPath);
+            if (string.IsNullOrEmpty(target))
+                throw new ArgumentException("유효한 경로가 아닙니다.");
+
+            // Check if this is a bare UNC server root like \\172.3.2.1
+            if (IsUncServerRoot(target))
+            {
+                return ListUncHostShares(target);
+            }
+
+            if (!Directory.Exists(target))
+            {
+                throw new DirectoryNotFoundException("경로를 찾을 수 없습니다: " + target);
+            }
+
+            DirectoryInfo dirInfo = new DirectoryInfo(target);
+            DirectoryListingResult res = new DirectoryListingResult();
+            res.path = dirInfo.FullName;
+            BuildBreadcrumbs(dirInfo.FullName, res);
+            res.freeSpace = GetFreeSpaceLabel(dirInfo.FullName);
+
+            int idx = 0;
+            foreach (DirectoryInfo sub in dirInfo.EnumerateDirectories())
+            {
+                try
+                {
+                    bool isHidden = ((sub.Attributes & FileAttributes.Hidden) != 0) ||
+                                    ((sub.Attributes & FileAttributes.System) != 0) ||
+                                    sub.Name.StartsWith(".");
+
+                    bool isEmpty = false;
+                    try
+                    {
+                        using (IEnumerator<string> en = Directory.EnumerateFileSystemEntries(sub.FullName).GetEnumerator())
+                        {
+                            isEmpty = !en.MoveNext();
+                        }
+                    }
+                    catch
+                    {
+                        isEmpty = false;
+                    }
+
+                    res.items.Add(new FileEntry
+                    {
+                        id = "d_" + (idx++),
+                        name = sub.Name,
+                        path = sub.FullName,
+                        type = "folder",
+                        ext = "",
+                        sizeBytes = 0,
+                        date = sub.LastWriteTime.ToString("yyyy-MM-dd HH:mm"),
+                        hidden = isHidden,
+                        isEmpty = isEmpty
+                    });
+                }
+                catch { }
+            }
+
+            foreach (FileInfo file in dirInfo.EnumerateFiles())
+            {
+                try
+                {
+                    bool isHidden = ((file.Attributes & FileAttributes.Hidden) != 0) ||
+                                    ((file.Attributes & FileAttributes.System) != 0) ||
+                                    file.Name.StartsWith(".");
+
+                    res.items.Add(new FileEntry
+                    {
+                        id = "f_" + (idx++),
+                        name = file.Name,
+                        path = file.FullName,
+                        type = "file",
+                        ext = file.Extension,
+                        sizeBytes = file.Length,
+                        date = file.LastWriteTime.ToString("yyyy-MM-dd HH:mm"),
+                        hidden = isHidden
+                    });
+                }
+                catch { }
+            }
+
+            return res;
+        }
+
+        private DirectoryListingResult ListUncHostShares(string serverUnc)
+        {
+            string host = serverUnc.TrimEnd('\\');
+            DirectoryListingResult res = new DirectoryListingResult();
+            res.path = host;
+            res.root = host;
+            res.freeSpace = "네트워크 공유";
+
+            IntPtr bufPtr = IntPtr.Zero;
+            int entriesRead = 0;
+            int totalEntries = 0;
+            int resumeHandle = 0;
+
+            int ret = NetShareEnum(host, 1, ref bufPtr, MAX_PREFERRED_LENGTH, ref entriesRead, ref totalEntries, ref resumeHandle);
+            if (ret != 0)
+            {
+                throw new IOException(string.Format("네트워크 호스트에 연결할 수 없습니다 ({0}, 오류 코드 {1}). 공유 폴더 경로(예: {0}\\공유폴더)를 직접 입력해 보세요.", host, ret));
+            }
+
+            try
+            {
+                int structSize = Marshal.SizeOf(typeof(SHARE_INFO_1));
+                IntPtr current = bufPtr;
+                int idx = 0;
+                for (int i = 0; i < entriesRead; i++)
+                {
+                    SHARE_INFO_1 info = (SHARE_INFO_1)Marshal.PtrToStructure(current, typeof(SHARE_INFO_1));
+                    current = new IntPtr(current.ToInt64() + structSize);
+
+                    if ((info.shi1_type & 0x0FFFFFFF) == STYPE_DISKTREE && !info.shi1_netname.EndsWith("$"))
+                    {
+                        res.items.Add(new FileEntry
+                        {
+                            id = "s_" + (idx++),
+                            name = info.shi1_netname,
+                            path = host + "\\" + info.shi1_netname,
+                            type = "folder",
+                            ext = "",
+                            sizeBytes = 0,
+                            date = ""
+                        });
+                    }
+                }
+            }
+            finally
+            {
+                if (bufPtr != IntPtr.Zero) NetApiBufferFree(bufPtr);
+            }
+
+            return res;
+        }
+
+        private static bool IsUncServerRoot(string path)
+        {
+            if (!path.StartsWith("\\\\")) return false;
+            string rest = path.Substring(2).TrimEnd('\\');
+            return rest.Length > 0 && rest.IndexOf('\\') < 0;
+        }
+
+        private static void BuildBreadcrumbs(string fullPath, DirectoryListingResult res)
+        {
+            if (fullPath.StartsWith("\\\\"))
+            {
+                string trimmed = fullPath.Substring(2).TrimEnd('\\');
+                string[] parts = trimmed.Split(new char[] { '\\' }, StringSplitOptions.RemoveEmptyEntries);
+                if (parts.Length >= 2)
+                {
+                    res.root = "\\\\" + parts[0] + "\\" + parts[1];
+                    string running = res.root;
+                    for (int i = 2; i < parts.Length; i++)
+                    {
+                        running = running + "\\" + parts[i];
+                        res.segments.Add(new BreadcrumbSegment { name = parts[i], path = running });
+                    }
+                }
+                else
+                {
+                    res.root = fullPath;
+                }
+                return;
+            }
+
+            string root = Path.GetPathRoot(fullPath);
+            res.root = root;
+            string remainder = fullPath.Length > root.Length ? fullPath.Substring(root.Length) : "";
+            string[] segs = remainder.Split(new char[] { '\\' }, StringSplitOptions.RemoveEmptyEntries);
+            string acc = root.TrimEnd('\\');
+            for (int i = 0; i < segs.Length; i++)
+            {
+                acc = acc + "\\" + segs[i];
+                res.segments.Add(new BreadcrumbSegment { name = segs[i], path = acc });
+            }
+        }
+
+        private static string NormalizePath(string raw)
+        {
+            if (string.IsNullOrWhiteSpace(raw)) return "";
+            string p = raw.Trim().Replace('/', '\\');
+            if (p.Length == 2 && char.IsLetter(p[0]) && p[1] == ':')
+                return char.ToUpperInvariant(p[0]) + ":\\";
+            if (p.Length > 3 && !p.StartsWith("\\\\"))
+                p = p.TrimEnd('\\');
+            return p;
+        }
+
+        private static string GetFreeSpaceLabel(string path)
+        {
+            try
+            {
+                ulong freeAvail, totalBytes, totalFree;
+                if (GetDiskFreeSpaceEx(path, out freeAvail, out totalBytes, out totalFree))
+                {
+                    return FormatBytes(freeAvail);
+                }
+            }
+            catch { }
+            return "";
+        }
+
+        public static string FormatBytes(ulong bytes)
+        {
+            string[] units = new string[] { "B", "KB", "MB", "GB", "TB" };
+            double val = bytes;
+            int idx = 0;
+            while (val >= 1024.0 && idx < units.Length - 1)
+            {
+                val /= 1024.0;
+                idx++;
+            }
+            return string.Format("{0:0.0} {1}", val, units[idx]);
+        }
+
+        #endregion
+
+        #region File Operations
+
+        public void CreateFolder(string parentPath, string name)
+        {
+            if (string.IsNullOrWhiteSpace(name))
+                throw new ArgumentException("폴더 이름을 입력하세요.");
+            if (name.IndexOfAny(Path.GetInvalidFileNameChars()) >= 0)
+                throw new ArgumentException("폴더 이름에 사용할 수 없는 문자가 포함되어 있습니다.");
+            string full = Path.Combine(parentPath, name.Trim());
+            if (Directory.Exists(full) || File.Exists(full))
+                throw new IOException("같은 이름의 파일이나 폴더가 이미 존재합니다.");
+            Directory.CreateDirectory(full);
+        }
+
+        public void RenameItem(string path, string newName)
+        {
+            if (string.IsNullOrWhiteSpace(newName))
+                throw new ArgumentException("새 이름을 입력하세요.");
+            if (newName.IndexOfAny(Path.GetInvalidFileNameChars()) >= 0)
+                throw new ArgumentException("이름에 사용할 수 없는 문자가 포함되어 있습니다.");
+
+            string parent = Path.GetDirectoryName(path.TrimEnd('\\'));
+            string target = Path.Combine(parent, newName.Trim());
+            if (string.Equals(path, target, StringComparison.OrdinalIgnoreCase))
+            {
+                // Case-only rename via temp name
+                string temp = Path.Combine(parent, ".__dp_tmp_" + Guid.NewGuid().ToString("N"));
+                if (Directory.Exists(path))
+                {
+                    Directory.Move(path, temp);
+                    Directory.Move(temp, target);
+                }
+                else if (File.Exists(path))
+                {
+                    File.Move(path, temp);
+                    File.Move(temp, target);
+                }
+                return;
+            }
+
+            if (File.Exists(target) || Directory.Exists(target))
+                throw new IOException("같은 이름의 항목이 이미 존재합니다.");
+
+            if (Directory.Exists(path))
+                Directory.Move(path, target);
+            else if (File.Exists(path))
+                File.Move(path, target);
+            else
+                throw new FileNotFoundException("항목을 찾을 수 없습니다: " + path);
+        }
+
+        public void OpenItem(string path)
+        {
+            ProcessStartInfo psi = new ProcessStartInfo(path);
+            psi.UseShellExecute = true;
+            Process.Start(psi);
+        }
+
+        public void RevealInExplorer(string path)
+        {
+            ProcessStartInfo psi = new ProcessStartInfo("explorer.exe", "/select,\"" + path + "\"");
+            psi.UseShellExecute = true;
+            Process.Start(psi);
+        }
+
+        public List<string> CheckConflicts(List<string> sources, string destinationDir)
+        {
+            List<string> conflicts = new List<string>();
+            if (sources == null || string.IsNullOrWhiteSpace(destinationDir))
+                return conflicts;
+
+            string destNorm = NormalizePath(destinationDir);
+            if (string.IsNullOrEmpty(destNorm) || !Directory.Exists(destNorm))
+                return conflicts;
+
+            for (int i = 0; i < sources.Count; i++)
+            {
+                string src = sources[i];
+                if (string.IsNullOrWhiteSpace(src)) continue;
+                string itemName = Path.GetFileName(src.TrimEnd('\\'));
+                if (string.IsNullOrEmpty(itemName)) continue;
+
+                string targetPath = Path.Combine(destNorm, itemName);
+                try
+                {
+                    if (string.Equals(Path.GetFullPath(src), Path.GetFullPath(targetPath), StringComparison.OrdinalIgnoreCase))
+                        continue;
+                }
+                catch { }
+
+                if (File.Exists(targetPath) || Directory.Exists(targetPath))
+                {
+                    conflicts.Add(itemName);
+                }
+            }
+
+            return conflicts;
+        }
+
+        private class TransferMetrics
+        {
+            private readonly Stopwatch _sw;
+            private readonly Queue<KeyValuePair<long, long>> _samples;
+            private long _windowBytes;
+            private long _lastReportMs;
+            public long TotalBytes;
+            public long TransferredBytes;
+            public int TotalFiles;
+            public int CompletedFiles;
+
+            public TransferMetrics(long totalBytes, int totalFiles)
+            {
+                _sw = Stopwatch.StartNew();
+                _samples = new Queue<KeyValuePair<long, long>>();
+                TotalBytes = totalBytes;
+                TotalFiles = totalFiles;
+                _lastReportMs = -1000;
+            }
+
+            public void AddBytes(long delta)
+            {
+                if (delta <= 0) return;
+                TransferredBytes += delta;
+                long now = _sw.ElapsedMilliseconds;
+                _samples.Enqueue(new KeyValuePair<long, long>(now, delta));
+                _windowBytes += delta;
+                PruneOld(now);
+            }
+
+            private void PruneOld(long nowMs)
+            {
+                const long windowMs = 1200; // 1.2s sliding window for smooth real-time speed
+                while (_samples.Count > 0 && (nowMs - _samples.Peek().Key) > windowMs)
+                {
+                    _windowBytes -= _samples.Dequeue().Value;
+                }
+                if (_windowBytes < 0) _windowBytes = 0;
+            }
+
+            public bool ShouldReport(bool force)
+            {
+                long now = _sw.ElapsedMilliseconds;
+                if (force || (now - _lastReportMs) >= 150)
+                {
+                    _lastReportMs = now;
+                    return true;
+                }
+                return false;
+            }
+
+            public double GetPercent()
+            {
+                if (TotalBytes > 0)
+                {
+                    double p = (TransferredBytes * 100.0) / TotalBytes;
+                    if (p < 0) return 0;
+                    if (p > 99.9) return 99.9;
+                    return p;
+                }
+                if (TotalFiles > 0)
+                {
+                    return Math.Min(99.9, (CompletedFiles * 100.0) / TotalFiles);
+                }
+                return 0;
+            }
+
+            public string GetRealtimeSpeedText()
+            {
+                long now = _sw.ElapsedMilliseconds;
+                PruneOld(now);
+                if (_samples.Count == 0 || _windowBytes <= 0)
+                {
+                    return TransferredBytes > 0 ? "0.0 B/s" : "-";
+                }
+                long oldest = _samples.Peek().Key;
+                double spanSec = Math.Max(0.15, (now - oldest) / 1000.0);
+                // During the very first 1.2s of transfer, use elapsed time from start for accuracy
+                if (now < 1200)
+                {
+                    spanSec = Math.Max(0.05, now / 1000.0);
+                }
+                return FormatSpeed(_windowBytes, spanSec);
+            }
+
+            public string GetAverageSpeedText()
+            {
+                double secs = _sw.Elapsed.TotalSeconds;
+                if (TransferredBytes <= 0 || secs <= 0.001) return "완료";
+                return FormatSpeed(TransferredBytes, secs);
+            }
+        }
+
+        private static void ScanSources(List<string> sources, CancellationToken token, out long totalBytes, out int totalFiles)
+        {
+            totalBytes = 0;
+            totalFiles = 0;
+            for (int i = 0; i < sources.Count; i++)
+            {
+                token.ThrowIfCancellationRequested();
+                string src = sources[i];
+                try
+                {
+                    if (File.Exists(src))
+                    {
+                        totalFiles++;
+                        totalBytes += new FileInfo(src).Length;
+                    }
+                    else if (Directory.Exists(src))
+                    {
+                        ScanDirectoryRecursive(src, token, ref totalBytes, ref totalFiles);
+                    }
+                }
+                catch (OperationCanceledException) { throw; }
+                catch { }
+            }
+        }
+
+        private static void ScanDirectoryRecursive(string dir, CancellationToken token, ref long totalBytes, ref int totalFiles)
+        {
+            token.ThrowIfCancellationRequested();
+            try
+            {
+                foreach (string f in Directory.EnumerateFiles(dir))
+                {
+                    token.ThrowIfCancellationRequested();
+                    try
+                    {
+                        totalFiles++;
+                        totalBytes += new FileInfo(f).Length;
+                    }
+                    catch { }
+                }
+                foreach (string sub in Directory.EnumerateDirectories(dir))
+                {
+                    token.ThrowIfCancellationRequested();
+                    ScanDirectoryRecursive(sub, token, ref totalBytes, ref totalFiles);
+                }
+            }
+            catch (OperationCanceledException) { throw; }
+            catch { }
+        }
+
+        public OperationResult TransferItems(
+            List<string> sources,
+            string destinationDir,
+            bool isMove,
+            string conflictMode,
+            CancellationToken token,
+            Action<ProgressPayload> reportProgress)
+        {
+            OperationResult result = new OperationResult();
+            string opName = isMove ? "move" : "copy";
+
+            if (!Directory.Exists(destinationDir))
+                throw new DirectoryNotFoundException("대상 폴더를 찾을 수 없습니다: " + destinationDir);
+
+            string destNorm = Path.GetFullPath(destinationDir).TrimEnd('\\') + "\\";
+
+            // Pre-scan exact total bytes & total files (including inside folders) for real-time progress
+            long scannedBytes = 0;
+            int scannedFiles = 0;
+            try
+            {
+                ScanSources(sources, token, out scannedBytes, out scannedFiles);
+            }
+            catch (OperationCanceledException)
+            {
+                result.cancelled = true;
+                reportProgress(new ProgressPayload
+                {
+                    operation = opName,
+                    detail = destinationDir,
+                    speedText = "중단됨",
+                    completed = 0,
+                    total = sources.Count,
+                    percent = 0,
+                    done = true,
+                    cancelled = true
+                });
+                return result;
+            }
+
+            int displayTotal = scannedFiles > 0 ? scannedFiles : sources.Count;
+            TransferMetrics metrics = new TransferMetrics(scannedBytes, displayTotal);
+
+            for (int i = 0; i < sources.Count; i++)
+            {
+                if (token.IsCancellationRequested)
+                {
+                    result.cancelled = true;
+                    break;
+                }
+
+                string src = sources[i];
+                string itemName = Path.GetFileName(src.TrimEnd('\\'));
+                string targetPath = Path.Combine(destinationDir, itemName);
+
+                reportProgress(new ProgressPayload
+                {
+                    operation = opName,
+                    detail = itemName + " → " + destinationDir,
+                    speedText = metrics.GetRealtimeSpeedText(),
+                    completed = metrics.CompletedFiles,
+                    total = displayTotal,
+                    percent = metrics.GetPercent(),
+                    done = false,
+                    cancelled = false
+                });
+
+                try
+                {
+                    bool isDir = Directory.Exists(src);
+                    bool isFile = !isDir && File.Exists(src);
+                    if (!isDir && !isFile)
+                    {
+                        result.errors.Add(itemName + ": 원본을 찾을 수 없습니다.");
+                        continue;
+                    }
+
+                    // Guard against copying/moving a folder into itself
+                    if (isDir)
+                    {
+                        string srcNorm = Path.GetFullPath(src).TrimEnd('\\') + "\\";
+                        if (destNorm.StartsWith(srcNorm, StringComparison.OrdinalIgnoreCase))
+                        {
+                            result.errors.Add(itemName + ": 폴더를 자기 자신 또는 하위 폴더로 복사/이동할 수 없습니다.");
+                            continue;
+                        }
+                    }
+
+                    bool targetExists = File.Exists(targetPath) || Directory.Exists(targetPath);
+                    if (targetExists)
+                    {
+                        if (conflictMode == "skip")
+                        {
+                            continue;
+                        }
+                        else if (conflictMode == "rename")
+                        {
+                            targetPath = GetUniquePath(destinationDir, itemName, isDir);
+                        }
+                        else if (conflictMode == "overwrite")
+                        {
+                            if (string.Equals(Path.GetFullPath(src), Path.GetFullPath(targetPath), StringComparison.OrdinalIgnoreCase))
+                                continue;
+                            if (isFile && File.Exists(targetPath))
+                                File.Delete(targetPath);
+                        }
+                    }
+
+                    if (isFile)
+                    {
+                        if (isMove && SameVolume(src, targetPath))
+                        {
+                            long fileLen = 0;
+                            try { fileLen = new FileInfo(src).Length; } catch { }
+                            File.Move(src, targetPath);
+                            metrics.AddBytes(fileLen);
+                            metrics.CompletedFiles++;
+                            if (metrics.ShouldReport(true))
+                            {
+                                reportProgress(new ProgressPayload
+                                {
+                                    operation = opName,
+                                    detail = itemName + " → " + destinationDir,
+                                    speedText = metrics.GetRealtimeSpeedText(),
+                                    completed = metrics.CompletedFiles,
+                                    total = displayTotal,
+                                    percent = metrics.GetPercent(),
+                                    done = false,
+                                    cancelled = false
+                                });
+                            }
+                        }
+                        else
+                        {
+                            CopyFileWithProgress(src, targetPath, token, delegate(long deltaBytes)
+                            {
+                                metrics.AddBytes(deltaBytes);
+                                if (metrics.ShouldReport(false))
+                                {
+                                    reportProgress(new ProgressPayload
+                                    {
+                                        operation = opName,
+                                        detail = itemName + " → " + destinationDir,
+                                        speedText = metrics.GetRealtimeSpeedText(),
+                                        completed = metrics.CompletedFiles,
+                                        total = displayTotal,
+                                        percent = metrics.GetPercent(),
+                                        done = false,
+                                        cancelled = false
+                                    });
+                                }
+                            });
+                            metrics.CompletedFiles++;
+                            if (isMove && !token.IsCancellationRequested)
+                            {
+                                File.Delete(src);
+                            }
+                            reportProgress(new ProgressPayload
+                            {
+                                operation = opName,
+                                detail = itemName + " → " + destinationDir,
+                                speedText = metrics.GetRealtimeSpeedText(),
+                                completed = metrics.CompletedFiles,
+                                total = displayTotal,
+                                percent = metrics.GetPercent(),
+                                done = false,
+                                cancelled = false
+                            });
+                        }
+                    }
+                    else
+                    {
+                        if (isMove && SameVolume(src, targetPath) && !Directory.Exists(targetPath))
+                        {
+                            long dirBytes = 0;
+                            int dirFiles = 0;
+                            ScanDirectoryRecursive(src, token, ref dirBytes, ref dirFiles);
+                            Directory.Move(src, targetPath);
+                            metrics.AddBytes(dirBytes);
+                            metrics.CompletedFiles += dirFiles;
+                            reportProgress(new ProgressPayload
+                            {
+                                operation = opName,
+                                detail = itemName + " → " + destinationDir,
+                                speedText = metrics.GetRealtimeSpeedText(),
+                                completed = metrics.CompletedFiles,
+                                total = displayTotal,
+                                percent = metrics.GetPercent(),
+                                done = false,
+                                cancelled = false
+                            });
+                        }
+                        else
+                        {
+                            CopyDirectoryRecursive(
+                                src,
+                                targetPath,
+                                itemName,
+                                conflictMode == "overwrite",
+                                token,
+                                delegate(string relFileName, long deltaBytes, bool fileFinished)
+                                {
+                                    if (deltaBytes > 0) metrics.AddBytes(deltaBytes);
+                                    if (fileFinished) metrics.CompletedFiles++;
+                                    if (metrics.ShouldReport(fileFinished))
+                                    {
+                                        reportProgress(new ProgressPayload
+                                        {
+                                            operation = opName,
+                                            detail = relFileName + " → " + destinationDir,
+                                            speedText = metrics.GetRealtimeSpeedText(),
+                                            completed = metrics.CompletedFiles,
+                                            total = displayTotal,
+                                            percent = metrics.GetPercent(),
+                                            done = false,
+                                            cancelled = false
+                                        });
+                                    }
+                                });
+                            if (isMove && !token.IsCancellationRequested)
+                            {
+                                Directory.Delete(src, true);
+                            }
+                        }
+                    }
+
+                    if (!token.IsCancellationRequested)
+                        result.processed++;
+                }
+                catch (OperationCanceledException)
+                {
+                    result.cancelled = true;
+                    break;
+                }
+                catch (Exception ex)
+                {
+                    result.errors.Add(itemName + ": " + ex.Message);
+                }
+            }
+
+            reportProgress(new ProgressPayload
+            {
+                operation = opName,
+                detail = destinationDir,
+                speedText = result.cancelled ? "중단됨" : metrics.GetAverageSpeedText(),
+                completed = result.cancelled ? metrics.CompletedFiles : displayTotal,
+                total = displayTotal,
+                percent = result.cancelled ? metrics.GetPercent() : 100,
+                done = true,
+                cancelled = result.cancelled
+            });
+
+            return result;
+        }
+
+        public OperationResult DeleteItems(
+            List<string> paths,
+            bool useRecycleBin,
+            CancellationToken token,
+            Action<ProgressPayload> reportProgress)
+        {
+            OperationResult result = new OperationResult();
+            int total = paths.Count;
+            Stopwatch sw = Stopwatch.StartNew();
+
+            for (int i = 0; i < paths.Count; i++)
+            {
+                if (token.IsCancellationRequested)
+                {
+                    result.cancelled = true;
+                    break;
+                }
+
+                string target = paths[i];
+                string itemName = Path.GetFileName(target.TrimEnd('\\'));
+                double secs = Math.Max(0.1, sw.Elapsed.TotalSeconds);
+                string delSpeed = i > 0 ? string.Format("{0:0}개/초", Math.Max(1, Math.Round(i / secs))) : "";
+
+                reportProgress(new ProgressPayload
+                {
+                    operation = "delete",
+                    detail = itemName,
+                    speedText = delSpeed,
+                    completed = i,
+                    total = total,
+                    percent = total > 0 ? (i * 100.0 / total) : 0,
+                    done = false,
+                    cancelled = false
+                });
+
+                try
+                {
+                    bool isUnc = target.StartsWith("\\\\");
+                    bool canRecycle = useRecycleBin && !isUnc;
+
+                    if (Directory.Exists(target))
+                    {
+                        if (canRecycle)
+                            FileSystem.DeleteDirectory(target, UIOption.OnlyErrorDialogs, RecycleOption.SendToRecycleBin);
+                        else
+                            Directory.Delete(target, true);
+                        result.processed++;
+                    }
+                    else if (File.Exists(target))
+                    {
+                        if (canRecycle)
+                            FileSystem.DeleteFile(target, UIOption.OnlyErrorDialogs, RecycleOption.SendToRecycleBin);
+                        else
+                            File.Delete(target);
+                        result.processed++;
+                    }
+                }
+                catch (Exception ex)
+                {
+                    result.errors.Add(itemName + ": " + ex.Message);
+                }
+            }
+
+            reportProgress(new ProgressPayload
+            {
+                operation = "delete",
+                detail = result.processed + "개 항목 처리됨",
+                speedText = result.cancelled ? "중단됨" : "완료",
+                completed = result.processed,
+                total = total,
+                percent = result.cancelled ? (total > 0 ? (result.processed * 100.0 / total) : 0) : 100,
+                done = true,
+                cancelled = result.cancelled
+            });
+
+            return result;
+        }
+
+        private static bool SameVolume(string a, string b)
+        {
+            string ra = Path.GetPathRoot(a);
+            string rb = Path.GetPathRoot(b);
+            return !string.IsNullOrEmpty(ra) && string.Equals(ra, rb, StringComparison.OrdinalIgnoreCase);
+        }
+
+        private static string GetUniquePath(string dir, string name, bool isDir)
+        {
+            string baseName = isDir ? name : Path.GetFileNameWithoutExtension(name);
+            string ext = isDir ? "" : Path.GetExtension(name);
+            int counter = 1;
+            while (true)
+            {
+                string candidate = Path.Combine(dir, string.Format("{0} ({1}){2}", baseName, counter, ext));
+                if (!File.Exists(candidate) && !Directory.Exists(candidate))
+                    return candidate;
+                counter++;
+            }
+        }
+
+        private static string FormatSpeed(long bytes, double seconds)
+        {
+            if (bytes <= 0 || seconds <= 0.001) return "";
+            double bps = bytes / seconds;
+            string[] units = new string[] { "B/s", "KB/s", "MB/s", "GB/s" };
+            int idx = 0;
+            while (bps >= 1024.0 && idx < units.Length - 1)
+            {
+                bps /= 1024.0;
+                idx++;
+            }
+            return string.Format("{0:0.0} {1}", bps, units[idx]);
+        }
+
+        private static long CopyFileWithProgress(
+            string sourcePath,
+            string destPath,
+            CancellationToken token,
+            Action<long> onDeltaBytes)
+        {
+            const int bufferSize = 1048576; // 1 MB buffer for smooth high-throughput local & SMB/NAS transfers
+            byte[] buffer = new byte[bufferSize];
+            long copied = 0;
+
+            bool completedCleanly = false;
+            try
+            {
+                using (FileStream src = new FileStream(sourcePath, FileMode.Open, FileAccess.Read, FileShare.Read, bufferSize, FileOptions.SequentialScan))
+                using (FileStream dst = new FileStream(destPath, FileMode.Create, FileAccess.Write, FileShare.None, bufferSize))
+                {
+                    int read;
+                    while ((read = src.Read(buffer, 0, buffer.Length)) > 0)
+                    {
+                        token.ThrowIfCancellationRequested();
+                        dst.Write(buffer, 0, read);
+                        copied += read;
+                        if (onDeltaBytes != null) onDeltaBytes(read);
+                    }
+                }
+                completedCleanly = true;
+            }
+            finally
+            {
+                if (!completedCleanly && token.IsCancellationRequested)
+                {
+                    try { if (File.Exists(destPath)) File.Delete(destPath); } catch { }
+                }
+            }
+
+            try
+            {
+                File.SetLastWriteTimeUtc(destPath, File.GetLastWriteTimeUtc(sourcePath));
+            }
+            catch { }
+
+            return copied;
+        }
+
+        private static void CopyDirectoryRecursive(
+            string sourceDir,
+            string destDir,
+            string relPrefix,
+            bool overwrite,
+            CancellationToken token,
+            Action<string, long, bool> onFileProgress)
+        {
+            token.ThrowIfCancellationRequested();
+            Directory.CreateDirectory(destDir);
+
+            foreach (string file in Directory.EnumerateFiles(sourceDir))
+            {
+                token.ThrowIfCancellationRequested();
+                string name = Path.GetFileName(file);
+                string dst = Path.Combine(destDir, name);
+                string relName = string.IsNullOrEmpty(relPrefix) ? name : (relPrefix + "\\" + name);
+                if (!overwrite && File.Exists(dst))
+                {
+                    if (onFileProgress != null) onFileProgress(relName, 0, true);
+                    continue;
+                }
+                CopyFileWithProgress(file, dst, token, delegate(long delta)
+                {
+                    if (onFileProgress != null) onFileProgress(relName, delta, false);
+                });
+                if (onFileProgress != null) onFileProgress(relName, 0, true);
+            }
+
+            foreach (string sub in Directory.EnumerateDirectories(sourceDir))
+            {
+                token.ThrowIfCancellationRequested();
+                string name = Path.GetFileName(sub);
+                string nextPrefix = string.IsNullOrEmpty(relPrefix) ? name : (relPrefix + "\\" + name);
+                CopyDirectoryRecursive(sub, Path.Combine(destDir, name), nextPrefix, overwrite, token, onFileProgress);
+            }
+        }
+
+        #endregion
+    }
+}

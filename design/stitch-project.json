@@ -1,0 +1,43 @@
+{
+    "title":  "Project Finder",
+    "projectName":  "projects/2409005652517213678",
+    "screens":  [
+                    {
+                        "name":  "projects/2409005652517213678/screens/node_16674323105701895224",
+                        "width":  1280,
+                        "file":  "screens/dual-file-explorer.html",
+                        "deviceType":  "DESKTOP",
+                        "title":  "듀얼 파일 탐색기",
+                        "height":  1296
+                    },
+                    {
+                        "name":  "projects/2409005652517213678/screens/node_3160872126394739987",
+                        "width":  1280,
+                        "file":  "screens/drive-dropdown.html",
+                        "deviceType":  "DESKTOP",
+                        "title":  "드라이브 드롭박스 디자인",
+                        "height":  1296
+                    },
+                    {
+                        "name":  "projects/2409005652517213678/screens/node_6301408908743267768",
+                        "width":  1280,
+                        "file":  "screens/delete-confirm.html",
+                        "deviceType":  "DESKTOP",
+                        "title":  "선택 삭제 확인 화면",
+                        "height":  1296
+                    },
+                    {
+                        "name":  "projects/2409005652517213678/screens/node_1163385430316599228",
+                        "width":  1280,
+                        "file":  "screens/folder-context-menu.html",
+                        "deviceType":  "DESKTOP",
+                        "title":  "폴더 우클릭 메뉴 화면",
+                        "height":  1296
+                    }
+                ],
+    "designSystem":  {
+                         "displayName":  "DualPane — Design System",
+                         "name":  "assets/canvas_node_node_16999098526628649815"
+                     },
+    "projectId":  "2409005652517213678"
+}

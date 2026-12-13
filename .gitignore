@@ -1,0 +1,11 @@
+# Large third-party NuGet packages (WebView2 SDK)
+vendor/
+
+# OS & editor temporary files
+Thumbs.db
+Desktop.ini
+.DS_Store
+*.user
+*.suo
+*.tmp
+*.log
