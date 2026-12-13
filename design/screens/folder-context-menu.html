@@ -298,6 +298,9 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
                 <option value="__ADD_NEW__">+ 새 네트워크 경로 등록...</option>
                 <option value="__MANAGE__">등록된 네트워크 경로 관리/삭제...</option>
               </select>
+              <button id="home-left" data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="왼쪽 패널 홈 위치로 이동 (C:\)" title="홈으로 이동 (C:\)" class="inline-flex items-center justify-center w-8 h-8 rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface-variant hover:bg-light-surface-container hover:text-light-on-surface transition-colors duration-state-change">
+                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">home</span>
+              </button>
               <button id="up-left" data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="왼쪽 패널 상위 폴더로 이동" title="상위 폴더" class="inline-flex items-center justify-center w-8 h-8 rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface-variant hover:bg-light-surface-container hover:text-light-on-surface transition-colors duration-state-change">
                 <span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_upward</span>
               </button>
@@ -381,6 +384,9 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
                 <option value="__ADD_NEW__">+ 새 네트워크 경로 등록...</option>
                 <option value="__MANAGE__">등록된 네트워크 경로 관리/삭제...</option>
               </select>
+              <button id="home-right" data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="오른쪽 패널 홈 위치로 이동 (C:\)" title="홈으로 이동 (C:\)" class="inline-flex items-center justify-center w-8 h-8 rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface-variant hover:bg-light-surface-container hover:text-light-on-surface transition-colors duration-state-change">
+                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">home</span>
+              </button>
               <button id="up-right" data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="오른쪽 패널 상위 폴더로 이동" title="상위 폴더" class="inline-flex items-center justify-center w-8 h-8 rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface-variant hover:bg-light-surface-container hover:text-light-on-surface transition-colors duration-state-change">
                 <span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_upward</span>
               </button>
@@ -1385,8 +1391,8 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           activePane: 'left',
           panes: {
             left: {
-              drive: 'C',
-              path: [],
+              drive: homeLocations.left.drive,
+              path: homeLocations.left.path.slice(),
               search: '',
               sortBy: 'name',
               sortAsc: true,
@@ -1398,8 +1404,8 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
               ]
             },
             right: {
-              drive: 'C',
-              path: [],
+              drive: homeLocations.right.drive,
+              path: homeLocations.right.path.slice(),
               search: '',
               sortBy: 'name',
               sortAsc: true,
@@ -1813,6 +1819,43 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         }, true);
       });
 
+      const homeLocations = {
+        left: { drive: 'C', path: [], fullPath: 'C:\\' },
+        right: { drive: 'C', path: [], fullPath: 'C:\\' }
+      };
+
+      function isFolderHome(paneKey, pane, folderName) {
+        const home = homeLocations[paneKey];
+        if (!home || home.drive !== pane.drive) return false;
+        const targetPath = pane.path.concat([folderName]);
+        return home.path.length === targetPath.length && home.path.every(function (s, i) { return s === targetPath[i]; });
+      }
+
+      function updateHomeButtons() {
+        ['left', 'right'].forEach(function (k) {
+          const btn = document.getElementById('home-' + k);
+          if (!btn) return;
+          const full = homeLocations[k].fullPath;
+          btn.title = '홈으로 이동 (' + full + ')';
+          btn.setAttribute('aria-label', (k === 'left' ? '왼쪽' : '오른쪽') + ' 패널 홈 위치로 이동 (' + full + ')');
+        });
+      }
+
+      ['left', 'right'].forEach(function (paneKey) {
+        const homeBtn = document.getElementById('home-' + paneKey);
+        if (!homeBtn) return;
+        homeBtn.addEventListener('click', function () {
+          const home = homeLocations[paneKey];
+          const pane = state.panes[paneKey];
+          pane.drive = home.drive;
+          pane.path = home.path.slice();
+          state.activePane = paneKey;
+          syncPaneInputs();
+          setStatus((paneKey === 'left' ? '왼쪽' : '오른쪽') + ' 패널 홈 위치(' + home.fullPath + ')로 이동했습니다.');
+          renderAll();
+        });
+      });
+
       function hideItemContextMenu() {
         const menu = document.getElementById('item-context-menu');
         if (menu) menu.hidden = true;
@@ -1824,6 +1867,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         const pane = state.panes[paneKey];
         const otherKey = paneKey === 'left' ? 'right' : 'left';
         const isFav = item.type === 'folder' && isFolderFavorited(pane, item.name);
+        const isHome = item.type === 'folder' && isFolderHome(paneKey, pane, item.name);
         const targetPath = pane.path.concat([item.name]);
         const itemFullPath = pane.drive.startsWith('\\\\') ? pane.drive + '\\' + targetPath.join('\\') : pane.drive + ':\\' + targetPath.join('\\');
 
@@ -1848,6 +1892,10 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
             '<button type="button" data-ctx-action="favorite" class="w-full px-gutter-md py-gutter-xs flex items-center gap-gutter-sm text-light-on-surface hover:bg-light-surface-container transition-colors">' +
             '<span class="material-symbols-outlined text-[16px] text-light-secondary" aria-hidden="true">' + (isFav ? 'star_half' : 'star') + '</span>' +
             '<span data-design-text-token="body-sm" class="font-body text-body-sm">' + (isFav ? '즐겨찾기에서 제거' : '즐겨찾기에 추가') + '</span>' +
+            '</button>' +
+            '<button type="button" data-ctx-action="set-home" class="w-full px-gutter-md py-gutter-xs flex items-center gap-gutter-sm text-light-on-surface hover:bg-light-surface-container transition-colors">' +
+            '<span class="material-symbols-outlined text-[16px] text-light-primary" aria-hidden="true">home</span>' +
+            '<span data-design-text-token="body-sm" class="font-body text-body-sm">' + (isHome ? '현재 홈 위치 (지정됨)' : '홈 위치로 지정') + '</span>' +
             '</button>';
         }
 
@@ -1880,7 +1928,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         menu.hidden = false;
 
         const maxX = Math.max(8, window.innerWidth - 264);
-        const maxY = Math.max(8, window.innerHeight - 365);
+        const maxY = Math.max(8, window.innerHeight - 395);
         menu.style.left = Math.min(clientX, maxX) + 'px';
         menu.style.top = Math.min(clientY, maxY) + 'px';
 
@@ -1909,6 +1957,10 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
                 setStatus('"' + item.name + '" 폴더를 드롭다운 즐겨찾기에 추가했습니다.');
               }
               syncFavoriteSelectOptions();
+            } else if (action === 'set-home' && item.type === 'folder') {
+              homeLocations[paneKey] = { drive: pane.drive, path: targetPath.slice(), fullPath: itemFullPath };
+              updateHomeButtons();
+              setStatus((paneKey === 'left' ? '왼쪽' : '오른쪽') + ' 패널 홈 위치를 "' + itemFullPath + '"(으)로 지정했습니다.');
             } else if (action === 'copy' || action === 'move') {
               item.selected = true;
               transferItems(paneKey, otherKey, action === 'move');
@@ -1951,6 +2003,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
 
       syncDriveDropdowns();
       syncFavoriteSelectOptions();
+      updateHomeButtons();
       renderSavedNetworks();
       renderAll();
 

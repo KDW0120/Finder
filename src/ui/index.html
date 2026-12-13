@@ -2195,6 +2195,9 @@
                 </button>
                 <div id="drive-menu-left" class="drive-popover" role="listbox" aria-label="왼쪽 드라이브 및 네트워크 경로 목록" hidden></div>
               </div>
+              <button id="home-left" type="button" class="icon-btn" title="홈으로 이동 (C:\)" aria-label="왼쪽 패널 홈 위치로 이동 (C:\)">
+                <span class="icon" style="width:17px;height:17px;" data-icon="home"></span>
+              </button>
               <button id="newfolder-left" type="button" class="icon-btn" title="새 폴더 (F7)" aria-label="왼쪽 패널 새 폴더">
                 <span class="icon" style="width:17px;height:17px;" data-icon="new_folder"></span>
               </button>
@@ -2279,6 +2282,9 @@
                 </button>
                 <div id="drive-menu-right" class="drive-popover" role="listbox" aria-label="오른쪽 드라이브 및 네트워크 경로 목록" hidden></div>
               </div>
+              <button id="home-right" type="button" class="icon-btn" title="홈으로 이동 (C:\)" aria-label="오른쪽 패널 홈 위치로 이동 (C:\)">
+                <span class="icon" style="width:17px;height:17px;" data-icon="home"></span>
+              </button>
               <button id="newfolder-right" type="button" class="icon-btn" title="새 폴더 (F7)" aria-label="오른쪽 패널 새 폴더">
                 <span class="icon" style="width:17px;height:17px;" data-icon="new_folder"></span>
               </button>
@@ -2612,7 +2618,8 @@
         description: '<svg viewBox="0 0 24 24"><path d="M14 2H6c-1.1 0-2 .9-2 2v16c0 1.1.89 2 1.99 2H18c1.1 0 2-.9 2-2V8l-6-6zm2 16H8v-2h8v2zm0-4H8v-2h8v2zm-3-5V3.5L18.5 9H13z"/></svg>',
         cloud: '<svg viewBox="0 0 24 24"><path d="M19.35 10.04A7.49 7.49 0 0 0 12 4C9.11 4 6.6 5.64 5.35 8.04A5.994 5.994 0 0 0 0 14c0 3.31 2.69 6 6 6h13c2.76 0 5-2.24 5-5 0-2.64-2.05-4.78-4.65-4.96zM19 18H6c-2.21 0-4-1.79-4-4s1.79-4 4-4h.71C7.37 7.69 9.48 6 12 6c3.04 0 5.5 2.46 5.5 5.5v.5H19c1.66 0 3 1.34 3 3s-1.34 3-3 3z"/></svg>',
         star: '<svg viewBox="0 0 24 24"><path d="M12 17.27 18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg>',
-        star_half: '<svg viewBox="0 0 24 24"><path d="m22 9.24-7.19-.62L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21 12 17.27 18.18 21l-1.63-7.03L22 9.24zM12 15.4V6.1l1.71 4.04 4.38.38-3.32 2.88 1 4.28L12 15.4z"/></svg>'
+        star_half: '<svg viewBox="0 0 24 24"><path d="m22 9.24-7.19-.62L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21 12 17.27 18.18 21l-1.63-7.03L22 9.24zM12 15.4V6.1l1.71 4.04 4.38.38-3.32 2.88 1 4.28L12 15.4z"/></svg>',
+        home: '<svg viewBox="0 0 24 24"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg>'
       };
 
       function svg(name) {
@@ -2714,6 +2721,7 @@
         quickFolders: [],
         networkPaths: [],
         favoriteFolders: [],
+        homePaths: { left: '', right: '' },
         theme: 'light',
         isMaximized: true,
         showHiddenFiles: false,
@@ -2830,8 +2838,8 @@
       }
 
       async function addNewTab() {
-        const lp = defaultLeftPath;
-        const rp = defaultRightPath;
+        const lp = (state.homePaths && state.homePaths.left) || defaultLeftPath;
+        const rp = (state.homePaths && state.homePaths.right) || defaultRightPath;
         const newTab = createTab(lp, rp, 'left');
         newTab.loaded = true;
         tabs.push(newTab);
@@ -2997,6 +3005,38 @@
           setStatus('"' + fav.name + '" 폴더를 즐겨찾기에서 제거했습니다.', 'warn');
         } catch (err) {
           setStatus('즐겨찾기 해제 실패: ' + err.message, 'error');
+        }
+      }
+
+      function isFolderHome(paneKey, folderPath) {
+        const home = state.homePaths && state.homePaths[paneKey];
+        if (!home || !folderPath) return false;
+        return normalizePathKey(home) === normalizePathKey(folderPath);
+      }
+
+      function updateHomeButtons() {
+        ['left', 'right'].forEach(function (k) {
+          const btn = document.getElementById('home-' + k);
+          if (!btn) return;
+          const full = (state.homePaths && state.homePaths[k]) || (k === 'left' ? defaultLeftPath : defaultRightPath) || 'C:\\';
+          btn.title = '홈으로 이동 (' + full + ')';
+          btn.setAttribute('aria-label', (k === 'left' ? '왼쪽' : '오른쪽') + ' 패널 홈 위치로 이동 (' + full + ')');
+        });
+      }
+
+      async function setPaneHomeFolder(paneKey, item) {
+        if (!item || item.type !== 'folder' || !item.path) return;
+        try {
+          const res = await callHost('setHomePath', { pane: paneKey, path: item.path });
+          if (res && res.homePaths) {
+            state.homePaths = res.homePaths;
+          } else {
+            state.homePaths[paneKey] = item.path;
+          }
+          updateHomeButtons();
+          setStatus((paneKey === 'left' ? '왼쪽' : '오른쪽') + ' 패널 홈 위치를 "' + item.path + '"(으)로 지정했습니다.');
+        } catch (err) {
+          setStatus('홈 위치 저장 실패: ' + err.message, 'error');
         }
       }
 
@@ -4924,11 +4964,18 @@
           entries.push({ sep: true });
           if (item.type === 'folder') {
             const isFav = isFolderFavorited(item.path);
+            const isHome = isFolderHome(paneKey, item.path);
             entries.push({
               icon: isFav ? 'star_half' : 'star',
               iconCls: 'color-secondary',
               label: isFav ? '즐겨찾기에서 제거' : '즐겨찾기에 추가',
               onClick: function () { toggleFavoriteFolder(item); }
+            });
+            entries.push({
+              icon: 'home',
+              iconCls: 'color-primary',
+              label: isHome ? '현재 홈 위치 (지정됨)' : '홈 위치로 지정',
+              onClick: function () { setPaneHomeFolder(paneKey, item); }
             });
           }
           entries.push({
@@ -5092,7 +5139,17 @@
             toggleDriveMenu(paneKey);
           });
 
-          // Up, Refresh, New Folder buttons
+          // Home, Up, Refresh, New Folder buttons
+          document.getElementById('home-' + paneKey).addEventListener('click', function (e) {
+            e.stopPropagation();
+            const target = (state.homePaths && state.homePaths[paneKey]) || (paneKey === 'left' ? defaultLeftPath : defaultRightPath);
+            if (!target) return;
+            state.activePane = paneKey;
+            loadDirectory(paneKey, target, true).then(function () {
+              setStatus((paneKey === 'left' ? '왼쪽' : '오른쪽') + ' 패널 홈 위치(' + target + ')로 이동했습니다.');
+            });
+          });
+
           document.getElementById('up-' + paneKey).addEventListener('click', function (e) {
             e.stopPropagation();
             const pane = state.panes[paneKey];
@@ -5424,6 +5481,8 @@
           state.favoriteFolders = boot.favoriteFolders || [];
           defaultLeftPath = boot.defaultLeftPath || '';
           defaultRightPath = boot.defaultRightPath || '';
+          state.homePaths = boot.homePaths || { left: defaultLeftPath, right: defaultRightPath };
+          updateHomeButtons();
           applyTheme(boot.theme || 'light');
           updateMaximizeIcon(boot.maximized !== false);
 

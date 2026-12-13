@@ -277,6 +277,7 @@ namespace DualPaneFinder
                     { "quickFolders", _fileService.GetQuickFolders() },
                     { "networkPaths", _fileService.Settings.networkPaths },
                     { "favoriteFolders", _fileService.Settings.favoriteFolders },
+                    { "homePaths", _fileService.GetHomePaths() },
                     { "theme", _fileService.Settings.theme },
                     { "maximized", _isMaximized },
                     { "tabs", initialTabs },
@@ -336,6 +337,13 @@ namespace DualPaneFinder
                 string path = GetString(payload, "path");
                 List<FavoriteFolderEntry> list = _fileService.RemoveFavoriteFolder(path);
                 return new Dictionary<string, object> { { "favoriteFolders", list } };
+            }
+
+            if (action == "setHomePath")
+            {
+                string pane = GetString(payload, "pane");
+                string path = GetString(payload, "path");
+                return new Dictionary<string, object> { { "homePaths", _fileService.SetHomePath(pane, path) } };
             }
 
             if (action == "scheduleShutdown")

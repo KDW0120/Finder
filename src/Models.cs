@@ -104,6 +104,8 @@ namespace DualPaneFinder
         public string theme { get; set; }
         public string leftPath { get; set; }
         public string rightPath { get; set; }
+        public string leftHomePath { get; set; }
+        public string rightHomePath { get; set; }
         public int activeTabIndex { get; set; }
         public List<SavedTabState> tabs { get; set; }
         public List<NetworkPathEntry> networkPaths { get; set; }

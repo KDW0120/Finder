@@ -142,15 +142,49 @@ namespace DualPaneFinder
             return Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
         }
 
+        public string GetHomePath(string pane)
+        {
+            string saved = pane == "right" ? _settings.rightHomePath : _settings.leftHomePath;
+            if (!string.IsNullOrWhiteSpace(saved))
+            {
+                string norm = NormalizePath(saved);
+                if (norm.StartsWith("\\\\") || Directory.Exists(norm))
+                {
+                    return norm;
+                }
+            }
+            return GetDefaultRootPath();
+        }
+
+        public Dictionary<string, string> GetHomePaths()
+        {
+            return new Dictionary<string, string>
+            {
+                { "left", GetHomePath("left") },
+                { "right", GetHomePath("right") }
+            };
+        }
+
+        public Dictionary<string, string> SetHomePath(string pane, string folderPath)
+        {
+            string normalized = NormalizePath(folderPath);
+            if (!string.IsNullOrWhiteSpace(normalized))
+            {
+                if (pane == "right") _settings.rightHomePath = normalized;
+                else _settings.leftHomePath = normalized;
+                SaveSettings();
+            }
+            return GetHomePaths();
+        }
+
         public List<SavedTabState> GetInitialTabs()
         {
-            string defaultPath = GetDefaultRootPath();
             return new List<SavedTabState>
             {
                 new SavedTabState
                 {
-                    leftPath = defaultPath,
-                    rightPath = defaultPath,
+                    leftPath = GetHomePath("left"),
+                    rightPath = GetHomePath("right"),
                     activePane = "left"
                 }
             };
@@ -263,12 +297,12 @@ namespace DualPaneFinder
 
         public string GetDefaultLeftPath()
         {
-            return GetDefaultRootPath();
+            return GetHomePath("left");
         }
 
         public string GetDefaultRightPath(string leftPath)
         {
-            return GetDefaultRootPath();
+            return GetHomePath("right");
         }
 
         #endregion
