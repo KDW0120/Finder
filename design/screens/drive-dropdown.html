@@ -1875,6 +1875,146 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         });
       }
 
+      function openEmptySpaceContextMenu(clientX, clientY, paneKey) {
+        const menu = document.getElementById('item-context-menu');
+        if (!menu) return;
+        const pane = state.panes[paneKey];
+        const currentFullPath = getFullPath(pane);
+        const home = homeLocations[paneKey];
+        const isCurrentHome = home && home.drive === pane.drive && home.path.length === pane.path.length && home.path.every(function (s, i) { return s === pane.path[i]; });
+
+        const html =
+          '<button type="button" data-empty-action="new-folder" class="w-full px-gutter-md py-gutter-xs flex items-center gap-gutter-sm text-light-on-surface hover:bg-light-surface-container transition-colors">' +
+          '<span class="material-symbols-outlined text-[16px] text-light-secondary" aria-hidden="true">create_new_folder</span>' +
+          '<span data-design-text-token="body-sm" class="font-body text-body-sm">새 폴더 만들기</span>' +
+          '<span data-design-text-token="label-sm" class="ml-auto font-mono text-label-sm text-light-on-surface-variant">Ctrl+Shift+N</span>' +
+          '</button>' +
+          '<button type="button" data-empty-action="new-file" class="w-full px-gutter-md py-gutter-xs flex items-center gap-gutter-sm text-light-on-surface hover:bg-light-surface-container transition-colors">' +
+          '<span class="material-symbols-outlined text-[16px] text-light-primary" aria-hidden="true">note_add</span>' +
+          '<span data-design-text-token="body-sm" class="font-body text-body-sm">새 텍스트 문서</span>' +
+          '</button>' +
+          '<button type="button" data-empty-action="paste" class="w-full px-gutter-md py-gutter-xs flex items-center gap-gutter-sm text-light-on-surface hover:bg-light-surface-container transition-colors">' +
+          '<span class="material-symbols-outlined text-[16px] text-light-on-surface-variant" aria-hidden="true">content_paste</span>' +
+          '<span data-design-text-token="body-sm" class="font-body text-body-sm">붙여넣기</span>' +
+          '<span data-design-text-token="label-sm" class="ml-auto font-mono text-label-sm text-light-on-surface-variant">Ctrl+V</span>' +
+          '</button>' +
+          '<div class="my-gutter-xs border-t border-light-outline-variant"></div>' +
+          '<button type="button" data-empty-action="refresh" class="w-full px-gutter-md py-gutter-xs flex items-center gap-gutter-sm text-light-on-surface hover:bg-light-surface-container transition-colors">' +
+          '<span class="material-symbols-outlined text-[16px] text-light-on-surface-variant" aria-hidden="true">refresh</span>' +
+          '<span data-design-text-token="body-sm" class="font-body text-body-sm">새로고침</span>' +
+          '<span data-design-text-token="label-sm" class="ml-auto font-mono text-label-sm text-light-on-surface-variant">F5</span>' +
+          '</button>' +
+          '<button type="button" data-empty-action="toggle-sort" class="w-full px-gutter-md py-gutter-xs flex items-center gap-gutter-sm text-light-on-surface hover:bg-light-surface-container transition-colors">' +
+          '<span class="material-symbols-outlined text-[16px] text-light-on-surface-variant" aria-hidden="true">swap_vert</span>' +
+          '<span data-design-text-token="body-sm" class="font-body text-body-sm">정렬 순서 전환</span>' +
+          '</button>' +
+          '<button type="button" data-empty-action="toggle-hidden" class="w-full px-gutter-md py-gutter-xs flex items-center gap-gutter-sm text-light-on-surface hover:bg-light-surface-container transition-colors">' +
+          '<span class="material-symbols-outlined text-[16px] text-light-on-surface-variant" aria-hidden="true">visibility</span>' +
+          '<span data-design-text-token="body-sm" class="font-body text-body-sm">숨김 파일 표시 전환</span>' +
+          '</button>' +
+          '<div class="my-gutter-xs border-t border-light-outline-variant"></div>' +
+          '<button type="button" data-empty-action="set-home-here" class="w-full px-gutter-md py-gutter-xs flex items-center gap-gutter-sm text-light-on-surface hover:bg-light-surface-container transition-colors">' +
+          '<span class="material-symbols-outlined text-[16px] text-light-primary" aria-hidden="true">home</span>' +
+          '<span data-design-text-token="body-sm" class="font-body text-body-sm">' + (isCurrentHome ? '현재 홈 위치 (지정됨)' : '현재 폴더를 홈으로 지정') + '</span>' +
+          '</button>' +
+          '<button type="button" data-empty-action="reveal-here" class="w-full px-gutter-md py-gutter-xs flex items-center gap-gutter-sm text-light-on-surface hover:bg-light-surface-container transition-colors">' +
+          '<span class="material-symbols-outlined text-[16px] text-light-on-surface-variant" aria-hidden="true">open_in_new</span>' +
+          '<span data-design-text-token="body-sm" class="font-body text-body-sm">Windows 탐색기에서 보기</span>' +
+          '</button>' +
+          '<button type="button" data-empty-action="copy-here" class="w-full px-gutter-md py-gutter-xs flex items-center gap-gutter-sm text-light-on-surface hover:bg-light-surface-container transition-colors">' +
+          '<span class="material-symbols-outlined text-[16px] text-light-on-surface-variant" aria-hidden="true">content_copy</span>' +
+          '<span data-design-text-token="body-sm" class="font-body text-body-sm">현재 경로 복사</span>' +
+          '</button>';
+
+        menu.innerHTML = html;
+        menu.hidden = false;
+
+        const maxX = Math.max(8, window.innerWidth - 264);
+        const maxY = Math.max(8, window.innerHeight - 360);
+        menu.style.left = Math.min(clientX, maxX) + 'px';
+        menu.style.top = Math.min(clientY, maxY) + 'px';
+
+        menu.querySelectorAll('button[data-empty-action]').forEach(function (btn) {
+          btn.addEventListener('click', function (ev) {
+            ev.stopPropagation();
+            const action = btn.getAttribute('data-empty-action');
+            hideItemContextMenu();
+            if (action === 'new-folder') {
+              const folderName = window.prompt('새 폴더 이름을 입력하세요:', '새_폴더');
+              if (folderName && folderName.trim()) {
+                pane.items.unshift({
+                  id: paneKey + '_nf_' + Date.now(),
+                  name: folderName.trim(),
+                  type: 'folder',
+                  isEmpty: true,
+                  sizeBytes: 0,
+                  sizeLabel: '빈 폴더',
+                  date: '2026-12-13 02:20',
+                  selected: false
+                });
+                renderAll();
+                setStatus('"' + folderName.trim() + '" 새 폴더를 만들었습니다.');
+              }
+            } else if (action === 'new-file') {
+              const fileName = window.prompt('새 텍스트 문서 이름을 입력하세요:', '새_메모.txt');
+              if (fileName && fileName.trim()) {
+                pane.items.push({
+                  id: paneKey + '_nt_' + Date.now(),
+                  name: fileName.trim(),
+                  type: 'file',
+                  icon: 'article',
+                  sizeBytes: 0,
+                  sizeLabel: '0 B',
+                  date: '2026-12-13 02:20',
+                  selected: false
+                });
+                renderAll();
+                setStatus('"' + fileName.trim() + '" 문서를 만들었습니다.');
+              }
+            } else if (action === 'paste') {
+              setStatus('"' + currentFullPath + '" 위치에 클립보드 항목을 붙여넣었습니다.');
+            } else if (action === 'refresh') {
+              renderAll();
+              setStatus('"' + currentFullPath + '" 목록을 새로고침했습니다.');
+            } else if (action === 'toggle-sort') {
+              pane.sortAsc = !pane.sortAsc;
+              renderAll();
+              setStatus((paneKey === 'left' ? '왼쪽' : '오른쪽') + ' 패널 정렬 순서를 ' + (pane.sortAsc ? '오름차순' : '내림차순') + '으로 전환했습니다.');
+            } else if (action === 'toggle-hidden') {
+              const hidToggle = document.getElementById('toggle-hidden');
+              if (hidToggle) {
+                hidToggle.checked = !hidToggle.checked;
+                hidToggle.dispatchEvent(new Event('change'));
+              }
+            } else if (action === 'set-home-here') {
+              homeLocations[paneKey] = { drive: pane.drive, path: pane.path.slice(), fullPath: currentFullPath };
+              updateHomeButtons();
+              setStatus((paneKey === 'left' ? '왼쪽' : '오른쪽') + ' 패널 홈 위치를 "' + currentFullPath + '"(으)로 지정했습니다.');
+            } else if (action === 'reveal-here') {
+              setStatus('Windows 탐색기에서 "' + currentFullPath + '" 폴더를 열었습니다.');
+            } else if (action === 'copy-here') {
+              if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(currentFullPath).catch(function () {});
+              }
+              setStatus('현재 경로를 복사했습니다: ' + currentFullPath);
+            }
+          });
+        });
+      }
+
+      ['left', 'right'].forEach(function (paneKey) {
+        const container = document.querySelector('#pane-' + paneKey + ' .flex-1.overflow-x-auto');
+        if (!container) return;
+        container.addEventListener('contextmenu', function (e) {
+          if (e.target.closest('tbody tr')) return;
+          e.preventDefault();
+          e.stopPropagation();
+          state.activePane = paneKey;
+          syncSelectionUI();
+          openEmptySpaceContextMenu(e.clientX, e.clientY, paneKey);
+        });
+      });
+
       document.addEventListener('click', hideItemContextMenu);
       document.addEventListener('keydown', function (e) {
         if (e.key === 'Escape') hideItemContextMenu();

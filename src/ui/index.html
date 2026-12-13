@@ -2508,6 +2508,31 @@
     </div>
   </div>
 
+  <!-- New Text File Modal -->
+  <div id="newfile-modal" hidden role="dialog" aria-modal="true" aria-labelledby="newfile-modal-title" class="modal-backdrop">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div class="modal-title-group">
+          <span class="icon color-primary" style="width:20px;height:20px;" data-icon="note_add"></span>
+          <h2 id="newfile-modal-title" class="modal-title">새 텍스트 문서</h2>
+        </div>
+        <button id="newfile-modal-close" type="button" class="caption-btn" aria-label="닫기">
+          <span class="icon" style="width:18px;height:18px;" data-icon="close"></span>
+        </button>
+      </div>
+      <form id="newfile-modal-form" class="form-stack">
+        <div class="field">
+          <label for="newfile-name">파일 이름</label>
+          <input id="newfile-name" type="text" class="text-input" placeholder="새_메모.txt" required>
+        </div>
+        <div class="modal-actions">
+          <button id="newfile-modal-cancel" type="button" class="btn btn-secondary">취소</button>
+          <button type="submit" class="btn btn-primary">만들기</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <!-- Rename Modal -->
   <div id="rename-modal" hidden role="dialog" aria-modal="true" aria-labelledby="rename-modal-title" class="modal-backdrop">
     <div class="modal-card">
@@ -2619,7 +2644,10 @@
         cloud: '<svg viewBox="0 0 24 24"><path d="M19.35 10.04A7.49 7.49 0 0 0 12 4C9.11 4 6.6 5.64 5.35 8.04A5.994 5.994 0 0 0 0 14c0 3.31 2.69 6 6 6h13c2.76 0 5-2.24 5-5 0-2.64-2.05-4.78-4.65-4.96zM19 18H6c-2.21 0-4-1.79-4-4s1.79-4 4-4h.71C7.37 7.69 9.48 6 12 6c3.04 0 5.5 2.46 5.5 5.5v.5H19c1.66 0 3 1.34 3 3s-1.34 3-3 3z"/></svg>',
         star: '<svg viewBox="0 0 24 24"><path d="M12 17.27 18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg>',
         star_half: '<svg viewBox="0 0 24 24"><path d="m22 9.24-7.19-.62L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21 12 17.27 18.18 21l-1.63-7.03L22 9.24zM12 15.4V6.1l1.71 4.04 4.38.38-3.32 2.88 1 4.28L12 15.4z"/></svg>',
-        home: '<svg viewBox="0 0 24 24"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg>'
+        home: '<svg viewBox="0 0 24 24"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg>',
+        note_add: '<svg viewBox="0 0 24 24"><path d="M14 2H6c-1.1 0-1.99.9-1.99 2L4 20c0 1.1.89 2 1.99 2H18c1.1 0 2-.9 2-2V8l-6-6zm2 14h-3v3h-2v-3H8v-2h3v-3h2v3h3v2zm-3-7V3.5L18.5 9H13z"/></svg>',
+        content_paste: '<svg viewBox="0 0 24 24"><path d="M19 2h-4.18C14.4.84 13.3 0 12 0c-1.3 0-2.4.84-2.82 2H5c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm-7 0c.55 0 1 .45 1 1s-.45 1-1 1-1-.45-1-1 .45-1 1-1zm7 18H5V4h2v3h10V4h2v16z"/></svg>',
+        swap_vert: '<svg viewBox="0 0 24 24"><path d="M16 17.01V10h-2v7.01h-3L15 21l4-3.99h-3zM9 3 5 6.99h3V14h2V6.99h3L9 3z"/></svg>'
       };
 
       function svg(name) {
@@ -3026,17 +3054,59 @@
 
       async function setPaneHomeFolder(paneKey, item) {
         if (!item || item.type !== 'folder' || !item.path) return;
+        await setPaneHomePath(paneKey, item.path);
+      }
+
+      async function setPaneHomePath(paneKey, targetPath) {
+        if (!targetPath) return;
         try {
-          const res = await callHost('setHomePath', { pane: paneKey, path: item.path });
+          const res = await callHost('setHomePath', { pane: paneKey, path: targetPath });
           if (res && res.homePaths) {
             state.homePaths = res.homePaths;
           } else {
-            state.homePaths[paneKey] = item.path;
+            state.homePaths[paneKey] = targetPath;
           }
           updateHomeButtons();
-          setStatus((paneKey === 'left' ? '왼쪽' : '오른쪽') + ' 패널 홈 위치를 "' + item.path + '"(으)로 지정했습니다.');
+          setStatus((paneKey === 'left' ? '왼쪽' : '오른쪽') + ' 패널 홈 위치를 "' + targetPath + '"(으)로 지정했습니다.');
         } catch (err) {
           setStatus('홈 위치 저장 실패: ' + err.message, 'error');
+        }
+      }
+
+      async function copySelectedToClipboard(paneKey) {
+        const targetPane = paneKey || state.activePane;
+        const sel = state.panes[targetPane].items.filter(function (i) { return i.selected; });
+        if (sel.length === 0) return;
+        try {
+          await callHost('setClipboardFiles', { paths: sel.map(function (i) { return i.path; }) });
+          setStatus(sel.length > 1
+            ? sel.length + '개 항목을 클립보드에 복사했습니다. (Ctrl+V로 붙여넣기)'
+            : '"' + sel[0].name + '" 항목을 클립보드에 복사했습니다. (Ctrl+V로 붙여넣기)');
+        } catch (err) {
+          setStatus('클립보드 복사 실패: ' + err.message, 'error');
+        }
+      }
+
+      async function pasteClipboardFiles(paneKey) {
+        const targetPane = paneKey || state.activePane;
+        const destPath = state.panes[targetPane].currentPath;
+        if (!destPath) return;
+        try {
+          const res = await callHost('getClipboardFiles', {});
+          const paths = (res && res.paths) || [];
+          if (paths.length === 0) {
+            setStatus('클립보드에 붙여넣을 파일이나 폴더가 없습니다.', 'warn');
+            return;
+          }
+          const items = paths.map(function (p) {
+            const trimmed = String(p).replace(/[\\]+$/, '');
+            const slashIdx = trimmed.lastIndexOf('\\');
+            const name = slashIdx >= 0 ? trimmed.slice(slashIdx + 1) : trimmed;
+            return { path: p, name: name || p };
+          });
+          await executeTransfer(items, destPath, !!(res && res.isMove));
+        } catch (err) {
+          setStatus('붙여넣기 실패: ' + err.message, 'error');
         }
       }
 
@@ -4899,7 +4969,7 @@
         }
       }
 
-      // New Folder & Rename Modals
+      // New Folder, New File & Rename Modals
       let pendingNewFolderPane = 'left';
       function openNewFolderModal(paneKey) {
         pendingNewFolderPane = paneKey || state.activePane;
@@ -4908,6 +4978,16 @@
         document.getElementById('newfolder-modal').hidden = false;
         input.focus();
         input.select();
+      }
+
+      let pendingNewFilePane = 'left';
+      function openNewFileModal(paneKey) {
+        pendingNewFilePane = paneKey || state.activePane;
+        const input = document.getElementById('newfile-name');
+        input.value = '새_메모.txt';
+        document.getElementById('newfile-modal').hidden = false;
+        input.focus();
+        input.setSelectionRange(0, 4);
       }
 
       let pendingRenameTarget = null;
@@ -5023,12 +5103,29 @@
             onClick: function () { openDeleteConfirm(); }
           });
         } else {
+          const pane = state.panes[paneKey];
+          const curPath = pane.currentPath || '';
+          const isCurHome = isFolderHome(paneKey, curPath);
           entries.push({
             icon: 'new_folder',
+            iconCls: 'color-secondary',
             label: '새 폴더 만들기',
-            kbd: 'F7',
+            kbd: 'Ctrl+Shift+N',
             onClick: function () { openNewFolderModal(paneKey); }
           });
+          entries.push({
+            icon: 'note_add',
+            iconCls: 'color-primary',
+            label: '새 텍스트 문서',
+            onClick: function () { openNewFileModal(paneKey); }
+          });
+          entries.push({
+            icon: 'content_paste',
+            label: '붙여넣기',
+            kbd: 'Ctrl+V',
+            onClick: function () { pasteClipboardFiles(paneKey); }
+          });
+          entries.push({ sep: true });
           entries.push({
             icon: 'refresh',
             label: '새로고침',
@@ -5036,11 +5133,47 @@
             onClick: function () { refreshBoth(false); }
           });
           entries.push({
-            icon: 'open_in_new',
-            label: 'Windows 탐색기에서 열기',
+            icon: 'swap_vert',
+            label: '정렬 순서 전환',
             onClick: function () {
-              const p = state.panes[paneKey].currentPath;
-              if (p) callHost('openItem', { path: p });
+              pane.sortAsc = !pane.sortAsc;
+              renderPaneTable(paneKey);
+              setStatus((paneKey === 'left' ? '왼쪽' : '오른쪽') + ' 패널 정렬 순서를 ' + (pane.sortAsc ? '오름차순' : '내림차순') + '으로 전환했습니다.');
+            }
+          });
+          entries.push({
+            icon: 'visibility',
+            label: '숨김 파일 표시 전환',
+            onClick: function () {
+              const chk = document.getElementById('chk-show-hidden');
+              if (chk) {
+                chk.checked = !chk.checked;
+                chk.dispatchEvent(new Event('change'));
+              }
+            }
+          });
+          entries.push({ sep: true });
+          entries.push({
+            icon: 'home',
+            iconCls: 'color-primary',
+            label: isCurHome ? '현재 홈 위치 (지정됨)' : '현재 폴더를 홈으로 지정',
+            onClick: function () { setPaneHomePath(paneKey, curPath); }
+          });
+          entries.push({
+            icon: 'open_in_new',
+            label: 'Windows 탐색기에서 보기',
+            onClick: function () {
+              if (curPath) callHost('openItem', { path: curPath });
+            }
+          });
+          entries.push({
+            icon: 'copy',
+            label: '현재 경로 복사',
+            onClick: function () {
+              if (!curPath) return;
+              callHost('copyText', { text: curPath }).then(function () {
+                setStatus('현재 경로를 복사했습니다: ' + curPath);
+              });
             }
           });
         }
@@ -5110,9 +5243,10 @@
           });
 
           document.getElementById('scroll-' + paneKey).addEventListener('contextmenu', function (e) {
+            if (e.target && e.target.closest('tbody tr')) return;
             e.preventDefault();
             state.activePane = paneKey;
-            renderAll();
+            syncSelectionUI();
             showContextMenu(e.clientX, e.clientY, paneKey, null);
           });
 
@@ -5304,6 +5438,25 @@
           }
         });
 
+        // New text file modal
+        function closeNewFileModal() { document.getElementById('newfile-modal').hidden = true; }
+        document.getElementById('newfile-modal-close').addEventListener('click', closeNewFileModal);
+        document.getElementById('newfile-modal-cancel').addEventListener('click', closeNewFileModal);
+        document.getElementById('newfile-modal-form').addEventListener('submit', async function (e) {
+          e.preventDefault();
+          const name = document.getElementById('newfile-name').value.trim();
+          if (!name) return;
+          const parentPath = state.panes[pendingNewFilePane].currentPath;
+          closeNewFileModal();
+          try {
+            await callHost('createFile', { parentPath: parentPath, name: name });
+            setStatus('"' + name + '" 문서를 만들었습니다.');
+            await refreshBoth(true);
+          } catch (err) {
+            setStatus('파일 생성 실패: ' + err.message, 'error');
+          }
+        });
+
         // Rename modal
         function closeRenameModal() { document.getElementById('rename-modal').hidden = true; pendingRenameTarget = null; }
         document.getElementById('rename-modal-close').addEventListener('click', closeRenameModal);
@@ -5413,6 +5566,7 @@
             closeDeleteConfirmModal();
             document.getElementById('network-modal').hidden = true;
             document.getElementById('newfolder-modal').hidden = true;
+            document.getElementById('newfile-modal').hidden = true;
             document.getElementById('rename-modal').hidden = true;
             if (!isTyping) {
               state.panes[state.activePane].items.forEach(function (i) { i.selected = false; });
@@ -5460,6 +5614,15 @@
           } else if (e.key === 'Backspace') {
             e.preventDefault();
             document.getElementById('up-' + state.activePane).click();
+          } else if ((e.ctrlKey || e.metaKey) && e.shiftKey && e.key.toLowerCase() === 'n') {
+            e.preventDefault();
+            openNewFolderModal(state.activePane);
+          } else if ((e.ctrlKey || e.metaKey) && !e.shiftKey && e.key.toLowerCase() === 'c') {
+            e.preventDefault();
+            copySelectedToClipboard(state.activePane);
+          } else if ((e.ctrlKey || e.metaKey) && !e.shiftKey && e.key.toLowerCase() === 'v') {
+            e.preventDefault();
+            pasteClipboardFiles(state.activePane);
           } else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'a') {
             e.preventDefault();
             const visible = getFilteredSortedItems(state.activePane);

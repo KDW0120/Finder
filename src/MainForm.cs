@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Collections.Specialized;
 using System.Drawing;
 using System.IO;
 using System.Reflection;
@@ -241,6 +242,57 @@ namespace DualPaneFinder
                     SendResponse(id, true, new Dictionary<string, object>(), null);
                     return;
                 }
+                if (action == "setClipboardFiles")
+                {
+                    List<string> paths = GetStringList(payload, "paths");
+                    StringCollection sc = new StringCollection();
+                    for (int i = 0; i < paths.Count; i++)
+                    {
+                        if (!string.IsNullOrWhiteSpace(paths[i])) sc.Add(paths[i]);
+                    }
+                    if (sc.Count > 0) Clipboard.SetFileDropList(sc);
+                    SendResponse(id, true, new Dictionary<string, object> { { "count", sc.Count } }, null);
+                    return;
+                }
+                if (action == "getClipboardFiles")
+                {
+                    List<string> paths = new List<string>();
+                    bool isMove = false;
+                    try
+                    {
+                        if (Clipboard.ContainsFileDropList())
+                        {
+                            StringCollection sc = Clipboard.GetFileDropList();
+                            if (sc != null)
+                            {
+                                foreach (string s in sc)
+                                {
+                                    if (!string.IsNullOrWhiteSpace(s)) paths.Add(s);
+                                }
+                            }
+                            IDataObject dataObj = Clipboard.GetDataObject();
+                            if (dataObj != null && dataObj.GetDataPresent("Preferred DropEffect"))
+                            {
+                                MemoryStream ms = dataObj.GetData("Preferred DropEffect") as MemoryStream;
+                                if (ms != null && ms.Length >= 4)
+                                {
+                                    byte[] buf = new byte[4];
+                                    ms.Position = 0;
+                                    ms.Read(buf, 0, 4);
+                                    int eff = BitConverter.ToInt32(buf, 0);
+                                    isMove = (eff == 2); // DROPEFFECT_MOVE
+                                }
+                            }
+                        }
+                    }
+                    catch { }
+                    SendResponse(id, true, new Dictionary<string, object>
+                    {
+                        { "paths", paths },
+                        { "isMove", isMove }
+                    }, null);
+                    return;
+                }
 
                 // Async RPC operations
                 HandleRpcAsync(id, action, payload);
@@ -366,6 +418,12 @@ namespace DualPaneFinder
             if (action == "createFolder")
             {
                 _fileService.CreateFolder(GetString(payload, "parentPath"), GetString(payload, "name"));
+                return new Dictionary<string, object> { { "ok", true } };
+            }
+
+            if (action == "createFile")
+            {
+                _fileService.CreateFile(GetString(payload, "parentPath"), GetString(payload, "name"));
                 return new Dictionary<string, object> { { "ok", true } };
             }
 

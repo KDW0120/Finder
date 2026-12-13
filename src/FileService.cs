@@ -772,6 +772,18 @@ namespace DualPaneFinder
             Directory.CreateDirectory(full);
         }
 
+        public void CreateFile(string parentPath, string name)
+        {
+            if (string.IsNullOrWhiteSpace(name))
+                throw new ArgumentException("파일 이름을 입력하세요.");
+            if (name.IndexOfAny(Path.GetInvalidFileNameChars()) >= 0)
+                throw new ArgumentException("파일 이름에 사용할 수 없는 문자가 포함되어 있습니다.");
+            string full = Path.Combine(parentPath, name.Trim());
+            if (Directory.Exists(full) || File.Exists(full))
+                throw new IOException("같은 이름의 파일이나 폴더가 이미 존재합니다.");
+            File.WriteAllText(full, string.Empty, new UTF8Encoding(false));
+        }
+
         public void RenameItem(string path, string newName)
         {
             if (string.IsNullOrWhiteSpace(newName))

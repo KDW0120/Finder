@@ -33,6 +33,14 @@
                         "deviceType":  "DESKTOP",
                         "title":  "폴더 우클릭 메뉴 화면",
                         "height":  1296
+                    },
+                    {
+                        "name":  "projects/2409005652517213678/screens/node_4695399169696747926",
+                        "width":  1280,
+                        "file":  "screens/empty-area-context-menu.html",
+                        "deviceType":  "DESKTOP",
+                        "title":  "파일목록 여백 우클릭 메뉴 화면",
+                        "height":  1294
                     }
                 ],
     "designSystem":  {
