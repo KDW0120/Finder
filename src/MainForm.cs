@@ -293,6 +293,35 @@ namespace DualPaneFinder
                     }, null);
                     return;
                 }
+                if (action == "browseFolder")
+                {
+                    string initialPath = GetString(payload, "initialPath");
+                    string description = GetString(payload, "description");
+                    if (string.IsNullOrWhiteSpace(description))
+                        description = "백업 저장 폴더를 선택하세요.";
+                    string selectedPath = "";
+                    bool cancelled = true;
+                    using (FolderBrowserDialog dlg = new FolderBrowserDialog())
+                    {
+                        dlg.Description = description;
+                        dlg.ShowNewFolderButton = true;
+                        if (!string.IsNullOrWhiteSpace(initialPath) && Directory.Exists(initialPath))
+                        {
+                            dlg.SelectedPath = initialPath;
+                        }
+                        if (dlg.ShowDialog(this) == DialogResult.OK && !string.IsNullOrWhiteSpace(dlg.SelectedPath))
+                        {
+                            selectedPath = dlg.SelectedPath;
+                            cancelled = false;
+                        }
+                    }
+                    SendResponse(id, true, new Dictionary<string, object>
+                    {
+                        { "path", selectedPath },
+                        { "cancelled", cancelled }
+                    }, null);
+                    return;
+                }
 
                 // Async RPC operations
                 HandleRpcAsync(id, action, payload);
@@ -330,6 +359,7 @@ namespace DualPaneFinder
                     { "networkPaths", _fileService.Settings.networkPaths },
                     { "favoriteFolders", _fileService.Settings.favoriteFolders },
                     { "homePaths", _fileService.GetHomePaths() },
+                    { "backupPaths", _fileService.GetBackupPaths() },
                     { "theme", _fileService.Settings.theme },
                     { "maximized", _isMaximized },
                     { "tabs", initialTabs },
@@ -396,6 +426,90 @@ namespace DualPaneFinder
                 string pane = GetString(payload, "pane");
                 string path = GetString(payload, "path");
                 return new Dictionary<string, object> { { "homePaths", _fileService.SetHomePath(pane, path) } };
+            }
+
+            if (action == "saveBackupPaths")
+            {
+                List<string> paths = GetStringList(payload, "paths");
+                return new Dictionary<string, object> { { "backupPaths", _fileService.SaveBackupPaths(paths) } };
+            }
+
+            if (action == "timestampBackup")
+            {
+                string jobId = GetString(payload, "jobId");
+                if (string.IsNullOrEmpty(jobId)) jobId = "job_" + Guid.NewGuid().ToString("N");
+                List<string> sources = GetStringList(payload, "sources");
+                List<string> targetPaths = GetStringList(payload, "targetPaths");
+
+                CancellationToken token = BeginJob(jobId);
+                try
+                {
+                    return _fileService.TimestampBackup(
+                        sources,
+                        targetPaths,
+                        token,
+                        delegate(ProgressPayload p)
+                        {
+                            p.jobId = jobId;
+                            PostEvent("progress", p);
+                        });
+                }
+                finally
+                {
+                    EndJob(jobId);
+                }
+            }
+
+            if (action == "compressItems")
+            {
+                string jobId = GetString(payload, "jobId");
+                if (string.IsNullOrEmpty(jobId)) jobId = "job_" + Guid.NewGuid().ToString("N");
+                List<string> sources = GetStringList(payload, "sources");
+                string currentDir = GetString(payload, "currentDir");
+
+                CancellationToken token = BeginJob(jobId);
+                try
+                {
+                    return _fileService.CompressItems(
+                        sources,
+                        currentDir,
+                        token,
+                        delegate(ProgressPayload p)
+                        {
+                            p.jobId = jobId;
+                            PostEvent("progress", p);
+                        });
+                }
+                finally
+                {
+                    EndJob(jobId);
+                }
+            }
+
+            if (action == "extractArchive")
+            {
+                string jobId = GetString(payload, "jobId");
+                if (string.IsNullOrEmpty(jobId)) jobId = "job_" + Guid.NewGuid().ToString("N");
+                string archivePath = GetString(payload, "archivePath");
+                string currentDir = GetString(payload, "currentDir");
+
+                CancellationToken token = BeginJob(jobId);
+                try
+                {
+                    return _fileService.ExtractArchive(
+                        archivePath,
+                        currentDir,
+                        token,
+                        delegate(ProgressPayload p)
+                        {
+                            p.jobId = jobId;
+                            PostEvent("progress", p);
+                        });
+                }
+                finally
+                {
+                    EndJob(jobId);
+                }
             }
 
             if (action == "scheduleShutdown")

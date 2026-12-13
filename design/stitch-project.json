@@ -41,6 +41,22 @@
                         "deviceType":  "DESKTOP",
                         "title":  "파일목록 여백 우클릭 메뉴 화면",
                         "height":  1294
+                    },
+                    {
+                        "name":  "projects/2409005652517213678/screens/node_17579157307070491201",
+                        "width":  1280,
+                        "file":  "screens/copy-move-confirm.html",
+                        "deviceType":  "DESKTOP",
+                        "title":  "복사·이동 확인 팝업 화면",
+                        "height":  1376
+                    },
+                    {
+                        "name":  "projects/2409005652517213678/screens/node_16276284792387860899",
+                        "width":  1280,
+                        "file":  "screens/backup-settings.html",
+                        "deviceType":  "DESKTOP",
+                        "title":  "백업 설정 팝업 화면",
+                        "height":  1296
                     }
                 ],
     "designSystem":  {

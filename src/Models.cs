@@ -72,10 +72,12 @@ namespace DualPaneFinder
         public int processed { get; set; }
         public bool cancelled { get; set; }
         public List<string> errors { get; set; }
+        public List<string> destinations { get; set; }
 
         public OperationResult()
         {
             errors = new List<string>();
+            destinations = new List<string>();
         }
     }
 
@@ -110,6 +112,7 @@ namespace DualPaneFinder
         public List<SavedTabState> tabs { get; set; }
         public List<NetworkPathEntry> networkPaths { get; set; }
         public List<FavoriteFolderEntry> favoriteFolders { get; set; }
+        public List<string> backupPaths { get; set; }
 
         public AppSettings()
         {
@@ -118,6 +121,7 @@ namespace DualPaneFinder
             tabs = new List<SavedTabState>();
             networkPaths = new List<NetworkPathEntry>();
             favoriteFolders = new List<FavoriteFolderEntry>();
+            backupPaths = new List<string>();
         }
     }
 }

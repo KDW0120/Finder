@@ -1820,6 +1820,26 @@
       color: var(--on-error-container);
     }
 
+    .ctx-item:disabled,
+    .ctx-item[aria-disabled="true"] {
+      opacity: 0.5;
+      color: var(--on-surface-variant);
+      cursor: not-allowed;
+    }
+
+    .ctx-item:disabled:hover,
+    .ctx-item[aria-disabled="true"]:hover {
+      background: transparent;
+    }
+
+    .ctx-badge {
+      margin-left: auto;
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--on-surface-variant);
+      opacity: 0.85;
+    }
+
     .ctx-sep {
       height: 1px;
       margin: 4px 6px;
@@ -1924,6 +1944,364 @@
       color: var(--on-surface-variant);
       margin-bottom: 18px;
       cursor: pointer;
+    }
+
+    /* Copy / Move Confirmation Modal */
+    .modal-card.transfer-card {
+      max-width: 512px;
+      border-color: var(--primary);
+      transition: border-color var(--t-state);
+    }
+
+    .modal-card.transfer-card.is-move {
+      border-color: var(--secondary);
+    }
+
+    .transfer-modal-badge {
+      width: 40px;
+      height: 40px;
+      border-radius: var(--radius-full);
+      background: var(--surface-variant);
+      color: var(--primary);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      transition: background-color var(--t-state), color var(--t-state);
+    }
+
+    .modal-card.transfer-card.is-move .transfer-modal-badge {
+      background: var(--secondary-container);
+      color: var(--on-secondary-container);
+    }
+
+    .transfer-mode-group {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px;
+      border-radius: var(--radius-default);
+      background: var(--surface-container);
+      border: 1px solid var(--outline-variant);
+      margin-bottom: 12px;
+      gap: 2px;
+    }
+
+    .transfer-mode-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 12px;
+      border: none;
+      border-radius: var(--radius-sm);
+      background: transparent;
+      color: var(--on-surface-variant);
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color var(--t-state), color var(--t-state);
+    }
+
+    .transfer-mode-btn:hover {
+      color: var(--on-surface);
+    }
+
+    .transfer-mode-btn.active-copy {
+      background: var(--primary);
+      color: var(--on-primary);
+    }
+
+    .transfer-mode-btn.active-move {
+      background: var(--secondary);
+      color: var(--on-secondary);
+    }
+
+    .transfer-path-box {
+      border-radius: var(--radius-default);
+      border: 1px solid var(--outline-variant);
+      background: var(--surface-container-low);
+      padding: 10px 12px;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .transfer-path-col {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .transfer-path-col.right {
+      text-align: right;
+    }
+
+    .transfer-path-label {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--on-surface-variant);
+      margin-bottom: 2px;
+    }
+
+    .transfer-path-val {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--on-surface);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .transfer-path-val.target {
+      color: var(--primary);
+      transition: color var(--t-state);
+    }
+
+    .modal-card.transfer-card.is-move .transfer-path-val.target,
+    .modal-card.transfer-card.is-move .transfer-path-arrow {
+      color: var(--secondary);
+    }
+
+    .transfer-path-arrow {
+      color: var(--primary);
+      flex-shrink: 0;
+      transition: color var(--t-state);
+    }
+
+    .transfer-section-label {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--on-surface);
+      margin-bottom: 6px;
+    }
+
+    .transfer-conflict-fieldset {
+      border: none;
+      margin: 0 0 18px 0;
+      padding: 0;
+    }
+
+    .transfer-conflict-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .transfer-conflict-card {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      padding: 9px 10px;
+      border-radius: var(--radius-default);
+      border: 1px solid var(--outline-variant);
+      background: var(--surface-container-lowest);
+      cursor: pointer;
+      transition: border-color var(--t-state), background-color var(--t-state);
+    }
+
+    .transfer-conflict-card:hover {
+      background: var(--surface-container-low);
+    }
+
+    .transfer-conflict-card.selected-copy {
+      padding: 8px 9px;
+      border: 2px solid var(--primary);
+      background: color-mix(in srgb, var(--surface-variant) 65%, transparent);
+    }
+
+    .transfer-conflict-card.selected-move {
+      padding: 8px 9px;
+      border: 2px solid var(--secondary);
+      background: color-mix(in srgb, var(--secondary-container) 24%, transparent);
+    }
+
+    .transfer-conflict-head {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--on-surface);
+    }
+
+    .transfer-conflict-head input[type="radio"] {
+      accent-color: var(--primary);
+      margin: 0;
+    }
+
+    .modal-card.transfer-card.is-move .transfer-conflict-head input[type="radio"] {
+      accent-color: var(--secondary);
+    }
+
+    .transfer-conflict-desc {
+      font-size: 11.5px;
+      color: var(--on-surface-variant);
+      line-height: 1.35;
+    }
+
+    .transfer-modal-footer {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding-top: 4px;
+    }
+
+    /* Backup Settings Button & Modal (백업 설정 팝업 화면) */
+    #btn-backup-settings[aria-pressed="true"] {
+      border-color: var(--primary);
+      background: var(--surface-variant);
+      color: var(--primary);
+    }
+
+    .modal-card.backup-card {
+      max-width: 512px;
+    }
+
+    .backup-modal-badge {
+      width: 40px;
+      height: 40px;
+      border-radius: var(--radius-full);
+      background: var(--surface-variant);
+      color: var(--primary);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .backup-field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .backup-field-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .backup-field-head label {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--on-surface);
+    }
+
+    .backup-field-opt {
+      font-weight: 500;
+      color: var(--on-surface-variant);
+    }
+
+    .backup-clear-btn {
+      border: none;
+      background: transparent;
+      padding: 2px 4px;
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--on-surface-variant);
+      cursor: pointer;
+      transition: color var(--t-state);
+    }
+
+    .backup-clear-btn:hover {
+      color: var(--error);
+    }
+
+    .backup-input-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .backup-input-row .text-input {
+      flex: 1;
+      min-width: 0;
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+    }
+
+    .backup-browse-btn {
+      flex-shrink: 0;
+      height: 36px;
+      padding: 0 12px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      border-radius: var(--radius-default);
+      border: 1px solid var(--outline-variant);
+      background: var(--surface-container-low);
+      color: var(--on-surface);
+      font-size: 12.5px;
+      font-weight: 600;
+      white-space: nowrap;
+      cursor: pointer;
+      transition: background-color var(--t-state), border-color var(--t-state);
+    }
+
+    .backup-browse-btn:hover {
+      background: var(--surface-container);
+    }
+
+    .backup-rules-box {
+      border-radius: var(--radius-default);
+      border: 1px solid var(--outline-variant);
+      background: var(--surface-container-low);
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .backup-rules-title {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--on-surface);
+    }
+
+    .backup-rule-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 6px;
+      font-size: 12px;
+      line-height: 1.45;
+      color: var(--on-surface-variant);
+    }
+
+    .backup-rule-row strong {
+      color: var(--on-surface);
+      font-weight: 600;
+    }
+
+    .backup-rule-example {
+      display: block;
+      margin-top: 2px;
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      color: var(--primary);
+      word-break: break-all;
+    }
+
+    .transfer-shortcut-hint {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      color: var(--on-surface-variant);
+    }
+
+    .btn-move-solid {
+      background: var(--secondary);
+      color: var(--on-secondary);
+    }
+
+    .btn-move-solid:hover {
+      opacity: 0.9;
+    }
+
+    .btn-move-solid:focus-visible {
+      outline: 2px solid var(--secondary);
+      outline-offset: 2px;
     }
 
     .color-primary { color: var(--primary); }
@@ -2158,6 +2536,12 @@
                 <span class="icon icon-move" style="width:17px;height:17px;" data-icon="move"></span>
               </button>
             </div>
+
+            <!-- Backup Settings -->
+            <button id="btn-backup-settings" type="button" class="btn btn-secondary" title="타임스탬프 백업 저장 위치 설정" aria-pressed="false">
+              <span class="icon color-primary" style="width:17px;height:17px;" data-icon="backup"></span>
+              <span>백업 설정</span>
+            </button>
 
             <!-- Destructive Delete Actions -->
             <button id="btn-delete-empty" type="button" class="btn btn-destructive-outline" title="현재 활성 패널의 빈 폴더 일괄 삭제" disabled>
@@ -2483,6 +2867,173 @@
     </div>
   </div>
 
+  <!-- Copy / Move Confirmation Modal (복사·이동 확인 팝업 화면) -->
+  <div id="transfer-confirm-modal" hidden role="dialog" aria-modal="true" aria-labelledby="transfer-modal-title" class="modal-backdrop">
+    <div id="transfer-modal-card" class="modal-card transfer-card">
+      <div class="modal-header" style="align-items:flex-start; margin-bottom:12px;">
+        <div class="delete-modal-head-left">
+          <div id="transfer-modal-icon-wrap" class="transfer-modal-badge" aria-hidden="true">
+            <span id="transfer-modal-icon" class="icon" style="width:20px;height:20px;" data-icon="copy"></span>
+          </div>
+          <div>
+            <h2 id="transfer-modal-title" class="modal-title">선택한 항목 복사</h2>
+            <p id="transfer-modal-subtitle" class="delete-modal-sub">왼쪽 패널 → 오른쪽 패널 · 총 0개 항목 (0 B)</p>
+          </div>
+        </div>
+        <button id="transfer-modal-close" type="button" class="caption-btn" aria-label="닫기">
+          <span class="icon" style="width:18px;height:18px;" data-icon="close"></span>
+        </button>
+      </div>
+
+      <!-- Mode Switcher (복사 / 이동) -->
+      <div class="transfer-mode-group" role="group" aria-label="작업 방식 선택">
+        <button id="transfer-mode-copy" type="button" aria-pressed="true" class="transfer-mode-btn active-copy">
+          <span class="icon" style="width:15px;height:15px;" data-icon="copy"></span>
+          <span>복사</span>
+        </button>
+        <button id="transfer-mode-move" type="button" aria-pressed="false" class="transfer-mode-btn">
+          <span class="icon" style="width:15px;height:15px;" data-icon="move"></span>
+          <span>이동</span>
+        </button>
+      </div>
+
+      <!-- Source -> Target Path Summary -->
+      <div class="transfer-path-box">
+        <div class="transfer-path-col">
+          <div class="transfer-path-label">원본 경로</div>
+          <div id="transfer-source-path" class="transfer-path-val" title="">C:\</div>
+        </div>
+        <span id="transfer-path-arrow" class="icon transfer-path-arrow" style="width:18px;height:18px;" data-icon="arrow_forward"></span>
+        <div class="transfer-path-col right">
+          <div class="transfer-path-label">대상 경로</div>
+          <div id="transfer-target-path" class="transfer-path-val target" title="">D:\</div>
+        </div>
+      </div>
+
+      <!-- Selected Items List -->
+      <div id="transfer-list-heading" class="transfer-section-label">전송 대상 항목 (0개)</div>
+      <div id="transfer-modal-list" class="delete-preview-box"></div>
+
+      <!-- Duplicate File Handling (3 Radio Cards) -->
+      <fieldset class="transfer-conflict-fieldset">
+        <legend class="transfer-section-label">동일 파일명 처리</legend>
+        <div class="transfer-conflict-grid">
+          <label data-conflict-card="overwrite" class="transfer-conflict-card selected-copy">
+            <span class="transfer-conflict-head">
+              <input type="radio" name="transfer-conflict" value="overwrite" checked>
+              <span>덮어쓰기</span>
+            </span>
+            <span class="transfer-conflict-desc">기존 항목 교체</span>
+          </label>
+          <label data-conflict-card="skip" class="transfer-conflict-card">
+            <span class="transfer-conflict-head">
+              <input type="radio" name="transfer-conflict" value="skip">
+              <span>건너뛰기</span>
+            </span>
+            <span class="transfer-conflict-desc">중복 항목 제외</span>
+          </label>
+          <label data-conflict-card="rename" class="transfer-conflict-card">
+            <span class="transfer-conflict-head">
+              <input type="radio" name="transfer-conflict" value="rename">
+              <span>사본 유지</span>
+            </span>
+            <span class="transfer-conflict-desc">번호 붙여 보관</span>
+          </label>
+        </div>
+      </fieldset>
+
+      <div class="transfer-modal-footer">
+        <span class="transfer-shortcut-hint">Enter 실행 · Esc 취소</span>
+        <div class="modal-actions" style="padding-top:0;">
+          <button id="transfer-modal-cancel" type="button" class="btn btn-secondary">취소</button>
+          <button id="transfer-modal-confirm" type="button" class="btn btn-primary">
+            <span id="transfer-confirm-icon" class="icon" style="width:17px;height:17px;" data-icon="copy"></span>
+            <span id="transfer-confirm-label">복사</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Backup Settings Modal (백업 설정 팝업 화면) -->
+  <div id="backup-settings-modal" hidden role="dialog" aria-modal="true" aria-labelledby="backup-modal-title" class="modal-backdrop">
+    <div class="modal-card backup-card">
+      <div class="modal-header" style="align-items:flex-start; margin-bottom:14px;">
+        <div class="delete-modal-head-left">
+          <div class="backup-modal-badge" aria-hidden="true">
+            <span class="icon" style="width:20px;height:20px;" data-icon="backup"></span>
+          </div>
+          <div>
+            <h2 id="backup-modal-title" class="modal-title">타임스탬프 백업 설정</h2>
+            <p class="delete-modal-sub">최대 2곳까지 지정하며, 같은 내용이 각 위치에 동시 저장됩니다.</p>
+          </div>
+        </div>
+        <button id="backup-modal-close" type="button" class="caption-btn" aria-label="닫기">
+          <span class="icon" style="width:18px;height:18px;" data-icon="close"></span>
+        </button>
+      </div>
+
+      <form id="backup-settings-form" class="form-stack">
+        <!-- Backup Location 1 -->
+        <div class="backup-field">
+          <div class="backup-field-head">
+            <label for="backup-target-input-1">백업 저장 위치 1</label>
+            <button id="btn-backup-clear-1" type="button" class="backup-clear-btn">비우기</button>
+          </div>
+          <div class="backup-input-row">
+            <input id="backup-target-input-1" type="text" class="text-input" placeholder="지정 안 함 (예: D:\Backup)">
+            <button id="btn-backup-browse-1" type="button" class="backup-browse-btn">
+              <span class="icon color-primary" style="width:16px;height:16px;" data-icon="folder_open"></span>
+              <span>찾아보기</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Backup Location 2 (Max 2) -->
+        <div class="backup-field">
+          <div class="backup-field-head">
+            <label for="backup-target-input-2">백업 저장 위치 2 <span class="backup-field-opt">(선택 · 최대 2개)</span></label>
+            <button id="btn-backup-clear-2" type="button" class="backup-clear-btn">비우기</button>
+          </div>
+          <div class="backup-input-row">
+            <input id="backup-target-input-2" type="text" class="text-input" placeholder="지정 안 함 (예: E:\Archive\Backup)">
+            <button id="btn-backup-browse-2" type="button" class="backup-browse-btn">
+              <span class="icon color-primary" style="width:16px;height:16px;" data-icon="folder_open"></span>
+              <span>찾아보기</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Backup Rules Guide -->
+        <div class="backup-rules-box">
+          <div class="backup-rules-title">백업 규칙 안내 (접미어: _YYYYMMDD_HHmm)</div>
+          <div class="backup-rule-row">
+            <span class="icon color-secondary" style="width:16px;height:16px;margin-top:2px;flex-shrink:0;" data-icon="folder"></span>
+            <div>
+              <strong>폴더 선택 시:</strong> 폴더명 뒤에 타임스탬프를 붙여 하위 폴더·파일 전체를 각 백업 위치에 복사
+              <span class="backup-rule-example">예) D:\Backup\계약서_스캔본_20261213_1117\...</span>
+            </div>
+          </div>
+          <div class="backup-rule-row">
+            <span class="icon color-primary" style="width:16px;height:16px;margin-top:2px;flex-shrink:0;" data-icon="description"></span>
+            <div>
+              <strong>파일 선택 시:</strong> 각 백업 위치에 상위 폴더를 생성하고 파일명 뒤에 타임스탬프를 붙여 복사
+              <span class="backup-rule-example">예) D:\Backup\상위폴더\디자인_시안_최종_20261213_1117.fig</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="modal-actions">
+          <button id="backup-modal-cancel" type="button" class="btn btn-secondary">취소</button>
+          <button type="submit" class="btn btn-primary">
+            <span class="icon" style="width:17px;height:17px;" data-icon="check"></span>
+            <span>설정 저장</span>
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <!-- New Folder Modal -->
   <div id="newfolder-modal" hidden role="dialog" aria-modal="true" aria-labelledby="newfolder-modal-title" class="modal-backdrop">
     <div class="modal-card">
@@ -2647,7 +3198,10 @@
         home: '<svg viewBox="0 0 24 24"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg>',
         note_add: '<svg viewBox="0 0 24 24"><path d="M14 2H6c-1.1 0-1.99.9-1.99 2L4 20c0 1.1.89 2 1.99 2H18c1.1 0 2-.9 2-2V8l-6-6zm2 14h-3v3h-2v-3H8v-2h3v-3h2v3h3v2zm-3-7V3.5L18.5 9H13z"/></svg>',
         content_paste: '<svg viewBox="0 0 24 24"><path d="M19 2h-4.18C14.4.84 13.3 0 12 0c-1.3 0-2.4.84-2.82 2H5c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm-7 0c.55 0 1 .45 1 1s-.45 1-1 1-1-.45-1-1 .45-1 1-1zm7 18H5V4h2v3h10V4h2v16z"/></svg>',
-        swap_vert: '<svg viewBox="0 0 24 24"><path d="M16 17.01V10h-2v7.01h-3L15 21l4-3.99h-3zM9 3 5 6.99h3V14h2V6.99h3L9 3z"/></svg>'
+        swap_vert: '<svg viewBox="0 0 24 24"><path d="M16 17.01V10h-2v7.01h-3L15 21l4-3.99h-3zM9 3 5 6.99h3V14h2V6.99h3L9 3z"/></svg>',
+        backup: '<svg viewBox="0 0 24 24"><path d="M19.35 10.04A7.49 7.49 0 0 0 12 4C9.11 4 6.6 5.64 5.35 8.04A5.994 5.994 0 0 0 0 14c0 3.31 2.69 6 6 6h13c2.76 0 5-2.24 5-5 0-2.64-2.05-4.78-4.65-4.96zM19 18H6c-2.21 0-4-1.79-4-4 0-2.05 1.53-3.76 3.56-3.97l1.07-.11.5-.95A5.469 5.469 0 0 1 12 6c2.62 0 4.88 1.86 5.39 4.43l.3 1.5 1.53.11A2.98 2.98 0 0 1 22 15c0 1.65-1.35 3-3 3zM8 13h2.55v3h2.9v-3H16l-4-4z"/></svg>',
+        folder_zip: '<svg viewBox="0 0 24 24"><path d="M20 6h-8l-2-2H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2zm-2 6h-2v2h2v2h-2v2h-2v-2h2v-2h-2v-2h2v-2h-2V8h2v2h2v2z"/></svg>',
+        unarchive: '<svg viewBox="0 0 24 24"><path d="M20.54 5.23l-1.39-1.68C18.88 3.21 18.47 3 18 3H6c-.47 0-.88.21-1.16.55L3.46 5.23C3.17 5.57 3 6.02 3 6.5V19c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V6.5c0-.48-.17-.93-.46-1.27zM12 9.5l5.5 5.5H14v2h-4v-2H6.5L12 9.5zM5.12 5l.81-1h12l.94 1H5.12z"/></svg>'
       };
 
       function svg(name) {
@@ -2750,6 +3304,7 @@
         networkPaths: [],
         favoriteFolders: [],
         homePaths: { left: '', right: '' },
+        backupPaths: [],
         theme: 'light',
         isMaximized: true,
         showHiddenFiles: false,
@@ -4040,6 +4595,9 @@
       const jobConfigs = {
         copy: { icon: 'copy', label: '복사 진행 중', done: '복사 완료', cls: 'color-primary', bar: '' },
         move: { icon: 'move', label: '이동 진행 중', done: '이동 완료', cls: 'color-secondary', bar: 'move' },
+        compress: { icon: 'folder_zip', label: '압축 진행 중', done: '압축 완료', cls: 'color-secondary', bar: 'move' },
+        extract: { icon: 'unarchive', label: '압축 해제 중', done: '압축 해제 완료', cls: 'color-primary', bar: '' },
+        backup: { icon: 'backup', label: '타임스탬프 백업 중', done: '백업 완료', cls: 'color-primary', bar: '' },
         delete: { icon: 'delete', label: '삭제 진행 중', done: '삭제 완료', cls: 'color-error', bar: 'delete' }
       };
       let jobSeq = 1;
@@ -4359,28 +4917,32 @@
         return !allSameParent;
       }
 
-      async function executeTransfer(selected, destPath, isMove) {
+      async function executeTransfer(selected, destPath, isMove, presetConflictMode) {
         if (!selected || selected.length === 0 || !destPath) return;
 
         closeDeleteConfirmModal();
+        closeTransferConfirmModal();
 
         const sources = selected.map(function (i) { return i.path; });
 
-        // Detect name conflicts upfront against actual destination folder on disk
-        let conflicts = [];
-        try {
-          const chkRes = await callHost('checkConflicts', {
-            sources: sources,
-            destinationDir: destPath
-          });
-          conflicts = (chkRes && chkRes.conflicts) ? chkRes.conflicts : [];
-        } catch (_) {
-          conflicts = [];
-        }
+        let conflictMode = presetConflictMode || '';
+        if (!conflictMode) {
+          // Detect name conflicts upfront against actual destination folder on disk
+          let conflicts = [];
+          try {
+            const chkRes = await callHost('checkConflicts', {
+              sources: sources,
+              destinationDir: destPath
+            });
+            conflicts = (chkRes && chkRes.conflicts) ? chkRes.conflicts : [];
+          } catch (_) {
+            conflicts = [];
+          }
 
-        let conflictMode = 'rename';
-        if (conflicts.length > 0) {
-          conflictMode = await askConflict(conflicts);
+          conflictMode = 'rename';
+          if (conflicts.length > 0) {
+            conflictMode = await askConflict(conflicts);
+          }
         }
 
         // Uncheck transferred items immediately so user can launch additional concurrent jobs cleanly
@@ -4444,7 +5006,7 @@
         }
       }
 
-      async function transferItems(fromKey, toKey, isMove) {
+      async function transferItems(fromKey, toKey, isMove, presetConflictMode) {
         const fromPane = state.panes[fromKey];
         const toPane = state.panes[toKey];
         const selected = fromPane.items.filter(function (i) { return i.selected; });
@@ -4460,7 +5022,164 @@
           return;
         }
 
-        await executeTransfer(selected, destPath, isMove);
+        await executeTransfer(selected, destPath, isMove, presetConflictMode);
+      }
+
+      // Copy / Move Confirmation Modal (복사·이동 확인 팝업 화면)
+      let pendingTransfer = null;
+
+      function getSelectedTransferConflictMode() {
+        const checked = document.querySelector('input[name="transfer-conflict"]:checked');
+        return checked ? checked.value : 'overwrite';
+      }
+
+      function syncTransferConflictCards() {
+        const mode = getSelectedTransferConflictMode();
+        const isMove = !!(pendingTransfer && pendingTransfer.isMove);
+        document.querySelectorAll('#transfer-confirm-modal [data-conflict-card]').forEach(function (card) {
+          const cardMode = card.getAttribute('data-conflict-card');
+          card.classList.remove('selected-copy', 'selected-move');
+          if (cardMode === mode) {
+            card.classList.add(isMove ? 'selected-move' : 'selected-copy');
+          }
+        });
+      }
+
+      function updateTransferModalUI() {
+        if (!pendingTransfer) return;
+        const selected = pendingTransfer.items;
+        const totalBytes = selected.reduce(function (acc, i) { return acc + (i.sizeBytes || 0); }, 0);
+        const fromLabel = pendingTransfer.fromKey === 'left' ? '왼쪽 패널' : '오른쪽 패널';
+        const toLabel = pendingTransfer.toKey === 'left' ? '왼쪽 패널' : '오른쪽 패널';
+        const isMove = pendingTransfer.isMove;
+
+        const cardEl = document.getElementById('transfer-modal-card');
+        const iconEl = document.getElementById('transfer-modal-icon');
+        const titleEl = document.getElementById('transfer-modal-title');
+        const subtitleEl = document.getElementById('transfer-modal-subtitle');
+        const srcEl = document.getElementById('transfer-source-path');
+        const dstEl = document.getElementById('transfer-target-path');
+        const headingEl = document.getElementById('transfer-list-heading');
+        const listEl = document.getElementById('transfer-modal-list');
+        const btnCopy = document.getElementById('transfer-mode-copy');
+        const btnMove = document.getElementById('transfer-mode-move');
+        const confirmBtn = document.getElementById('transfer-modal-confirm');
+        const confirmIcon = document.getElementById('transfer-confirm-icon');
+        const confirmLabel = document.getElementById('transfer-confirm-label');
+
+        if (cardEl) cardEl.classList.toggle('is-move', isMove);
+        if (iconEl) iconEl.innerHTML = svg(isMove ? 'move' : 'copy');
+        if (titleEl) titleEl.textContent = isMove ? '선택한 항목 이동' : '선택한 항목 복사';
+        if (subtitleEl) {
+          subtitleEl.textContent = fromLabel + ' → ' + toLabel + ' · 총 ' + selected.length + '개 항목 (' + formatBytes(totalBytes) + ')';
+        }
+        if (srcEl) {
+          srcEl.textContent = pendingTransfer.sourcePath;
+          srcEl.title = pendingTransfer.sourcePath;
+        }
+        if (dstEl) {
+          dstEl.textContent = pendingTransfer.destPath;
+          dstEl.title = pendingTransfer.destPath;
+        }
+        if (headingEl) headingEl.textContent = '전송 대상 항목 (' + selected.length + '개)';
+
+        if (btnCopy && btnMove) {
+          btnCopy.setAttribute('aria-pressed', isMove ? 'false' : 'true');
+          btnMove.setAttribute('aria-pressed', isMove ? 'true' : 'false');
+          btnCopy.classList.toggle('active-copy', !isMove);
+          btnMove.classList.toggle('active-move', isMove);
+        }
+
+        if (confirmBtn) {
+          confirmBtn.classList.toggle('btn-primary', !isMove);
+          confirmBtn.classList.toggle('btn-move-solid', isMove);
+        }
+        if (confirmIcon) confirmIcon.innerHTML = svg(isMove ? 'move' : 'copy');
+        if (confirmLabel) confirmLabel.textContent = selected.length + '개 항목 ' + (isMove ? '이동' : '복사');
+
+        if (listEl) {
+          listEl.innerHTML = '';
+          const maxShow = 25;
+          selected.slice(0, maxShow).forEach(function (item) {
+            const row = document.createElement('div');
+            row.className = 'delete-preview-row';
+
+            const iconInfo = getFileIconInfo(item);
+            const nameWrap = document.createElement('span');
+            nameWrap.className = 'delete-preview-name';
+            nameWrap.innerHTML =
+              '<span class="icon ' + iconInfo.cls + '" style="width:16px;height:16px;">' + svg(iconInfo.icon) + '</span>' +
+              '<span></span>';
+            nameWrap.querySelector('span:last-child').textContent = item.name;
+
+            const sizeSpan = document.createElement('span');
+            sizeSpan.className = 'row-mono tabular-nums';
+            sizeSpan.textContent = item.type === 'folder' ? (item.isEmpty ? '빈 폴더' : '폴더') : formatBytes(item.sizeBytes);
+
+            row.appendChild(nameWrap);
+            row.appendChild(sizeSpan);
+            listEl.appendChild(row);
+          });
+
+          if (selected.length > maxShow) {
+            const more = document.createElement('div');
+            more.className = 'saved-network-empty';
+            more.textContent = '외 ' + (selected.length - maxShow) + '개 항목 더 있음';
+            listEl.appendChild(more);
+          }
+        }
+
+        syncTransferConflictCards();
+      }
+
+      function closeTransferConfirmModal() {
+        const m = document.getElementById('transfer-confirm-modal');
+        if (m) m.hidden = true;
+        pendingTransfer = null;
+      }
+
+      function openTransferConfirmModal(fromKey, toKey, isMove) {
+        const fromPane = state.panes[fromKey];
+        const toPane = state.panes[toKey];
+        const selected = fromPane.items.filter(function (i) { return i.selected; });
+        if (selected.length === 0) return;
+
+        const destPath = toPane.currentPath;
+        if (normalizePathKey(fromPane.currentPath) === normalizePathKey(destPath)) {
+          setStatus('원본 폴더와 대상 폴더가 같습니다.', 'warn');
+          return;
+        }
+        if (isUncServerRoot(destPath)) {
+          setStatus('네트워크 서버 루트에는 직접 복사/이동할 수 없습니다. 공유 폴더 안으로 이동하세요.', 'warn');
+          return;
+        }
+
+        closeDeleteConfirmModal();
+        pendingTransfer = {
+          fromKey: fromKey,
+          toKey: toKey,
+          isMove: !!isMove,
+          items: selected.slice(),
+          sourcePath: fromPane.currentPath,
+          destPath: destPath
+        };
+
+        const defaultRadio = document.querySelector('input[name="transfer-conflict"][value="overwrite"]');
+        if (defaultRadio) defaultRadio.checked = true;
+
+        updateTransferModalUI();
+        const m = document.getElementById('transfer-confirm-modal');
+        if (m) m.hidden = false;
+        const confirmBtn = document.getElementById('transfer-modal-confirm');
+        if (confirmBtn) confirmBtn.focus();
+      }
+
+      async function confirmTransferModal() {
+        if (!pendingTransfer) return;
+        const req = pendingTransfer;
+        const conflictMode = getSelectedTransferConflictMode();
+        closeTransferConfirmModal();
+        await executeTransfer(req.items, req.destPath, req.isMove, conflictMode);
       }
 
       // Mouse Drag-and-Drop Move (Default) / Copy (Hold Ctrl)
@@ -5010,6 +5729,278 @@
       }
 
       // Context Menu
+      function getConfiguredBackupPaths() {
+        const seen = new Set();
+        const list = [];
+        (state.backupPaths || []).forEach(function (raw) {
+          let p = String(raw || '').trim().replace(/\//g, '\\');
+          if (!p) return;
+          if (/^[A-Za-z]:\\?$/.test(p)) {
+            p = p.slice(0, 2).toUpperCase() + '\\';
+          } else {
+            p = p.replace(/[\\]+$/, '');
+          }
+          if (!p || p === '\\\\') return;
+          const key = p.toLowerCase();
+          if (!seen.has(key) && list.length < 2) {
+            seen.add(key);
+            list.push(p);
+          }
+        });
+        return list;
+      }
+
+      function hasBackupTarget() {
+        return getConfiguredBackupPaths().length > 0;
+      }
+
+      function openBackupSettingsModal() {
+        const modal = document.getElementById('backup-settings-modal');
+        const btn = document.getElementById('btn-backup-settings');
+        const input1 = document.getElementById('backup-target-input-1');
+        const input2 = document.getElementById('backup-target-input-2');
+        if (!modal) return;
+        const paths = getConfiguredBackupPaths();
+        if (input1) input1.value = paths[0] || '';
+        if (input2) input2.value = paths[1] || '';
+        modal.hidden = false;
+        if (btn) btn.setAttribute('aria-pressed', 'true');
+        if (input1) input1.focus();
+      }
+
+      function closeBackupSettingsModal() {
+        const modal = document.getElementById('backup-settings-modal');
+        const btn = document.getElementById('btn-backup-settings');
+        if (modal) modal.hidden = true;
+        if (btn) btn.setAttribute('aria-pressed', 'false');
+      }
+
+      async function browseBackupFolder(inputEl, slotNum) {
+        if (!inputEl) return;
+        try {
+          const res = await callHost('browseFolder', {
+            initialPath: (inputEl.value || '').trim(),
+            description: '백업 저장 위치 ' + slotNum + ' 폴더를 선택하세요.'
+          });
+          if (res && !res.cancelled && res.path) {
+            inputEl.value = res.path;
+            inputEl.focus();
+          }
+        } catch (err) {
+          setStatus('폴더 선택 대화상자 오류: ' + err.message, 'error');
+        }
+      }
+
+      async function saveBackupSettingsForm(e) {
+        e.preventDefault();
+        const input1 = document.getElementById('backup-target-input-1');
+        const input2 = document.getElementById('backup-target-input-2');
+        const path1 = input1 ? input1.value.trim().replace(/\//g, '\\') : '';
+        const path2 = input2 ? input2.value.trim().replace(/\//g, '\\') : '';
+        const rawList = [];
+        if (path1) rawList.push(path1);
+        if (path2) rawList.push(path2);
+        try {
+          const res = await callHost('saveBackupPaths', { paths: rawList });
+          state.backupPaths = (res && Array.isArray(res.backupPaths)) ? res.backupPaths : rawList;
+          const configured = getConfiguredBackupPaths();
+          closeBackupSettingsModal();
+          if (configured.length === 0) {
+            setStatus('백업 저장 위치가 지정되지 않아 타임스탬프 백업 메뉴가 비활성화되었습니다.', 'warn');
+          } else {
+            setStatus('타임스탬프 백업 위치(' + configured.length + '곳: ' + configured.join(', ') + ')가 저장되었습니다.');
+          }
+        } catch (err) {
+          setStatus('백업 설정 저장 실패: ' + err.message, 'error');
+        }
+      }
+
+      async function runTimestampBackup(paneKey, item) {
+        const activeTargets = getConfiguredBackupPaths();
+        if (activeTargets.length === 0) {
+          setStatus('백업 저장 위치가 지정되지 않아 타임스탬프 백업을 실행할 수 없습니다. 먼저 백업 설정을 지정하세요.', 'warn');
+          return;
+        }
+        const pane = state.panes[paneKey];
+        let targetItems = pane.items.filter(function (i) { return i.selected; });
+        if (targetItems.length === 0 && item) {
+          targetItems = [item];
+        }
+        if (targetItems.length === 0) return;
+
+        const sources = targetItems.map(function (i) { return i.path; });
+        const jobId = 'job_' + Date.now() + '_' + (jobSeq++);
+        const firstLabel = targetItems[0].name + (targetItems.length > 1 ? ' 외 ' + (targetItems.length - 1) + '건' : '');
+        const job = {
+          id: jobId,
+          operation: 'backup',
+          detail: firstLabel + ' → ' + activeTargets.join(', '),
+          speedText: '-',
+          completed: 0,
+          total: targetItems.length * activeTargets.length,
+          percent: 0,
+          status: 'running'
+        };
+        jobs.unshift(job);
+        renderJobQueue();
+
+        try {
+          const res = await callHost('timestampBackup', {
+            jobId: jobId,
+            sources: sources,
+            targetPaths: activeTargets
+          });
+          job.status = res.cancelled ? 'cancelled' : 'done';
+          if (!res.cancelled) {
+            job.completed = job.total;
+            job.percent = 100;
+          }
+          renderJobQueue();
+
+          if (res.cancelled) {
+            setStatus('타임스탬프 백업이 중단되었습니다. (' + res.processed + '개 완료)', 'warn');
+          } else if (res.errors && res.errors.length > 0) {
+            setStatus('백업 ' + res.processed + '개 완료, ' + res.errors.length + '개 실패: ' + res.errors[0], 'error');
+          } else {
+            const destList = (res.destinations && res.destinations.length > 0) ? res.destinations : activeTargets;
+            if (targetItems.length === 1) {
+              const single = targetItems[0];
+              if (single.type === 'folder') {
+                setStatus('"' + single.name + '" 폴더(하위 폴더·파일 전체)를 ' + activeTargets.length + '개 위치(' + destList.join(', ') + ')에 동일하게 타임스탬프 백업했습니다.');
+              } else {
+                setStatus('"' + single.name + '" 파일을 상위 폴더와 함께 ' + activeTargets.length + '개 위치(' + destList.join(', ') + ')에 동일하게 타임스탬프 백업했습니다.');
+              }
+            } else {
+              setStatus(targetItems.length + '개 항목을 ' + activeTargets.length + '개 위치(' + activeTargets.join(', ') + ')에 타임스탬프 백업했습니다.');
+            }
+            await checkAllJobsCompleteForShutdown();
+          }
+          scheduleJobAutoRemove(jobId, 600);
+        } catch (err) {
+          job.status = 'cancelled';
+          renderJobQueue();
+          scheduleJobAutoRemove(jobId, 600);
+          setStatus('타임스탬프 백업 오류: ' + err.message, 'error');
+        } finally {
+          await refreshBoth(true);
+        }
+      }
+
+      function isArchiveFile(item) {
+        return Boolean(item && item.type === 'file' && /\.(zip|7z|rar|tar|gz|tgz)$/i.test(item.name || ''));
+      }
+
+      async function compressItems(paneKey, clickedItem) {
+        const pane = state.panes[paneKey];
+        if (!pane || !pane.currentPath) return;
+        const selected = pane.items.filter(function (i) { return i.selected; });
+        const targets = (selected.length > 0 && clickedItem && selected.some(function (i) { return i.path === clickedItem.path; }))
+          ? selected
+          : (clickedItem ? [clickedItem] : selected);
+        if (targets.length === 0) return;
+
+        const sources = targets.map(function (i) { return i.path; });
+        const jobId = 'job_' + Date.now() + '_' + (jobSeq++);
+        const firstLabel = targets[0].name + (targets.length > 1 ? ' 외 ' + (targets.length - 1) + '건' : '');
+        const job = {
+          id: jobId,
+          operation: 'compress',
+          detail: firstLabel + ' → ZIP (무압축 Store)',
+          speedText: '-',
+          completed: 0,
+          total: targets.length,
+          percent: 0,
+          status: 'running'
+        };
+        jobs.unshift(job);
+        renderJobQueue();
+
+        try {
+          const res = await callHost('compressItems', {
+            jobId: jobId,
+            sources: sources,
+            currentDir: pane.currentPath
+          });
+          job.status = res.cancelled ? 'cancelled' : 'done';
+          if (!res.cancelled) {
+            job.completed = job.total;
+            job.percent = 100;
+          }
+          renderJobQueue();
+
+          if (res.cancelled) {
+            setStatus('압축 작업이 중단되었습니다.', 'warn');
+          } else if (res.errors && res.errors.length > 0) {
+            setStatus('압축 중 일부 오류가 발생했습니다: ' + res.errors[0], 'error');
+          } else {
+            const createdPath = (res.destinations && res.destinations.length > 0) ? res.destinations[0] : '';
+            const createdName = createdPath ? createdPath.split('\\').pop() : '압축파일.zip';
+            setStatus('"' + createdName + '" 파일을 최저 단계(무압축·Store)로 생성했습니다.');
+            await checkAllJobsCompleteForShutdown();
+          }
+          scheduleJobAutoRemove(jobId, 600);
+        } catch (err) {
+          job.status = 'cancelled';
+          renderJobQueue();
+          scheduleJobAutoRemove(jobId, 600);
+          setStatus('압축 오류: ' + err.message, 'error');
+        } finally {
+          await refreshBoth(true);
+        }
+      }
+
+      async function extractArchive(paneKey, item) {
+        const pane = state.panes[paneKey];
+        if (!pane || !pane.currentPath || !item || !item.path) return;
+
+        const jobId = 'job_' + Date.now() + '_' + (jobSeq++);
+        const job = {
+          id: jobId,
+          operation: 'extract',
+          detail: item.name + ' → ' + pane.currentPath,
+          speedText: '-',
+          completed: 0,
+          total: 1,
+          percent: 0,
+          status: 'running'
+        };
+        jobs.unshift(job);
+        renderJobQueue();
+
+        try {
+          const res = await callHost('extractArchive', {
+            jobId: jobId,
+            archivePath: item.path,
+            currentDir: pane.currentPath
+          });
+          job.status = res.cancelled ? 'cancelled' : 'done';
+          if (!res.cancelled) {
+            job.completed = job.total;
+            job.percent = 100;
+          }
+          renderJobQueue();
+
+          if (res.cancelled) {
+            setStatus('압축 해제 작업이 중단되었습니다.', 'warn');
+          } else if (res.errors && res.errors.length > 0) {
+            setStatus('압축 해제 오류: ' + res.errors[0], 'error');
+          } else {
+            const destPath = (res.destinations && res.destinations.length > 0) ? res.destinations[0] : '';
+            const folderName = destPath ? destPath.split('\\').pop() : item.name.replace(/\.(zip|7z|rar|tar|gz|tgz)$/i, '');
+            setStatus('"' + item.name + '" 압축을 현재 위치의 "' + folderName + '" 폴더에 풀었습니다.');
+            await checkAllJobsCompleteForShutdown();
+          }
+          scheduleJobAutoRemove(jobId, 600);
+        } catch (err) {
+          job.status = 'cancelled';
+          renderJobQueue();
+          scheduleJobAutoRemove(jobId, 600);
+          setStatus('압축 해제 오류: ' + err.message, 'error');
+        } finally {
+          await refreshBoth(true);
+        }
+      }
+
       function hideContextMenu() {
         document.getElementById('context-menu').hidden = true;
       }
@@ -5041,6 +6032,37 @@
             label: dirLabel + ' 이동',
             onClick: function () { transferItems(paneKey, otherKey, true); }
           });
+          entries.push({
+            icon: 'folder_zip',
+            iconCls: 'color-secondary',
+            label: '압축하기',
+            badge: '무압축',
+            onClick: function () { compressItems(paneKey, item); }
+          });
+          if (isArchiveFile(item)) {
+            entries.push({
+              icon: 'unarchive',
+              iconCls: 'color-primary',
+              label: '압축풀기',
+              onClick: function () { extractArchive(paneKey, item); }
+            });
+          }
+          if (hasBackupTarget()) {
+            entries.push({
+              icon: 'backup',
+              iconCls: 'color-primary',
+              label: '타임스탬프 백업',
+              onClick: function () { runTimestampBackup(paneKey, item); }
+            });
+          } else {
+            entries.push({
+              icon: 'backup',
+              label: '타임스탬프 백업',
+              badge: '경로 미지정',
+              disabled: true,
+              title: '백업 설정에서 저장 위치를 먼저 지정하세요'
+            });
+          }
           entries.push({ sep: true });
           if (item.type === 'folder') {
             const isFav = isFolderFavorited(item.path);
@@ -5188,14 +6210,24 @@
           const btn = document.createElement('button');
           btn.type = 'button';
           btn.className = 'ctx-item' + (entry.danger ? ' danger' : '');
+          if (entry.disabled) {
+            btn.disabled = true;
+            btn.setAttribute('aria-disabled', 'true');
+          }
+          if (entry.title) {
+            btn.title = entry.title;
+          }
           btn.innerHTML =
             '<span class="icon' + (entry.iconCls ? ' ' + entry.iconCls : '') + '" style="width:16px;height:16px;">' + svg(entry.icon) + '</span>' +
             '<span>' + entry.label + '</span>' +
+            (entry.badge ? '<span class="ctx-badge">' + entry.badge + '</span>' : '') +
             (entry.kbd ? '<span class="ctx-kbd">' + entry.kbd + '</span>' : '');
-          btn.addEventListener('click', function () {
-            hideContextMenu();
-            entry.onClick();
-          });
+          if (!entry.disabled && typeof entry.onClick === 'function') {
+            btn.addEventListener('click', function () {
+              hideContextMenu();
+              entry.onClick();
+            });
+          }
           menu.appendChild(btn);
         });
 
@@ -5344,10 +6376,50 @@
         });
 
         // Main command bar actions
-        document.getElementById('btn-copy-lr').addEventListener('click', function () { transferItems('left', 'right', false); });
-        document.getElementById('btn-move-lr').addEventListener('click', function () { transferItems('left', 'right', true); });
-        document.getElementById('btn-copy-rl').addEventListener('click', function () { transferItems('right', 'left', false); });
-        document.getElementById('btn-move-rl').addEventListener('click', function () { transferItems('right', 'left', true); });
+        document.getElementById('btn-copy-lr').addEventListener('click', function () { openTransferConfirmModal('left', 'right', false); });
+        document.getElementById('btn-move-lr').addEventListener('click', function () { openTransferConfirmModal('left', 'right', true); });
+        document.getElementById('btn-copy-rl').addEventListener('click', function () { openTransferConfirmModal('right', 'left', false); });
+        document.getElementById('btn-move-rl').addEventListener('click', function () { openTransferConfirmModal('right', 'left', true); });
+        document.getElementById('transfer-mode-copy').addEventListener('click', function () {
+          if (!pendingTransfer) return;
+          pendingTransfer.isMove = false;
+          updateTransferModalUI();
+        });
+        document.getElementById('transfer-mode-move').addEventListener('click', function () {
+          if (!pendingTransfer) return;
+          pendingTransfer.isMove = true;
+          updateTransferModalUI();
+        });
+        document.querySelectorAll('input[name="transfer-conflict"]').forEach(function (radio) {
+          radio.addEventListener('change', syncTransferConflictCards);
+        });
+        document.getElementById('transfer-modal-close').addEventListener('click', closeTransferConfirmModal);
+        document.getElementById('transfer-modal-cancel').addEventListener('click', closeTransferConfirmModal);
+        document.getElementById('transfer-modal-confirm').addEventListener('click', confirmTransferModal);
+
+        // Backup Settings Modal
+        document.getElementById('btn-backup-settings').addEventListener('click', openBackupSettingsModal);
+        document.getElementById('backup-modal-close').addEventListener('click', closeBackupSettingsModal);
+        document.getElementById('backup-modal-cancel').addEventListener('click', closeBackupSettingsModal);
+        document.getElementById('backup-settings-modal').addEventListener('click', function (e) {
+          if (e.target === this) closeBackupSettingsModal();
+        });
+        document.getElementById('btn-backup-browse-1').addEventListener('click', function () {
+          browseBackupFolder(document.getElementById('backup-target-input-1'), 1);
+        });
+        document.getElementById('btn-backup-browse-2').addEventListener('click', function () {
+          browseBackupFolder(document.getElementById('backup-target-input-2'), 2);
+        });
+        document.getElementById('btn-backup-clear-1').addEventListener('click', function () {
+          const inp = document.getElementById('backup-target-input-1');
+          if (inp) { inp.value = ''; inp.focus(); }
+        });
+        document.getElementById('btn-backup-clear-2').addEventListener('click', function () {
+          const inp = document.getElementById('backup-target-input-2');
+          if (inp) { inp.value = ''; inp.focus(); }
+        });
+        document.getElementById('backup-settings-form').addEventListener('submit', saveBackupSettingsForm);
+
         document.getElementById('btn-delete-empty').addEventListener('click', openDeleteEmptyConfirm);
         document.getElementById('btn-delete').addEventListener('click', openDeleteConfirm);
         document.getElementById('btn-delete-cancel').addEventListener('click', closeDeleteConfirmModal);
@@ -5557,6 +6629,24 @@
             }
           }
 
+          const transferModalEl = document.getElementById('transfer-confirm-modal');
+          if (transferModalEl && !transferModalEl.hidden) {
+            if (e.key === 'Escape') {
+              e.preventDefault();
+              closeTransferConfirmModal();
+              return;
+            }
+            if (e.key === 'Enter') {
+              const targetId = (e.target && e.target.id) || '';
+              if (targetId === 'transfer-modal-cancel' || targetId === 'transfer-modal-close' || targetId === 'transfer-mode-copy' || targetId === 'transfer-mode-move') {
+                return;
+              }
+              e.preventDefault();
+              confirmTransferModal();
+              return;
+            }
+          }
+
           const tag = (e.target && e.target.tagName) || '';
           const isTyping = tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT';
 
@@ -5564,6 +6654,8 @@
             hideContextMenu();
             closeDriveMenus();
             closeDeleteConfirmModal();
+            closeTransferConfirmModal();
+            closeBackupSettingsModal();
             document.getElementById('network-modal').hidden = true;
             document.getElementById('newfolder-modal').hidden = true;
             document.getElementById('newfile-modal').hidden = true;
@@ -5645,6 +6737,7 @@
           defaultLeftPath = boot.defaultLeftPath || '';
           defaultRightPath = boot.defaultRightPath || '';
           state.homePaths = boot.homePaths || { left: defaultLeftPath, right: defaultRightPath };
+          state.backupPaths = Array.isArray(boot.backupPaths) ? boot.backupPaths : [];
           updateHomeButtons();
           applyTheme(boot.theme || 'light');
           updateMaximizeIcon(boot.maximized !== false);

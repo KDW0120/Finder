@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
+using System.IO.Compression;
 using System.Runtime.InteropServices;
 using System.Text;
 using System.Threading;
@@ -92,6 +93,7 @@ namespace DualPaneFinder
                     {
                         if (loaded.networkPaths == null) loaded.networkPaths = new List<NetworkPathEntry>();
                         if (loaded.favoriteFolders == null) loaded.favoriteFolders = new List<FavoriteFolderEntry>();
+                        if (loaded.backupPaths == null) loaded.backupPaths = new List<string>();
                         if (loaded.tabs == null) loaded.tabs = new List<SavedTabState>();
                         if (string.IsNullOrEmpty(loaded.theme)) loaded.theme = "light";
                         return loaded;
@@ -272,6 +274,74 @@ namespace DualPaneFinder
             }
             SaveSettings();
             return _settings.favoriteFolders;
+        }
+
+        public List<string> GetBackupPaths()
+        {
+            List<string> result = new List<string>();
+            if (_settings.backupPaths == null) return result;
+            for (int i = 0; i < _settings.backupPaths.Count; i++)
+            {
+                string norm = NormalizeBackupTargetPath(_settings.backupPaths[i]);
+                if (string.IsNullOrEmpty(norm)) continue;
+                bool exists = false;
+                for (int j = 0; j < result.Count; j++)
+                {
+                    if (string.Equals(result[j], norm, StringComparison.OrdinalIgnoreCase))
+                    {
+                        exists = true;
+                        break;
+                    }
+                }
+                if (!exists)
+                {
+                    result.Add(norm);
+                    if (result.Count >= 2) break;
+                }
+            }
+            return result;
+        }
+
+        public List<string> SaveBackupPaths(List<string> paths)
+        {
+            List<string> cleaned = new List<string>();
+            if (paths != null)
+            {
+                for (int i = 0; i < paths.Count; i++)
+                {
+                    string norm = NormalizeBackupTargetPath(paths[i]);
+                    if (string.IsNullOrEmpty(norm)) continue;
+                    bool exists = false;
+                    for (int j = 0; j < cleaned.Count; j++)
+                    {
+                        if (string.Equals(cleaned[j], norm, StringComparison.OrdinalIgnoreCase))
+                        {
+                            exists = true;
+                            break;
+                        }
+                    }
+                    if (!exists)
+                    {
+                        cleaned.Add(norm);
+                        if (cleaned.Count >= 2) break;
+                    }
+                }
+            }
+            _settings.backupPaths = cleaned;
+            SaveSettings();
+            return cleaned;
+        }
+
+        private static string NormalizeBackupTargetPath(string raw)
+        {
+            if (string.IsNullOrWhiteSpace(raw)) return "";
+            string p = NormalizePath(raw);
+            if (p.StartsWith("\\\\"))
+            {
+                p = p.TrimEnd('\\');
+                if (p.Length <= 2) return "";
+            }
+            return p;
         }
 
         public void ScheduleSystemShutdown(int delaySeconds)
@@ -1265,6 +1335,939 @@ namespace DualPaneFinder
             });
 
             return result;
+        }
+
+        public OperationResult TimestampBackup(
+            List<string> sources,
+            List<string> targetBasePaths,
+            CancellationToken token,
+            Action<ProgressPayload> reportProgress)
+        {
+            OperationResult result = new OperationResult();
+            const string opName = "backup";
+
+            List<string> bases = new List<string>();
+            List<string> rawBases = (targetBasePaths != null && targetBasePaths.Count > 0)
+                ? targetBasePaths
+                : GetBackupPaths();
+
+            for (int i = 0; i < rawBases.Count; i++)
+            {
+                string norm = NormalizeBackupTargetPath(rawBases[i]);
+                if (string.IsNullOrEmpty(norm)) continue;
+                bool dup = false;
+                for (int j = 0; j < bases.Count; j++)
+                {
+                    if (string.Equals(bases[j], norm, StringComparison.OrdinalIgnoreCase))
+                    {
+                        dup = true;
+                        break;
+                    }
+                }
+                if (!dup)
+                {
+                    bases.Add(norm);
+                    if (bases.Count >= 2) break;
+                }
+            }
+
+            if (bases.Count == 0)
+                throw new InvalidOperationException("백업 저장 위치가 지정되지 않았습니다. 먼저 백업 설정을 지정하세요.");
+
+            if (sources == null || sources.Count == 0)
+                return result;
+
+            string stamp = DateTime.Now.ToString("_yyyyMMdd_HHmm");
+
+            long singleBytes = 0;
+            int singleFiles = 0;
+            try
+            {
+                ScanSources(sources, token, out singleBytes, out singleFiles);
+            }
+            catch (OperationCanceledException)
+            {
+                result.cancelled = true;
+                reportProgress(new ProgressPayload
+                {
+                    operation = opName,
+                    detail = string.Join(", ", bases.ToArray()),
+                    speedText = "중단됨",
+                    completed = 0,
+                    total = sources.Count * bases.Count,
+                    percent = 0,
+                    done = true,
+                    cancelled = true
+                });
+                return result;
+            }
+
+            long totalBytes = singleBytes * bases.Count;
+            int displayTotal = (singleFiles > 0 ? singleFiles : sources.Count) * bases.Count;
+            TransferMetrics metrics = new TransferMetrics(totalBytes, displayTotal);
+
+            for (int b = 0; b < bases.Count; b++)
+            {
+                if (token.IsCancellationRequested)
+                {
+                    result.cancelled = true;
+                    break;
+                }
+
+                string basePath = bases[b];
+                try
+                {
+                    if (!Directory.Exists(basePath))
+                    {
+                        Directory.CreateDirectory(basePath);
+                    }
+                }
+                catch (Exception ex)
+                {
+                    result.errors.Add(basePath + ": 백업 대상 폴더를 생성/접근할 수 없습니다. (" + ex.Message + ")");
+                    continue;
+                }
+
+                string baseNorm = Path.GetFullPath(basePath).TrimEnd('\\') + "\\";
+
+                for (int i = 0; i < sources.Count; i++)
+                {
+                    if (token.IsCancellationRequested)
+                    {
+                        result.cancelled = true;
+                        break;
+                    }
+
+                    string src = sources[i];
+                    if (string.IsNullOrWhiteSpace(src)) continue;
+                    string itemName = Path.GetFileName(src.TrimEnd('\\'));
+
+                    try
+                    {
+                        bool isDir = Directory.Exists(src);
+                        bool isFile = !isDir && File.Exists(src);
+                        if (!isDir && !isFile)
+                        {
+                            result.errors.Add(itemName + ": 원본을 찾을 수 없습니다.");
+                            continue;
+                        }
+
+                        if (isDir)
+                        {
+                            string srcNorm = Path.GetFullPath(src).TrimEnd('\\') + "\\";
+                            if (baseNorm.StartsWith(srcNorm, StringComparison.OrdinalIgnoreCase))
+                            {
+                                result.errors.Add(itemName + ": 폴더를 자기 자신 또는 하위 폴더로 백업할 수 없습니다.");
+                                continue;
+                            }
+
+                            string stampedFolderName = itemName + stamp;
+                            string destFolder = Path.Combine(basePath, stampedFolderName);
+
+                            reportProgress(new ProgressPayload
+                            {
+                                operation = opName,
+                                detail = stampedFolderName + " → " + basePath,
+                                speedText = metrics.GetRealtimeSpeedText(),
+                                completed = metrics.CompletedFiles,
+                                total = displayTotal,
+                                percent = metrics.GetPercent(),
+                                done = false,
+                                cancelled = false
+                            });
+
+                            CopyDirectoryRecursive(
+                                src,
+                                destFolder,
+                                stampedFolderName,
+                                true,
+                                token,
+                                delegate(string relFileName, long deltaBytes, bool fileFinished)
+                                {
+                                    if (deltaBytes > 0) metrics.AddBytes(deltaBytes);
+                                    if (fileFinished) metrics.CompletedFiles++;
+                                    if (metrics.ShouldReport(fileFinished))
+                                    {
+                                        reportProgress(new ProgressPayload
+                                        {
+                                            operation = opName,
+                                            detail = relFileName + " → " + basePath,
+                                            speedText = metrics.GetRealtimeSpeedText(),
+                                            completed = metrics.CompletedFiles,
+                                            total = displayTotal,
+                                            percent = metrics.GetPercent(),
+                                            done = false,
+                                            cancelled = false
+                                        });
+                                    }
+                                });
+
+                            if (!token.IsCancellationRequested)
+                            {
+                                result.processed++;
+                                result.destinations.Add(destFolder);
+                            }
+                        }
+                        else
+                        {
+                            string parentName = GetBackupParentFolderName(src);
+                            string stampedFileName = AppendTimestampToFileName(itemName, stamp);
+                            string destParentDir = Path.Combine(basePath, parentName);
+                            Directory.CreateDirectory(destParentDir);
+                            string destFile = Path.Combine(destParentDir, stampedFileName);
+
+                            reportProgress(new ProgressPayload
+                            {
+                                operation = opName,
+                                detail = stampedFileName + " → " + destParentDir,
+                                speedText = metrics.GetRealtimeSpeedText(),
+                                completed = metrics.CompletedFiles,
+                                total = displayTotal,
+                                percent = metrics.GetPercent(),
+                                done = false,
+                                cancelled = false
+                            });
+
+                            CopyFileWithProgress(src, destFile, token, delegate(long deltaBytes)
+                            {
+                                metrics.AddBytes(deltaBytes);
+                                if (metrics.ShouldReport(false))
+                                {
+                                    reportProgress(new ProgressPayload
+                                    {
+                                        operation = opName,
+                                        detail = stampedFileName + " → " + destParentDir,
+                                        speedText = metrics.GetRealtimeSpeedText(),
+                                        completed = metrics.CompletedFiles,
+                                        total = displayTotal,
+                                        percent = metrics.GetPercent(),
+                                        done = false,
+                                        cancelled = false
+                                    });
+                                }
+                            });
+
+                            metrics.CompletedFiles++;
+                            reportProgress(new ProgressPayload
+                            {
+                                operation = opName,
+                                detail = stampedFileName + " → " + destParentDir,
+                                speedText = metrics.GetRealtimeSpeedText(),
+                                completed = metrics.CompletedFiles,
+                                total = displayTotal,
+                                percent = metrics.GetPercent(),
+                                done = false,
+                                cancelled = false
+                            });
+
+                            if (!token.IsCancellationRequested)
+                            {
+                                result.processed++;
+                                result.destinations.Add(destFile);
+                            }
+                        }
+                    }
+                    catch (OperationCanceledException)
+                    {
+                        result.cancelled = true;
+                        break;
+                    }
+                    catch (Exception ex)
+                    {
+                        result.errors.Add(itemName + " (" + basePath + "): " + ex.Message);
+                    }
+                }
+            }
+
+            reportProgress(new ProgressPayload
+            {
+                operation = opName,
+                detail = string.Join(", ", bases.ToArray()),
+                speedText = result.cancelled ? "중단됨" : metrics.GetAverageSpeedText(),
+                completed = result.cancelled ? metrics.CompletedFiles : displayTotal,
+                total = displayTotal,
+                percent = result.cancelled ? metrics.GetPercent() : 100,
+                done = true,
+                cancelled = result.cancelled
+            });
+
+            return result;
+        }
+
+        private static string AppendTimestampToFileName(string fileName, string stamp)
+        {
+            int dotIdx = fileName.LastIndexOf('.');
+            if (dotIdx > 0)
+            {
+                return fileName.Substring(0, dotIdx) + stamp + fileName.Substring(dotIdx);
+            }
+            return fileName + stamp;
+        }
+
+        private static string GetBackupParentFolderName(string filePath)
+        {
+            string parentDir = Path.GetDirectoryName(filePath);
+            if (string.IsNullOrWhiteSpace(parentDir))
+                return "백업";
+
+            string trimmed = parentDir.TrimEnd('\\');
+            if (trimmed.Length == 2 && char.IsLetter(trimmed[0]) && trimmed[1] == ':')
+            {
+                return char.ToUpperInvariant(trimmed[0]) + "드라이브_루트";
+            }
+
+            string name = Path.GetFileName(trimmed);
+            if (!string.IsNullOrWhiteSpace(name))
+            {
+                return name;
+            }
+
+            if (trimmed.StartsWith("\\\\"))
+            {
+                string cleaned = trimmed.TrimStart('\\').Replace('\\', '_');
+                if (!string.IsNullOrWhiteSpace(cleaned))
+                    return cleaned;
+            }
+
+            return "백업";
+        }
+
+        public OperationResult CompressItems(
+            List<string> sources,
+            string currentDir,
+            CancellationToken token,
+            Action<ProgressPayload> reportProgress)
+        {
+            OperationResult result = new OperationResult();
+            const string opName = "compress";
+
+            if (sources == null || sources.Count == 0)
+                return result;
+
+            string baseDir = NormalizePath(currentDir);
+            if (string.IsNullOrWhiteSpace(baseDir))
+            {
+                baseDir = Path.GetDirectoryName(sources[0]);
+            }
+            if (string.IsNullOrWhiteSpace(baseDir) || !Directory.Exists(baseDir))
+                throw new DirectoryNotFoundException("압축 파일을 생성할 폴더를 찾을 수 없습니다: " + baseDir);
+
+            string parentName = GetArchiveBaseFolderName(baseDir);
+            string stamp = DateTime.Now.ToString("_yyyyMMdd_HHmm");
+            string archiveName = parentName + stamp + ".zip";
+            string archivePath = Path.Combine(baseDir, archiveName);
+            if (File.Exists(archivePath) || Directory.Exists(archivePath))
+            {
+                archivePath = GetUniquePath(baseDir, archiveName, false);
+                archiveName = Path.GetFileName(archivePath);
+            }
+
+            long scannedBytes = 0;
+            int scannedFiles = 0;
+            try
+            {
+                ScanSources(sources, token, out scannedBytes, out scannedFiles);
+            }
+            catch (OperationCanceledException)
+            {
+                result.cancelled = true;
+                reportProgress(new ProgressPayload
+                {
+                    operation = opName,
+                    detail = archiveName,
+                    speedText = "중단됨",
+                    completed = 0,
+                    total = sources.Count,
+                    percent = 0,
+                    done = true,
+                    cancelled = true
+                });
+                return result;
+            }
+
+            int displayTotal = scannedFiles > 0 ? scannedFiles : sources.Count;
+            TransferMetrics metrics = new TransferMetrics(scannedBytes, displayTotal);
+
+            reportProgress(new ProgressPayload
+            {
+                operation = opName,
+                detail = archiveName + " (무압축 Store)",
+                speedText = "-",
+                completed = 0,
+                total = displayTotal,
+                percent = 0,
+                done = false,
+                cancelled = false
+            });
+
+            bool completedCleanly = false;
+            try
+            {
+                using (FileStream fs = new FileStream(archivePath, FileMode.Create, FileAccess.Write, FileShare.None, 1048576))
+                using (ZipArchive archive = new ZipArchive(fs, ZipArchiveMode.Create, false, Encoding.UTF8))
+                {
+                    string archiveFull = Path.GetFullPath(archivePath);
+                    for (int i = 0; i < sources.Count; i++)
+                    {
+                        token.ThrowIfCancellationRequested();
+                        string src = sources[i];
+                        if (string.IsNullOrWhiteSpace(src)) continue;
+                        string itemName = Path.GetFileName(src.TrimEnd('\\'));
+                        if (string.IsNullOrEmpty(itemName)) continue;
+
+                        try
+                        {
+                            if (File.Exists(src))
+                            {
+                                if (string.Equals(Path.GetFullPath(src), archiveFull, StringComparison.OrdinalIgnoreCase))
+                                    continue;
+
+                                AddFileToZip(archive, src, itemName, token, delegate(long delta)
+                                {
+                                    metrics.AddBytes(delta);
+                                    if (metrics.ShouldReport(false))
+                                    {
+                                        reportProgress(new ProgressPayload
+                                        {
+                                            operation = opName,
+                                            detail = itemName + " → " + archiveName + " (무압축)",
+                                            speedText = metrics.GetRealtimeSpeedText(),
+                                            completed = metrics.CompletedFiles,
+                                            total = displayTotal,
+                                            percent = metrics.GetPercent(),
+                                            done = false,
+                                            cancelled = false
+                                        });
+                                    }
+                                });
+                                metrics.CompletedFiles++;
+                                result.processed++;
+                                if (metrics.ShouldReport(true))
+                                {
+                                    reportProgress(new ProgressPayload
+                                    {
+                                        operation = opName,
+                                        detail = itemName + " → " + archiveName + " (무압축)",
+                                        speedText = metrics.GetRealtimeSpeedText(),
+                                        completed = metrics.CompletedFiles,
+                                        total = displayTotal,
+                                        percent = metrics.GetPercent(),
+                                        done = false,
+                                        cancelled = false
+                                    });
+                                }
+                            }
+                            else if (Directory.Exists(src))
+                            {
+                                AddDirectoryToZip(
+                                    archive,
+                                    src,
+                                    itemName,
+                                    archiveFull,
+                                    token,
+                                    delegate(string relEntry, long delta, bool fileFinished)
+                                    {
+                                        if (delta > 0) metrics.AddBytes(delta);
+                                        if (fileFinished) metrics.CompletedFiles++;
+                                        if (metrics.ShouldReport(fileFinished))
+                                        {
+                                            reportProgress(new ProgressPayload
+                                            {
+                                                operation = opName,
+                                                detail = relEntry + " → " + archiveName + " (무압축)",
+                                                speedText = metrics.GetRealtimeSpeedText(),
+                                                completed = metrics.CompletedFiles,
+                                                total = displayTotal,
+                                                percent = metrics.GetPercent(),
+                                                done = false,
+                                                cancelled = false
+                                            });
+                                        }
+                                    });
+                                result.processed++;
+                            }
+                            else
+                            {
+                                result.errors.Add(itemName + ": 원본을 찾을 수 없습니다.");
+                            }
+                        }
+                        catch (OperationCanceledException)
+                        {
+                            throw;
+                        }
+                        catch (Exception ex)
+                        {
+                            result.errors.Add(itemName + ": " + ex.Message);
+                        }
+                    }
+                }
+                completedCleanly = true;
+                result.destinations.Add(archivePath);
+            }
+            catch (OperationCanceledException)
+            {
+                result.cancelled = true;
+            }
+            finally
+            {
+                if (!completedCleanly)
+                {
+                    try { if (File.Exists(archivePath)) File.Delete(archivePath); } catch { }
+                }
+            }
+
+            reportProgress(new ProgressPayload
+            {
+                operation = opName,
+                detail = archiveName + " (무압축 Store)",
+                speedText = result.cancelled ? "중단됨" : metrics.GetAverageSpeedText(),
+                completed = result.cancelled ? metrics.CompletedFiles : displayTotal,
+                total = displayTotal,
+                percent = result.cancelled ? metrics.GetPercent() : 100,
+                done = true,
+                cancelled = result.cancelled
+            });
+
+            return result;
+        }
+
+        private static string GetArchiveBaseFolderName(string dirPath)
+        {
+            string trimmed = dirPath.TrimEnd('\\');
+            if (trimmed.Length == 2 && char.IsLetter(trimmed[0]) && trimmed[1] == ':')
+            {
+                return char.ToUpperInvariant(trimmed[0]) + "드라이브";
+            }
+
+            string name = Path.GetFileName(trimmed);
+            if (!string.IsNullOrWhiteSpace(name))
+            {
+                return SanitizeFileNameSegment(name);
+            }
+
+            if (trimmed.StartsWith("\\\\"))
+            {
+                string cleaned = SanitizeFileNameSegment(trimmed.TrimStart('\\'));
+                if (!string.IsNullOrWhiteSpace(cleaned))
+                    return cleaned;
+            }
+
+            return "압축파일";
+        }
+
+        private static string SanitizeFileNameSegment(string raw)
+        {
+            if (string.IsNullOrWhiteSpace(raw)) return "압축파일";
+            char[] invalid = Path.GetInvalidFileNameChars();
+            StringBuilder sb = new StringBuilder(raw.Length);
+            for (int i = 0; i < raw.Length; i++)
+            {
+                char c = raw[i];
+                bool bad = false;
+                for (int j = 0; j < invalid.Length; j++)
+                {
+                    if (c == invalid[j]) { bad = true; break; }
+                }
+                sb.Append(bad ? '_' : c);
+            }
+            string res = sb.ToString().Trim();
+            return string.IsNullOrEmpty(res) ? "압축파일" : res;
+        }
+
+        private static void AddFileToZip(
+            ZipArchive archive,
+            string sourceFile,
+            string entryName,
+            CancellationToken token,
+            Action<long> onDeltaBytes)
+        {
+            token.ThrowIfCancellationRequested();
+            string zipEntryPath = entryName.Replace('\\', '/');
+            ZipArchiveEntry entry = archive.CreateEntry(zipEntryPath, CompressionLevel.NoCompression);
+            try
+            {
+                entry.LastWriteTime = new DateTimeOffset(File.GetLastWriteTime(sourceFile));
+            }
+            catch { }
+
+            const int bufferSize = 1048576;
+            byte[] buffer = new byte[bufferSize];
+            using (FileStream src = new FileStream(sourceFile, FileMode.Open, FileAccess.Read, FileShare.ReadWrite, bufferSize, FileOptions.SequentialScan))
+            using (Stream dst = entry.Open())
+            {
+                int read;
+                while ((read = src.Read(buffer, 0, buffer.Length)) > 0)
+                {
+                    token.ThrowIfCancellationRequested();
+                    dst.Write(buffer, 0, read);
+                    if (onDeltaBytes != null) onDeltaBytes(read);
+                }
+            }
+        }
+
+        private static void AddDirectoryToZip(
+            ZipArchive archive,
+            string sourceDir,
+            string relPrefix,
+            string excludeArchiveFullPath,
+            CancellationToken token,
+            Action<string, long, bool> onFileProgress)
+        {
+            token.ThrowIfCancellationRequested();
+            bool hasAnyChild = false;
+
+            foreach (string file in Directory.EnumerateFiles(sourceDir))
+            {
+                token.ThrowIfCancellationRequested();
+                try
+                {
+                    if (string.Equals(Path.GetFullPath(file), excludeArchiveFullPath, StringComparison.OrdinalIgnoreCase))
+                        continue;
+                }
+                catch { }
+
+                hasAnyChild = true;
+                string name = Path.GetFileName(file);
+                string entryName = relPrefix + "/" + name;
+                AddFileToZip(archive, file, entryName, token, delegate(long delta)
+                {
+                    if (onFileProgress != null) onFileProgress(entryName, delta, false);
+                });
+                if (onFileProgress != null) onFileProgress(entryName, 0, true);
+            }
+
+            foreach (string sub in Directory.EnumerateDirectories(sourceDir))
+            {
+                token.ThrowIfCancellationRequested();
+                hasAnyChild = true;
+                string name = Path.GetFileName(sub);
+                AddDirectoryToZip(archive, sub, relPrefix + "/" + name, excludeArchiveFullPath, token, onFileProgress);
+            }
+
+            if (!hasAnyChild)
+            {
+                string dirEntryName = relPrefix.Replace('\\', '/').TrimEnd('/') + "/";
+                archive.CreateEntry(dirEntryName, CompressionLevel.NoCompression);
+            }
+        }
+
+        public OperationResult ExtractArchive(
+            string archivePath,
+            string currentDir,
+            CancellationToken token,
+            Action<ProgressPayload> reportProgress)
+        {
+            OperationResult result = new OperationResult();
+
+            if (string.IsNullOrWhiteSpace(archivePath) || !File.Exists(archivePath))
+                throw new FileNotFoundException("압축 파일을 찾을 수 없습니다: " + archivePath);
+
+            string baseDir = NormalizePath(currentDir);
+            if (string.IsNullOrWhiteSpace(baseDir))
+            {
+                baseDir = Path.GetDirectoryName(archivePath);
+            }
+            if (string.IsNullOrWhiteSpace(baseDir) || !Directory.Exists(baseDir))
+                throw new DirectoryNotFoundException("대상 폴더를 찾을 수 없습니다: " + baseDir);
+
+            string fileName = Path.GetFileName(archivePath);
+            string folderName = GetExtractFolderName(fileName);
+            string destDir = Path.Combine(baseDir, folderName);
+            Directory.CreateDirectory(destDir);
+            string destDirNorm = Path.GetFullPath(destDir).TrimEnd('\\') + "\\";
+
+            string ext = Path.GetExtension(fileName).ToLowerInvariant();
+            if (ext == ".zip")
+            {
+                ExtractZipWithProgress(archivePath, fileName, destDir, destDirNorm, token, reportProgress, result);
+            }
+            else
+            {
+                ExtractWithSystemTar(archivePath, fileName, destDir, token, reportProgress, result);
+            }
+
+            if (!result.cancelled && result.errors.Count == 0)
+            {
+                result.destinations.Add(destDir);
+            }
+            return result;
+        }
+
+        private static string GetExtractFolderName(string fileName)
+        {
+            string lower = fileName.ToLowerInvariant();
+            if (lower.EndsWith(".tar.gz") && fileName.Length > 7)
+            {
+                return fileName.Substring(0, fileName.Length - 7);
+            }
+            string[] exts = new string[] { ".zip", ".7z", ".rar", ".tar", ".gz", ".tgz" };
+            for (int i = 0; i < exts.Length; i++)
+            {
+                if (lower.EndsWith(exts[i]) && fileName.Length > exts[i].Length)
+                {
+                    return fileName.Substring(0, fileName.Length - exts[i].Length);
+                }
+            }
+            return fileName + "_압축해제";
+        }
+
+        private static void ExtractZipWithProgress(
+            string archivePath,
+            string archiveName,
+            string destDir,
+            string destDirNorm,
+            CancellationToken token,
+            Action<ProgressPayload> reportProgress,
+            OperationResult result)
+        {
+            const string opName = "extract";
+
+            using (FileStream fs = new FileStream(archivePath, FileMode.Open, FileAccess.Read, FileShare.Read, 1048576))
+            using (ZipArchive archive = new ZipArchive(fs, ZipArchiveMode.Read, false, Encoding.Default))
+            {
+                long totalBytes = 0;
+                int totalFiles = 0;
+                for (int i = 0; i < archive.Entries.Count; i++)
+                {
+                    ZipArchiveEntry e = archive.Entries[i];
+                    if (!string.IsNullOrEmpty(e.Name))
+                    {
+                        totalFiles++;
+                        totalBytes += e.Length;
+                    }
+                }
+
+                int displayTotal = totalFiles > 0 ? totalFiles : Math.Max(1, archive.Entries.Count);
+                TransferMetrics metrics = new TransferMetrics(totalBytes, displayTotal);
+
+                reportProgress(new ProgressPayload
+                {
+                    operation = opName,
+                    detail = archiveName + " → " + destDir,
+                    speedText = "-",
+                    completed = 0,
+                    total = displayTotal,
+                    percent = 0,
+                    done = false,
+                    cancelled = false
+                });
+
+                const int bufferSize = 1048576;
+                byte[] buffer = new byte[bufferSize];
+
+                for (int i = 0; i < archive.Entries.Count; i++)
+                {
+                    if (token.IsCancellationRequested)
+                    {
+                        result.cancelled = true;
+                        break;
+                    }
+
+                    ZipArchiveEntry entry = archive.Entries[i];
+                    string rawRel = (entry.FullName ?? "").Replace('/', '\\').TrimStart('\\');
+                    if (string.IsNullOrWhiteSpace(rawRel)) continue;
+
+                    string targetPath;
+                    try
+                    {
+                        targetPath = Path.GetFullPath(Path.Combine(destDir, rawRel));
+                    }
+                    catch (Exception ex)
+                    {
+                        result.errors.Add(entry.FullName + ": 잘못된 경로입니다 (" + ex.Message + ")");
+                        continue;
+                    }
+
+                    // Zip-Slip guard
+                    if (!targetPath.StartsWith(destDirNorm, StringComparison.OrdinalIgnoreCase) &&
+                        !string.Equals(targetPath.TrimEnd('\\'), destDirNorm.TrimEnd('\\'), StringComparison.OrdinalIgnoreCase))
+                    {
+                        result.errors.Add(entry.FullName + ": 보안상 허용되지 않는 경로가 포함되어 건너뛰었습니다.");
+                        continue;
+                    }
+
+                    if (string.IsNullOrEmpty(entry.Name) || entry.FullName.EndsWith("/") || entry.FullName.EndsWith("\\"))
+                    {
+                        Directory.CreateDirectory(targetPath);
+                        continue;
+                    }
+
+                    try
+                    {
+                        string parent = Path.GetDirectoryName(targetPath);
+                        if (!string.IsNullOrEmpty(parent))
+                            Directory.CreateDirectory(parent);
+
+                        bool fileDone = false;
+                        try
+                        {
+                            using (Stream src = entry.Open())
+                            using (FileStream dst = new FileStream(targetPath, FileMode.Create, FileAccess.Write, FileShare.None, bufferSize))
+                            {
+                                int read;
+                                while ((read = src.Read(buffer, 0, buffer.Length)) > 0)
+                                {
+                                    token.ThrowIfCancellationRequested();
+                                    dst.Write(buffer, 0, read);
+                                    metrics.AddBytes(read);
+                                    if (metrics.ShouldReport(false))
+                                    {
+                                        reportProgress(new ProgressPayload
+                                        {
+                                            operation = opName,
+                                            detail = entry.FullName + " → " + destDir,
+                                            speedText = metrics.GetRealtimeSpeedText(),
+                                            completed = metrics.CompletedFiles,
+                                            total = displayTotal,
+                                            percent = metrics.GetPercent(),
+                                            done = false,
+                                            cancelled = false
+                                        });
+                                    }
+                                }
+                            }
+                            fileDone = true;
+                        }
+                        finally
+                        {
+                            if (!fileDone && token.IsCancellationRequested)
+                            {
+                                try { if (File.Exists(targetPath)) File.Delete(targetPath); } catch { }
+                            }
+                        }
+
+                        try
+                        {
+                            File.SetLastWriteTime(targetPath, entry.LastWriteTime.LocalDateTime);
+                        }
+                        catch { }
+
+                        metrics.CompletedFiles++;
+                        result.processed++;
+                        if (metrics.ShouldReport(true))
+                        {
+                            reportProgress(new ProgressPayload
+                            {
+                                operation = opName,
+                                detail = entry.FullName + " → " + destDir,
+                                speedText = metrics.GetRealtimeSpeedText(),
+                                completed = metrics.CompletedFiles,
+                                total = displayTotal,
+                                percent = metrics.GetPercent(),
+                                done = false,
+                                cancelled = false
+                            });
+                        }
+                    }
+                    catch (OperationCanceledException)
+                    {
+                        result.cancelled = true;
+                        break;
+                    }
+                    catch (Exception ex)
+                    {
+                        result.errors.Add(entry.FullName + ": " + ex.Message);
+                    }
+                }
+
+                reportProgress(new ProgressPayload
+                {
+                    operation = opName,
+                    detail = destDir,
+                    speedText = result.cancelled ? "중단됨" : metrics.GetAverageSpeedText(),
+                    completed = result.cancelled ? metrics.CompletedFiles : displayTotal,
+                    total = displayTotal,
+                    percent = result.cancelled ? metrics.GetPercent() : 100,
+                    done = true,
+                    cancelled = result.cancelled
+                });
+            }
+        }
+
+        private static void ExtractWithSystemTar(
+            string archivePath,
+            string archiveName,
+            string destDir,
+            CancellationToken token,
+            Action<ProgressPayload> reportProgress,
+            OperationResult result)
+        {
+            const string opName = "extract";
+
+            reportProgress(new ProgressPayload
+            {
+                operation = opName,
+                detail = archiveName + " → " + destDir,
+                speedText = "해제 중...",
+                completed = 0,
+                total = 1,
+                percent = 25,
+                done = false,
+                cancelled = false
+            });
+
+            ProcessStartInfo psi = new ProcessStartInfo();
+            psi.FileName = "tar.exe";
+            psi.Arguments = string.Format("-xf \"{0}\" -C \"{1}\"", archivePath, destDir);
+            psi.UseShellExecute = false;
+            psi.CreateNoWindow = true;
+            psi.RedirectStandardError = true;
+            psi.RedirectStandardOutput = true;
+
+            StringBuilder stderr = new StringBuilder();
+            using (Process proc = new Process())
+            {
+                proc.StartInfo = psi;
+                proc.ErrorDataReceived += delegate(object s, DataReceivedEventArgs ev)
+                {
+                    if (!string.IsNullOrEmpty(ev.Data))
+                    {
+                        if (stderr.Length > 0) stderr.Append(" ");
+                        stderr.Append(ev.Data);
+                    }
+                };
+                proc.Start();
+                proc.BeginErrorReadLine();
+                proc.BeginOutputReadLine();
+
+                while (!proc.WaitForExit(150))
+                {
+                    if (token.IsCancellationRequested)
+                    {
+                        result.cancelled = true;
+                        try { proc.Kill(); } catch { }
+                        break;
+                    }
+                }
+
+                if (!result.cancelled)
+                {
+                    proc.WaitForExit();
+                    if (proc.ExitCode != 0)
+                    {
+                        string errMsg = stderr.ToString().Trim();
+                        if (string.IsNullOrEmpty(errMsg))
+                            errMsg = "압축 해제에 실패했습니다 (종료 코드 " + proc.ExitCode + "). 지원되지 않는 형식이거나 암호가 설정된 압축 파일일 수 있습니다.";
+                        result.errors.Add(archiveName + ": " + errMsg);
+                    }
+                    else
+                    {
+                        result.processed = 1;
+                    }
+                }
+            }
+
+            reportProgress(new ProgressPayload
+            {
+                operation = opName,
+                detail = destDir,
+                speedText = result.cancelled ? "중단됨" : "완료",
+                completed = result.cancelled ? 0 : 1,
+                total = 1,
+                percent = result.cancelled ? 25 : 100,
+                done = true,
+                cancelled = result.cancelled
+            });
         }
 
         public OperationResult DeleteItems(

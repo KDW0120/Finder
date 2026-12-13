@@ -235,6 +235,12 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
             </button>
           </div>
 
+          <!-- Backup Settings -->
+          <button id="btn-backup-settings" data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" type="button" title="타임스탬프 백업 저장 위치 설정" class="inline-flex items-center justify-center gap-gutter-xs px-gutter-md py-gutter-sm rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface hover:bg-light-surface-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-[18px] text-light-primary" aria-hidden="true">backup</span>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg whitespace-nowrap">백업 설정</span>
+          </button>
+
           <!-- Destructive Delete Actions -->
           <button id="btn-delete-empty" data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" type="button" title="현재 활성 패널의 빈 폴더 일괄 삭제" class="inline-flex items-center justify-center gap-gutter-xs px-gutter-md py-gutter-sm rounded border border-light-error/60 bg-light-surface-container-lowest text-light-error hover:bg-light-error-container hover:text-light-on-error-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-error transition-colors duration-state-change ease-state-change disabled:opacity-40 disabled:pointer-events-none">
             <span class="material-symbols-outlined text-[18px]" aria-hidden="true">folder_delete</span>
@@ -559,7 +565,199 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
     </div>
 
     <!-- Row Context Menu (Right-click on Folder/File) -->
+
+    <!-- Backup Settings Modal (Hidden by default) -->
+    <div id="backup-settings-modal" hidden role="dialog" aria-modal="true" aria-labelledby="backup-modal-title" class="fixed inset-0 z-40 flex items-center justify-center bg-light-on-surface/40 p-gutter-lg">
+      <div class="w-full max-w-lg rounded-md border border-light-outline-variant bg-light-surface-container-lowest p-gutter-xl shadow-lg">
+        <div class="flex items-start justify-between gap-gutter-sm mb-gutter-md">
+          <div class="flex items-center gap-gutter-sm">
+            <div class="w-10 h-10 rounded-full bg-light-surface-variant text-light-primary flex items-center justify-center shrink-0">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">backup</span>
+            </div>
+            <div>
+              <h2 id="backup-modal-title" data-design-text-token="headline-md" class="font-headline text-headline-md text-light-on-surface">타임스탬프 백업 설정</h2>
+              <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">최대 2곳까지 지정하며, 같은 내용이 각 위치에 동시 저장됩니다.</p>
+            </div>
+          </div>
+          <button id="backup-modal-close" type="button" aria-label="닫기" class="inline-flex items-center justify-center w-8 h-8 rounded-sm text-light-on-surface-variant hover:bg-light-surface-container hover:text-light-on-surface transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">close</span>
+          </button>
+        </div>
+
+        <form id="backup-settings-form" class="flex flex-col gap-gutter-md">
+          <!-- Backup Location 1 -->
+          <div class="flex flex-col gap-gutter-xs">
+            <div class="flex items-center justify-between gap-gutter-sm">
+              <label for="backup-target-input-1" data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface">백업 저장 위치 1</label>
+              <button id="btn-backup-clear-1" type="button" class="text-light-on-surface-variant hover:text-light-error font-label text-label-sm transition-colors">
+                비우기
+              </button>
+            </div>
+            <div class="flex items-center gap-gutter-xs">
+              <input id="backup-target-input-1" type="text" value placeholder="지정 안 함 (예: D:\Backup)" class="flex-1 min-w-0 px-gutter-md py-gutter-sm rounded border border-light-outline-variant bg-light-surface-container-lowest font-mono text-mono-sm text-light-on-surface placeholder:text-light-on-surface-variant focus:border-light-primary focus:ring-light-primary">
+              <button id="btn-backup-browse-1" type="button" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-sm rounded border border-light-outline-variant bg-light-surface-container-low text-light-on-surface hover:bg-light-surface-container transition-colors duration-state-change shrink-0">
+                <span class="material-symbols-outlined text-[16px] text-light-primary" aria-hidden="true">folder_open</span>
+                <span data-design-text-token="label-md" class="font-label text-label-md whitespace-nowrap">찾아보기</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Backup Location 2 (Max 2) -->
+          <div class="flex flex-col gap-gutter-xs">
+            <div class="flex items-center justify-between gap-gutter-sm">
+              <label for="backup-target-input-2" data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface">백업 저장 위치 2 <span class="text-light-on-surface-variant">(선택 · 최대 2개)</span></label>
+              <button id="btn-backup-clear-2" type="button" class="text-light-on-surface-variant hover:text-light-error font-label text-label-sm transition-colors">
+                비우기
+              </button>
+            </div>
+            <div class="flex items-center gap-gutter-xs">
+              <input id="backup-target-input-2" type="text" value placeholder="지정 안 함 (예: E:\Archive\Backup)" class="flex-1 min-w-0 px-gutter-md py-gutter-sm rounded border border-light-outline-variant bg-light-surface-container-lowest font-mono text-mono-sm text-light-on-surface placeholder:text-light-on-surface-variant focus:border-light-primary focus:ring-light-primary">
+              <button id="btn-backup-browse-2" type="button" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-sm rounded border border-light-outline-variant bg-light-surface-container-low text-light-on-surface hover:bg-light-surface-container transition-colors duration-state-change shrink-0">
+                <span class="material-symbols-outlined text-[16px] text-light-primary" aria-hidden="true">folder_open</span>
+                <span data-design-text-token="label-md" class="font-label text-label-md whitespace-nowrap">찾아보기</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="rounded border border-light-outline-variant bg-light-surface-container-low p-gutter-md flex flex-col gap-gutter-xs">
+            <div data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface">백업 규칙 안내 (접미어: _YYYYMMDD_HHmm)</div>
+            <div class="flex items-start gap-gutter-xs">
+              <span class="material-symbols-outlined text-[16px] text-light-secondary mt-0.5 shrink-0" aria-hidden="true">folder</span>
+              <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">
+                <strong class="text-light-on-surface">폴더 선택 시:</strong> 폴더명 뒤에 타임스탬프를 붙여 하위 폴더·파일 전체를 각 백업 위치에 복사
+                <span class="block font-mono text-mono-sm text-light-primary mt-0.5">예) D:\Backup\계약서_스캔본_20261213_1117\...</span>
+              </span>
+            </div>
+            <div class="flex items-start gap-gutter-xs">
+              <span class="material-symbols-outlined text-[16px] text-light-primary mt-0.5 shrink-0" aria-hidden="true">description</span>
+              <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">
+                <strong class="text-light-on-surface">파일 선택 시:</strong> 각 백업 위치에 상위 폴더를 생성하고 파일명 뒤에 타임스탬프를 붙여 복사
+                <span class="block font-mono text-mono-sm text-light-primary mt-0.5">예) D:\Backup\상위폴더\디자인_시안_최종_20261213_1117.fig</span>
+              </span>
+            </div>
+          </div>
+
+          <div class="flex items-center justify-end gap-gutter-sm pt-gutter-xs">
+            <button id="backup-modal-cancel" type="button" class="px-gutter-lg py-gutter-sm rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface hover:bg-light-surface-container transition-colors duration-state-change">
+              <span data-design-text-token="label-lg" class="font-label text-label-lg">취소</span>
+            </button>
+            <button type="submit" class="inline-flex items-center gap-gutter-xs px-gutter-lg py-gutter-sm rounded bg-light-primary text-light-on-primary hover:bg-light-primary-container transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">check</span>
+              <span data-design-text-token="label-lg" class="font-label text-label-lg">설정 저장</span>
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+
     <div id="item-context-menu" hidden role="menu" aria-label="파일 및 폴더 작업 메뉴" class="fixed z-50 w-64 rounded-md border border-light-outline-variant bg-light-surface-container-lowest shadow-lg py-gutter-xs"></div>
+
+    <!-- Copy / Move Confirmation Modal -->
+    <div id="transfer-confirm-modal" hidden role="dialog" aria-modal="true" aria-labelledby="transfer-modal-title" class="fixed inset-0 z-40 flex items-center justify-center bg-light-on-surface/40 p-gutter-lg">
+      <div id="transfer-modal-card" class="w-full max-w-lg rounded-md border border-light-primary bg-light-surface-container-lowest p-gutter-xl shadow-lg transition-colors duration-state-change">
+        <div class="flex items-start justify-between gap-gutter-sm mb-gutter-md">
+          <div class="flex items-center gap-gutter-sm">
+            <div id="transfer-modal-icon-wrap" class="w-10 h-10 rounded-full bg-light-surface-variant text-light-primary flex items-center justify-center shrink-0 transition-colors duration-state-change">
+              <span id="transfer-modal-icon" class="material-symbols-outlined text-[20px]" aria-hidden="true">content_copy</span>
+            </div>
+            <div>
+              <h2 id="transfer-modal-title" data-design-text-token="headline-md" class="font-headline text-headline-md text-light-on-surface">선택한 항목 복사</h2>
+              <p id="transfer-modal-subtitle" data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">왼쪽 패널 → 오른쪽 패널 · 총 2개 항목 (21.0 MB)</p>
+            </div>
+          </div>
+          <button id="transfer-modal-close" type="button" aria-label="닫기" class="inline-flex items-center justify-center w-8 h-8 rounded-sm text-light-on-surface-variant hover:bg-light-surface-container hover:text-light-on-surface transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">close</span>
+          </button>
+        </div>
+
+        <!-- Mode Switcher (복사 / 이동) -->
+        <div class="inline-flex items-center p-0.5 rounded bg-light-surface-container border border-light-outline-variant mb-gutter-md" role="group" aria-label="작업 방식 선택">
+          <button id="transfer-mode-copy" type="button" aria-pressed="true" class="inline-flex items-center gap-1.5 px-gutter-md py-1 rounded-sm bg-light-primary text-light-on-primary transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[15px]" aria-hidden="true">content_copy</span>
+            <span data-design-text-token="label-md" class="font-label text-label-md">복사</span>
+          </button>
+          <button id="transfer-mode-move" type="button" aria-pressed="false" class="inline-flex items-center gap-1.5 px-gutter-md py-1 rounded-sm text-light-on-surface-variant hover:text-light-on-surface transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[15px]" aria-hidden="true">drive_file_move</span>
+            <span data-design-text-token="label-md" class="font-label text-label-md">이동</span>
+          </button>
+        </div>
+
+        <!-- Source -> Target Path Summary -->
+        <div class="rounded border border-light-outline-variant bg-light-surface-container-low p-gutter-md mb-gutter-md flex items-center justify-between gap-gutter-sm">
+          <div class="min-w-0 flex-1">
+            <div data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant mb-0.5">원본 경로</div>
+            <div id="transfer-source-path" data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-on-surface truncate">C:\</div>
+          </div>
+          <span id="transfer-path-arrow" class="material-symbols-outlined text-[18px] text-light-primary shrink-0 transition-colors duration-state-change" aria-hidden="true">arrow_forward</span>
+          <div class="min-w-0 flex-1 text-right">
+            <div data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant mb-0.5">대상 경로</div>
+            <div id="transfer-target-path" data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-primary truncate transition-colors duration-state-change">D:\2026_아카이브</div>
+          </div>
+        </div>
+
+        <!-- Selected Items List -->
+        <div class="mb-gutter-md">
+          <div id="transfer-list-heading" data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface mb-gutter-xs">전송 대상 항목 (2개)</div>
+          <div id="transfer-modal-list" class="rounded border border-light-outline-variant bg-light-surface-container-low p-gutter-md flex flex-col gap-gutter-xs max-h-40 overflow-y-auto">
+            <div class="flex items-center justify-between gap-gutter-sm">
+              <span class="inline-flex items-center gap-gutter-xs min-w-0 flex-1">
+                <span class="material-symbols-outlined text-[16px] text-light-primary shrink-0" aria-hidden="true">description</span>
+                <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface truncate">디자인_시안_최종.fig</span>
+              </span>
+              <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-on-surface-variant shrink-0">18.6 MB</span>
+            </div>
+            <div class="flex items-center justify-between gap-gutter-sm">
+              <span class="inline-flex items-center gap-gutter-xs min-w-0 flex-1">
+                <span class="material-symbols-outlined text-[16px] text-light-primary shrink-0" aria-hidden="true">table_chart</span>
+                <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface truncate">분기별_매출_보고서.xlsx</span>
+              </span>
+              <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-on-surface-variant shrink-0">2.4 MB</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Duplicate File Handling (3 Radio Cards) -->
+        <fieldset class="mb-gutter-lg">
+          <legend data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface mb-gutter-xs">동일 파일명 처리</legend>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-gutter-xs">
+            <label data-conflict-card="overwrite" class="flex flex-col gap-0.5 p-gutter-sm rounded border-2 border-light-primary bg-light-surface-variant/60 cursor-pointer transition-colors duration-state-change">
+              <span class="inline-flex items-center gap-1.5">
+                <input type="radio" name="transfer-conflict" value="overwrite" checked class="text-light-primary focus:ring-light-primary">
+                <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface">덮어쓰기</span>
+              </span>
+              <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">기존 항목 교체</span>
+            </label>
+            <label data-conflict-card="skip" class="flex flex-col gap-0.5 p-gutter-sm rounded border border-light-outline-variant bg-light-surface-container-lowest cursor-pointer hover:bg-light-surface-container-low transition-colors duration-state-change">
+              <span class="inline-flex items-center gap-1.5">
+                <input type="radio" name="transfer-conflict" value="skip" class="text-light-primary focus:ring-light-primary">
+                <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface">건너뛰기</span>
+              </span>
+              <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">중복 항목 제외</span>
+            </label>
+            <label data-conflict-card="rename" class="flex flex-col gap-0.5 p-gutter-sm rounded border border-light-outline-variant bg-light-surface-container-lowest cursor-pointer hover:bg-light-surface-container-low transition-colors duration-state-change">
+              <span class="inline-flex items-center gap-1.5">
+                <input type="radio" name="transfer-conflict" value="rename" class="text-light-primary focus:ring-light-primary">
+                <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface">사본 유지</span>
+              </span>
+              <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">번호 붙여 보관</span>
+            </label>
+          </div>
+        </fieldset>
+
+        <div class="flex flex-wrap items-center justify-between gap-gutter-sm">
+          <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-on-surface-variant">Enter 실행 · Esc 취소</span>
+          <div class="flex items-center gap-gutter-sm">
+            <button id="transfer-modal-cancel" type="button" class="px-gutter-lg py-gutter-sm rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface hover:bg-light-surface-container transition-colors duration-state-change">
+              <span data-design-text-token="label-lg" class="font-label text-label-lg">취소</span>
+            </button>
+            <button id="transfer-modal-confirm" type="button" class="inline-flex items-center gap-gutter-xs px-gutter-lg py-gutter-sm rounded bg-light-primary text-light-on-primary hover:bg-light-primary-container transition-colors duration-state-change">
+              <span id="transfer-confirm-icon" class="material-symbols-outlined text-[18px]" aria-hidden="true">content_copy</span>
+              <span id="transfer-confirm-label" data-design-text-token="label-lg" class="font-label text-label-lg">2개 항목 복사</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
 
   </div>
 
@@ -1214,35 +1412,69 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         }
       });
 
-      function transferItems(fromKey, toKey, isMove) {
+      function makeUniqueName(existingItems, baseName, isFolder) {
+        let candidate = baseName;
+        let counter = 2;
+        const dotIdx = !isFolder ? baseName.lastIndexOf('.') : -1;
+        const stem = dotIdx > 0 ? baseName.slice(0, dotIdx) : baseName;
+        const ext = dotIdx > 0 ? baseName.slice(dotIdx) : '';
+        while (existingItems.some(function (t) { return t.name === candidate; })) {
+          candidate = stem + ' (' + counter + ')' + ext;
+          counter++;
+        }
+        return candidate;
+      }
+
+      function transferItems(fromKey, toKey, isMove, conflictMode) {
         const fromPane = state.panes[fromKey];
         const toPane = state.panes[toKey];
         const selected = fromPane.items.filter(function (i) { return i.selected; });
         if (selected.length === 0) return;
 
+        const mode = conflictMode || 'overwrite';
+        const itemsToProcess = mode === 'skip'
+          ? selected.filter(function (item) { return !toPane.items.some(function (t) { return t.name === item.name; }); })
+          : selected;
+
+        if (itemsToProcess.length === 0) {
+          fromPane.items.forEach(function (i) { i.selected = false; });
+          setStatus('중복된 항목을 모두 건너뛰었습니다.', true);
+          renderAll();
+          return;
+        }
+
         const targetPath = getFullPath(toPane);
         const verb = isMove ? '이동했습니다' : '복사했습니다';
         document.getElementById('delete-confirm-bar').hidden = true;
 
-        runProgress(isMove ? 'move' : 'copy', selected, targetPath, function () {
-          selected.forEach(function (item) {
+        runProgress(isMove ? 'move' : 'copy', itemsToProcess, targetPath, function () {
+          const processedIds = itemsToProcess.map(function (i) { return i.id; });
+          itemsToProcess.forEach(function (item) {
+            const existingIdx = toPane.items.findIndex(function (t) { return t.name === item.name; });
+            let finalName = item.name;
+            if (existingIdx !== -1 && mode === 'rename') {
+              finalName = makeUniqueName(toPane.items, item.name, item.type === 'folder');
+            }
             const clone = Object.assign({}, item, {
               id: toKey + '_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+              name: finalName,
               selected: false
             });
-            const exists = toPane.items.some(function (t) { return t.name === item.name; });
-            if (!exists) {
+            if (existingIdx !== -1 && mode === 'overwrite') {
+              toPane.items[existingIdx] = clone;
+            } else {
               toPane.items.push(clone);
             }
           });
 
           if (isMove) {
-            fromPane.items = fromPane.items.filter(function (i) { return !i.selected; });
+            fromPane.items = fromPane.items.filter(function (i) { return processedIds.indexOf(i.id) === -1; });
+            fromPane.items.forEach(function (i) { i.selected = false; });
           } else {
             fromPane.items.forEach(function (i) { i.selected = false; });
           }
 
-          setStatus(selected.length + '개 항목을 ' + targetPath + '(으)로 ' + verb + '.');
+          setStatus(itemsToProcess.length + '개 항목을 ' + targetPath + '(으)로 ' + verb + '.');
           renderAll();
         });
       }
@@ -1553,16 +1785,16 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
 
       // Wire copy / move / delete buttons
       document.getElementById('btn-copy-lr').addEventListener('click', function () {
-        transferItems('left', 'right', false);
+        openTransferModal('left', 'right', false);
       });
       document.getElementById('btn-move-lr').addEventListener('click', function () {
-        transferItems('left', 'right', true);
+        openTransferModal('left', 'right', true);
       });
       document.getElementById('btn-copy-rl').addEventListener('click', function () {
-        transferItems('right', 'left', false);
+        openTransferModal('right', 'left', false);
       });
       document.getElementById('btn-move-rl').addEventListener('click', function () {
-        transferItems('right', 'left', true);
+        openTransferModal('right', 'left', true);
       });
 
       let pendingDeleteMode = 'selected';
@@ -1681,7 +1913,318 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
                 state.panes[k].path = [];
               }
             });
-            syncDriveDropdowns();
+      
+      const transferModal = document.getElementById('transfer-confirm-modal');
+      let pendingTransfer = { fromKey: 'left', toKey: 'right', isMove: false };
+
+      function getSelectedConflictMode() {
+        const checked = document.querySelector('input[name="transfer-conflict"]:checked');
+        return checked ? checked.value : 'overwrite';
+      }
+
+      function syncConflictCards() {
+        const mode = getSelectedConflictMode();
+        const isMove = pendingTransfer.isMove;
+        const activeCardClasses = isMove
+          ? 'flex flex-col gap-0.5 p-gutter-sm rounded border-2 border-light-secondary bg-light-secondary-container/40 cursor-pointer transition-colors duration-state-change'
+          : 'flex flex-col gap-0.5 p-gutter-sm rounded border-2 border-light-primary bg-light-surface-variant/60 cursor-pointer transition-colors duration-state-change';
+        const inactiveCardClasses = 'flex flex-col gap-0.5 p-gutter-sm rounded border border-light-outline-variant bg-light-surface-container-lowest cursor-pointer hover:bg-light-surface-container-low transition-colors duration-state-change';
+
+        document.querySelectorAll('[data-conflict-card]').forEach(function (card) {
+          const cardMode = card.getAttribute('data-conflict-card');
+          card.className = cardMode === mode ? activeCardClasses : inactiveCardClasses;
+        });
+      }
+
+      function updateTransferModalUI() {
+        const fromPane = state.panes[pendingTransfer.fromKey];
+        const toPane = state.panes[pendingTransfer.toKey];
+        const selected = fromPane.items.filter(function (i) { return i.selected; });
+        const totalBytes = selected.reduce(function (acc, i) { return acc + (i.sizeBytes || 0); }, 0);
+        const fromLabel = pendingTransfer.fromKey === 'left' ? '왼쪽 패널' : '오른쪽 패널';
+        const toLabel = pendingTransfer.toKey === 'left' ? '왼쪽 패널' : '오른쪽 패널';
+        const isMove = pendingTransfer.isMove;
+
+        const cardEl = document.getElementById('transfer-modal-card');
+        const iconWrap = document.getElementById('transfer-modal-icon-wrap');
+        const iconEl = document.getElementById('transfer-modal-icon');
+        const titleEl = document.getElementById('transfer-modal-title');
+        const subtitleEl = document.getElementById('transfer-modal-subtitle');
+        const srcEl = document.getElementById('transfer-source-path');
+        const arrowEl = document.getElementById('transfer-path-arrow');
+        const dstEl = document.getElementById('transfer-target-path');
+        const headingEl = document.getElementById('transfer-list-heading');
+        const listEl = document.getElementById('transfer-modal-list');
+        const btnCopy = document.getElementById('transfer-mode-copy');
+        const btnMove = document.getElementById('transfer-mode-move');
+        const confirmBtn = document.getElementById('transfer-modal-confirm');
+        const confirmIcon = document.getElementById('transfer-confirm-icon');
+        const confirmLabel = document.getElementById('transfer-confirm-label');
+
+        if (cardEl) {
+          cardEl.className = isMove
+            ? 'w-full max-w-lg rounded-md border border-light-secondary bg-light-surface-container-lowest p-gutter-xl shadow-lg transition-colors duration-state-change'
+            : 'w-full max-w-lg rounded-md border border-light-primary bg-light-surface-container-lowest p-gutter-xl shadow-lg transition-colors duration-state-change';
+        }
+        if (iconWrap) {
+          iconWrap.className = isMove
+            ? 'w-10 h-10 rounded-full bg-light-secondary-container text-light-on-secondary-container flex items-center justify-center shrink-0 transition-colors duration-state-change'
+            : 'w-10 h-10 rounded-full bg-light-surface-variant text-light-primary flex items-center justify-center shrink-0 transition-colors duration-state-change';
+        }
+        if (iconEl) iconEl.textContent = isMove ? 'drive_file_move' : 'content_copy';
+        if (titleEl) titleEl.textContent = isMove ? '선택한 항목 이동' : '선택한 항목 복사';
+        if (subtitleEl) subtitleEl.textContent = fromLabel + ' → ' + toLabel + ' · 총 ' + selected.length + '개 항목 (' + formatBytes(totalBytes) + ')';
+        if (srcEl) srcEl.textContent = getFullPath(fromPane);
+        if (arrowEl) {
+          arrowEl.className = isMove
+            ? 'material-symbols-outlined text-[18px] text-light-secondary shrink-0 transition-colors duration-state-change'
+            : 'material-symbols-outlined text-[18px] text-light-primary shrink-0 transition-colors duration-state-change';
+        }
+        if (dstEl) {
+          dstEl.textContent = getFullPath(toPane);
+          dstEl.className = isMove
+            ? 'font-mono text-mono-sm text-light-secondary truncate transition-colors duration-state-change'
+            : 'font-mono text-mono-sm text-light-primary truncate transition-colors duration-state-change';
+        }
+        if (headingEl) headingEl.textContent = '전송 대상 항목 (' + selected.length + '개)';
+
+        if (btnCopy && btnMove) {
+          btnCopy.setAttribute('aria-pressed', isMove ? 'false' : 'true');
+          btnMove.setAttribute('aria-pressed', isMove ? 'true' : 'false');
+          btnCopy.className = isMove
+            ? 'inline-flex items-center gap-1.5 px-gutter-md py-1 rounded-sm text-light-on-surface-variant hover:text-light-on-surface transition-colors duration-state-change'
+            : 'inline-flex items-center gap-1.5 px-gutter-md py-1 rounded-sm bg-light-primary text-light-on-primary transition-colors duration-state-change';
+          btnMove.className = isMove
+            ? 'inline-flex items-center gap-1.5 px-gutter-md py-1 rounded-sm bg-light-secondary text-light-on-secondary transition-colors duration-state-change'
+            : 'inline-flex items-center gap-1.5 px-gutter-md py-1 rounded-sm text-light-on-surface-variant hover:text-light-on-surface transition-colors duration-state-change';
+        }
+
+        if (confirmBtn) {
+          confirmBtn.className = isMove
+            ? 'inline-flex items-center gap-gutter-xs px-gutter-lg py-gutter-sm rounded bg-light-secondary text-light-on-secondary hover:opacity-90 transition-opacity duration-state-change'
+            : 'inline-flex items-center gap-gutter-xs px-gutter-lg py-gutter-sm rounded bg-light-primary text-light-on-primary hover:bg-light-primary-container transition-colors duration-state-change';
+        }
+        if (confirmIcon) confirmIcon.textContent = isMove ? 'drive_file_move' : 'content_copy';
+        if (confirmLabel) confirmLabel.textContent = selected.length + '개 항목 ' + (isMove ? '이동' : '복사');
+
+        if (listEl) {
+          listEl.innerHTML = selected.slice(0, 5).map(function (item) {
+            const iconName = item.type === 'folder' ? 'folder' : (item.icon || 'description');
+            const iconColor = item.type === 'folder' ? 'text-light-secondary' : 'text-light-primary';
+            return '<div class="flex items-center justify-between gap-gutter-sm">' +
+              '<span class="inline-flex items-center gap-gutter-xs min-w-0 flex-1">' +
+              '<span class="material-symbols-outlined text-[16px] ' + iconColor + ' shrink-0" aria-hidden="true">' + iconName + '</span>' +
+              '<span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface truncate">' + item.name + '</span>' +
+              '</span>' +
+              '<span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-on-surface-variant shrink-0">' + item.sizeLabel + '</span>' +
+              '</div>';
+          }).join('') + (selected.length > 5
+            ? '<div data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant pt-1">외 ' + (selected.length - 5) + '개 항목 더 있음</div>'
+            : '');
+        }
+
+        syncConflictCards();
+      }
+
+      function openTransferModal(fromKey, toKey, isMove) {
+        const selected = state.panes[fromKey].items.filter(function (i) { return i.selected; });
+        if (selected.length === 0) return;
+        pendingTransfer = { fromKey: fromKey, toKey: toKey, isMove: isMove };
+        updateTransferModalUI();
+        if (transferModal) transferModal.hidden = false;
+      }
+
+      function hideTransferModal() {
+        if (transferModal) transferModal.hidden = true;
+      }
+
+      function confirmTransferModal() {
+        const conflictMode = getSelectedConflictMode();
+        hideTransferModal();
+        transferItems(pendingTransfer.fromKey, pendingTransfer.toKey, pendingTransfer.isMove, conflictMode);
+      }
+
+      const modeCopyBtn = document.getElementById('transfer-mode-copy');
+      const modeMoveBtn = document.getElementById('transfer-mode-move');
+      if (modeCopyBtn) {
+        modeCopyBtn.addEventListener('click', function () {
+          pendingTransfer.isMove = false;
+          updateTransferModalUI();
+        });
+      }
+      if (modeMoveBtn) {
+        modeMoveBtn.addEventListener('click', function () {
+          pendingTransfer.isMove = true;
+          updateTransferModalUI();
+        });
+      }
+
+      document.querySelectorAll('input[name="transfer-conflict"]').forEach(function (radio) {
+        radio.addEventListener('change', syncConflictCards);
+      });
+
+      const transferCloseBtn = document.getElementById('transfer-modal-close');
+      const transferCancelBtn = document.getElementById('transfer-modal-cancel');
+      const transferConfirmBtn = document.getElementById('transfer-modal-confirm');
+      if (transferCloseBtn) transferCloseBtn.addEventListener('click', hideTransferModal);
+      if (transferCancelBtn) transferCancelBtn.addEventListener('click', hideTransferModal);
+      if (transferConfirmBtn) transferConfirmBtn.addEventListener('click', confirmTransferModal);
+
+      document.addEventListener('keydown', function (e) {
+        if (!transferModal || transferModal.hidden) return;
+        if (e.key === 'Escape') {
+          e.preventDefault();
+          hideTransferModal();
+        } else if (e.key === 'Enter') {
+          e.preventDefault();
+          confirmTransferModal();
+        }
+      });
+
+      const backupSettings = {
+        targetPaths: [null, null]
+      };
+
+      function getConfiguredBackupPaths() {
+        return backupSettings.targetPaths
+          .map(function (p) { return (p || '').trim().replace(/[\\/]+$/, ''); })
+          .filter(function (p, idx, arr) { return Boolean(p) && arr.indexOf(p) === idx; })
+          .slice(0, 2);
+      }
+
+      function hasBackupTarget() {
+        return getConfiguredBackupPaths().length > 0;
+      }
+
+      function getTimestampSuffix() {
+        const now = new Date();
+        const pad = function (n) { return String(n).padStart(2, '0'); };
+        return '_' + now.getFullYear() + pad(now.getMonth() + 1) + pad(now.getDate()) + '_' + pad(now.getHours()) + pad(now.getMinutes());
+      }
+
+      function appendTimestampToFileName(fileName, stamp) {
+        const dotIdx = fileName.lastIndexOf('.');
+        if (dotIdx > 0) {
+          return fileName.slice(0, dotIdx) + stamp + fileName.slice(dotIdx);
+        }
+        return fileName + stamp;
+      }
+
+      function runTimestampBackup(paneKey, item) {
+        const activeTargets = getConfiguredBackupPaths();
+        if (activeTargets.length === 0) {
+          setStatus('백업 저장 위치가 지정되지 않아 타임스탬프 백업을 실행할 수 없습니다. 먼저 백업 설정을 지정하세요.', true);
+          return;
+        }
+        const pane = state.panes[paneKey];
+        const stamp = getTimestampSuffix();
+
+        if (item.type === 'folder') {
+          const stampedFolderName = item.name + stamp;
+          const destPaths = activeTargets.map(function (base) { return base + '\\' + stampedFolderName; });
+          runProgress('copy', [item], destPaths.join(', '), function () {
+            const otherKey = paneKey === 'left' ? 'right' : 'left';
+            const otherPane = state.panes[otherKey];
+            const otherPath = getFullPath(otherPane).replace(/[\\/]+$/, '');
+            if (activeTargets.indexOf(otherPath) !== -1) {
+              otherPane.items.unshift(Object.assign({}, item, {
+                id: otherKey + '_bak_' + Date.now(),
+                name: stampedFolderName,
+                selected: false
+              }));
+              renderAll();
+            }
+            setStatus('"' + item.name + '" 폴더(하위 폴더·파일 전체)를 ' + activeTargets.length + '개 위치(' + destPaths.join(', ') + ')에 동일하게 타임스탬프 백업했습니다.');
+          });
+        } else {
+          const parentName = pane.path.length > 0
+            ? pane.path[pane.path.length - 1]
+            : (pane.drive.startsWith('\\\\') ? pane.drive.replace(/^\\\\/, '') : pane.drive + '드라이브_루트');
+          const stampedFileName = appendTimestampToFileName(item.name, stamp);
+          const destPaths = activeTargets.map(function (base) { return base + '\\' + parentName + '\\' + stampedFileName; });
+          runProgress('copy', [item], destPaths.join(', '), function () {
+            setStatus('"' + item.name + '" 파일을 상위 폴더("' + parentName + '")와 함께 ' + activeTargets.length + '개 위치(' + destPaths.join(', ') + ')에 동일하게 타임스탬프 백업했습니다.');
+          });
+        }
+      }
+
+      const backupModal = document.getElementById('backup-settings-modal');
+      const backupInput1 = document.getElementById('backup-target-input-1');
+      const backupInput2 = document.getElementById('backup-target-input-2');
+      const btnBackupSettings = document.getElementById('btn-backup-settings');
+
+      function closeBackupModal() {
+        if (backupModal) backupModal.hidden = true;
+      }
+
+      if (btnBackupSettings && backupModal) {
+        btnBackupSettings.addEventListener('click', function () {
+          if (backupInput1) backupInput1.value = backupSettings.targetPaths[0] || '';
+          if (backupInput2) backupInput2.value = backupSettings.targetPaths[1] || '';
+          backupModal.hidden = false;
+          if (backupInput1) backupInput1.focus();
+        });
+      }
+
+      const backupCloseBtn = document.getElementById('backup-modal-close');
+      const backupCancelBtn = document.getElementById('backup-modal-cancel');
+      if (backupCloseBtn) backupCloseBtn.addEventListener('click', closeBackupModal);
+      if (backupCancelBtn) backupCancelBtn.addEventListener('click', closeBackupModal);
+
+      function browseBackupFolder(inputEl, slotNum) {
+        if (!inputEl) return;
+        if (typeof window.showDirectoryPicker === 'function') {
+          window.showDirectoryPicker({ mode: 'readwrite' }).then(function (dirHandle) {
+            if (dirHandle && dirHandle.name) {
+              const current = (inputEl.value || '').trim();
+              const prefix = current.match(/^[A-Za-z]:\\/) ? current.slice(0, 3) : 'D:\\';
+              inputEl.value = prefix + dirHandle.name;
+            }
+          }).catch(function () {});
+        } else {
+          const picked = window.prompt('백업 위치 ' + slotNum + ' 폴더 경로를 입력하세요:', inputEl.value || (slotNum === 1 ? 'D:\\Backup' : 'E:\\Archive\\Backup'));
+          if (picked !== null && picked.trim()) {
+            inputEl.value = picked.trim().replace(/\//g, '\\');
+          }
+        }
+      }
+
+      const btnBrowse1 = document.getElementById('btn-backup-browse-1');
+      const btnBrowse2 = document.getElementById('btn-backup-browse-2');
+      const btnClear1 = document.getElementById('btn-backup-clear-1');
+      const btnClear2 = document.getElementById('btn-backup-clear-2');
+      if (btnBrowse1) btnBrowse1.addEventListener('click', function () { browseBackupFolder(backupInput1, 1); });
+      if (btnBrowse2) btnBrowse2.addEventListener('click', function () { browseBackupFolder(backupInput2, 2); });
+      if (btnClear1 && backupInput1) {
+        btnClear1.addEventListener('click', function () {
+          backupInput1.value = '';
+          backupInput1.focus();
+        });
+      }
+      if (btnClear2 && backupInput2) {
+        btnClear2.addEventListener('click', function () {
+          backupInput2.value = '';
+          backupInput2.focus();
+        });
+      }
+
+      const backupForm = document.getElementById('backup-settings-form');
+      if (backupForm && backupInput1) {
+        backupForm.addEventListener('submit', function (e) {
+          e.preventDefault();
+          const path1 = backupInput1.value.trim().replace(/\//g, '\\');
+          const path2 = backupInput2 ? backupInput2.value.trim().replace(/\//g, '\\') : '';
+          backupSettings.targetPaths = [path1 || null, path2 && path2 !== path1 ? path2 : null];
+          const configured = getConfiguredBackupPaths();
+          closeBackupModal();
+          if (configured.length === 0) {
+            setStatus('백업 저장 위치가 지정되지 않아 타임스탬프 백업 메뉴가 비활성화되었습니다.', true);
+          } else {
+            setStatus('타임스탬프 백업 위치(' + configured.length + '곳: ' + configured.join(', ') + ')가 저장되었습니다.');
+          }
+        });
+      }
+      syncDriveDropdowns();
             renderSavedNetworks();
             renderAll();
             setStatus('"' + removed.alias + '" (' + removed.path + ') 경로를 목록에서 삭제했습니다.', true);
@@ -1861,6 +2404,64 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         if (menu) menu.hidden = true;
       }
 
+      function isArchiveFile(item) {
+        return Boolean(item && item.type === 'file' && /\.(zip|7z|rar|tar|gz|tgz)$/i.test(item.name || ''));
+      }
+
+      function compressItems(paneKey, clickedItem) {
+        const pane = state.panes[paneKey];
+        const selected = pane.items.filter(function (i) { return i.selected; });
+        const targets = (selected.length > 0 && selected.some(function (i) { return i.id === clickedItem.id; }))
+          ? selected
+          : [clickedItem];
+        const parentName = pane.path.length > 0
+          ? pane.path[pane.path.length - 1]
+          : (pane.drive.startsWith('\\\\') ? pane.drive.replace(/^\\\\/, '').replace(/[\\/:*?"<>|]/g, '_') : pane.drive + '드라이브');
+        const stamp = getTimestampSuffix();
+        const archiveName = parentName + stamp + '.zip';
+        const totalBytes = targets.reduce(function (acc, it) { return acc + (it.sizeBytes || 0); }, 0) || 4096;
+        const currentFullPath = getFullPath(pane);
+
+        runProgress('copy', targets, currentFullPath + '\\' + archiveName + ' (무압축 Store)', function () {
+          pane.items.push({
+            id: paneKey + '_zip_' + Date.now(),
+            name: archiveName,
+            type: 'file',
+            icon: 'folder_zip',
+            sizeBytes: totalBytes,
+            sizeLabel: formatBytes(totalBytes),
+            date: '2026-12-13 11:50',
+            selected: false,
+            compressionLevel: 'store'
+          });
+          renderAll();
+          setStatus('"' + archiveName + '" 파일을 최저 단계(무압축·Store)로 생성했습니다.');
+        });
+      }
+
+      function extractArchive(paneKey, item) {
+        const pane = state.panes[paneKey];
+        const folderName = item.name.replace(/\.(zip|7z|rar|tar|gz|tgz)$/i, '') || (item.name + '_압축해제');
+        const currentFullPath = getFullPath(pane);
+
+        runProgress('copy', [item], currentFullPath + '\\' + folderName, function () {
+          const exists = pane.items.some(function (i) { return i.name === folderName && i.type === 'folder'; });
+          if (!exists) {
+            pane.items.unshift({
+              id: paneKey + '_ext_' + Date.now(),
+              name: folderName,
+              type: 'folder',
+              sizeBytes: 0,
+              sizeLabel: '폴더',
+              date: '2026-12-13 11:50',
+              selected: false
+            });
+          }
+          renderAll();
+          setStatus('"' + item.name + '" 압축을 현재 위치의 "' + folderName + '" 폴더에 풀었습니다.');
+        });
+      }
+
       function openItemContextMenu(clientX, clientY, paneKey, item) {
         const menu = document.getElementById('item-context-menu');
         if (!menu) return;
@@ -1868,6 +2469,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         const otherKey = paneKey === 'left' ? 'right' : 'left';
         const isFav = item.type === 'folder' && isFolderFavorited(pane, item.name);
         const isHome = item.type === 'folder' && isFolderHome(paneKey, pane, item.name);
+        const isArchive = isArchiveFile(item);
         const targetPath = pane.path.concat([item.name]);
         const itemFullPath = pane.drive.startsWith('\\\\') ? pane.drive + '\\' + targetPath.join('\\') : pane.drive + ':\\' + targetPath.join('\\');
 
@@ -1885,6 +2487,27 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           '<span class="material-symbols-outlined text-[16px] text-light-on-surface-variant" aria-hidden="true">drive_file_move</span>' +
           '<span data-design-text-token="body-sm" class="font-body text-body-sm">' + (otherKey === 'right' ? '오른쪽으로 이동' : '왼쪽으로 이동') + '</span>' +
           '</button>' +
+          '<button type="button" data-ctx-action="compress" class="w-full px-gutter-md py-gutter-xs flex items-center gap-gutter-sm text-light-on-surface hover:bg-light-surface-container transition-colors">' +
+          '<span class="material-symbols-outlined text-[16px] text-light-secondary" aria-hidden="true">folder_zip</span>' +
+          '<span data-design-text-token="body-sm" class="font-body text-body-sm">압축하기</span>' +
+          '<span data-design-text-token="label-sm" class="ml-auto font-label text-label-sm text-light-on-surface-variant">무압축</span>' +
+          '</button>' +
+          (isArchive
+            ? '<button type="button" data-ctx-action="extract" class="w-full px-gutter-md py-gutter-xs flex items-center gap-gutter-sm text-light-on-surface hover:bg-light-surface-container transition-colors">' +
+              '<span class="material-symbols-outlined text-[16px] text-light-primary" aria-hidden="true">unarchive</span>' +
+              '<span data-design-text-token="body-sm" class="font-body text-body-sm">압축풀기</span>' +
+              '</button>'
+            : '') +
+          (hasBackupTarget()
+            ? '<button type="button" data-ctx-action="timestamp-backup" class="w-full px-gutter-md py-gutter-xs flex items-center gap-gutter-sm text-light-on-surface hover:bg-light-surface-container transition-colors">' +
+              '<span class="material-symbols-outlined text-[16px] text-light-primary" aria-hidden="true">backup</span>' +
+              '<span data-design-text-token="body-sm" class="font-body text-body-sm">타임스탬프 백업</span>' +
+              '</button>'
+            : '<button type="button" data-ctx-action="timestamp-backup" disabled aria-disabled="true" title="백업 설정에서 저장 위치를 먼저 지정하세요" class="w-full px-gutter-md py-gutter-xs flex items-center gap-gutter-sm text-light-on-surface-variant/50 cursor-not-allowed">' +
+              '<span class="material-symbols-outlined text-[16px] text-light-on-surface-variant/50" aria-hidden="true">backup</span>' +
+              '<span data-design-text-token="body-sm" class="font-body text-body-sm">타임스탬프 백업</span>' +
+              '<span data-design-text-token="label-sm" class="ml-auto font-label text-label-sm text-light-on-surface-variant/60">경로 미지정</span>' +
+              '</button>') +
           '<div class="my-gutter-xs border-t border-light-outline-variant"></div>';
 
         if (item.type === 'folder') {
@@ -1928,7 +2551,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         menu.hidden = false;
 
         const maxX = Math.max(8, window.innerWidth - 264);
-        const maxY = Math.max(8, window.innerHeight - 395);
+        const maxY = Math.max(8, window.innerHeight - 470);
         menu.style.left = Math.min(clientX, maxX) + 'px';
         menu.style.top = Math.min(clientY, maxY) + 'px';
 
@@ -1961,6 +2584,12 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
               homeLocations[paneKey] = { drive: pane.drive, path: targetPath.slice(), fullPath: itemFullPath };
               updateHomeButtons();
               setStatus((paneKey === 'left' ? '왼쪽' : '오른쪽') + ' 패널 홈 위치를 "' + itemFullPath + '"(으)로 지정했습니다.');
+            } else if (action === 'compress') {
+              compressItems(paneKey, item);
+            } else if (action === 'extract') {
+              extractArchive(paneKey, item);
+            } else if (action === 'timestamp-backup') {
+              runTimestampBackup(paneKey, item);
             } else if (action === 'copy' || action === 'move') {
               item.selected = true;
               transferItems(paneKey, otherKey, action === 'move');
@@ -2102,7 +2731,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
               renderAll();
               setStatus((paneKey === 'left' ? '왼쪽' : '오른쪽') + ' 패널 정렬 순서를 ' + (pane.sortAsc ? '오름차순' : '내림차순') + '으로 전환했습니다.');
             } else if (action === 'toggle-hidden') {
-              const hidToggle = document.getElementById('toggle-hidden');
+              const hidToggle = document.getElementById('chk-show-hidden');
               if (hidToggle) {
                 hidToggle.checked = !hidToggle.checked;
                 hidToggle.dispatchEvent(new Event('change'));

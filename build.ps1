@@ -122,6 +122,7 @@ $cscArgs = @(
     "/win32icon:$icoPath"
     "/reference:System.dll"
     "/reference:System.Core.dll"
+    "/reference:System.IO.Compression.dll"
     "/reference:System.Drawing.dll"
     "/reference:System.Windows.Forms.dll"
     "/reference:System.Web.Extensions.dll"

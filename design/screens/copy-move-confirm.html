@@ -1,0 +1,2836 @@
+<!DOCTYPE html><html lang="ko"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>듀얼 파일 탐색기 — DualPane</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="b471f05e8cc4bf45===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'light-primary': '#00652C',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#15803D',
+        'light-on-primary-container': '#D3FFD5',
+        'light-secondary': '#904D00',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#FE932C',
+        'light-on-secondary-container': '#663500',
+        'light-tertiary': '#97344A',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#B64C62',
+        'light-on-tertiary-container': '#FFF1F1',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-background': '#F9FAF7',
+        'light-on-background': '#191C1B',
+        'light-surface': '#F9FAF7',
+        'light-surface-dim': '#D9DAD8',
+        'light-surface-bright': '#F9FAF7',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F3F4F1',
+        'light-surface-container': '#EDEEEB',
+        'light-surface-container-high': '#E7E8E6',
+        'light-surface-container-highest': '#E2E3E0',
+        'light-on-surface': '#191C1B',
+        'light-surface-variant': '#DAE6D7',
+        'light-on-surface-variant': '#3F493F',
+        'light-outline': '#6F7A6E',
+        'light-outline-variant': '#BECABC',
+        'light-inverse-surface': '#2E312F',
+        'light-inverse-on-surface': '#F0F1EE',
+        'light-inverse-primary': '#79DB8D',
+        'dark-primary': '#79DB8D',
+        'dark-on-primary': '#003916',
+        'dark-primary-container': '#15803D',
+        'dark-on-primary-container': '#D3FFD5',
+        'dark-secondary': '#FFB77D',
+        'dark-on-secondary': '#4D2600',
+        'dark-secondary-container': '#D97707',
+        'dark-on-secondary-container': '#3C1C00',
+        'dark-tertiary': '#FFB2BD',
+        'dark-on-tertiary': '#630A25',
+        'dark-tertiary-container': '#B64C62',
+        'dark-on-tertiary-container': '#FFF1F1',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-background': '#111413',
+        'dark-on-background': '#E2E3E0',
+        'dark-surface': '#111413',
+        'dark-surface-dim': '#111413',
+        'dark-surface-bright': '#373A38',
+        'dark-surface-container-lowest': '#0C0F0D',
+        'dark-surface-container-low': '#191C1B',
+        'dark-surface-container': '#1D201F',
+        'dark-surface-container-high': '#282B29',
+        'dark-surface-container-highest': '#333534',
+        'dark-on-surface': '#E2E3E0',
+        'dark-surface-variant': '#3F493F',
+        'dark-on-surface-variant': '#BECABC',
+        'dark-outline': '#889487',
+        'dark-outline-variant': '#3F493F',
+        'dark-inverse-surface': '#E2E3E0',
+        'dark-inverse-on-surface': '#2E312F',
+        'dark-inverse-primary': '#006D30',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '6px',
+        'md': '10px',
+        'lg': '14px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '32px',
+        'page-margin': '16px',
+      },
+      fontFamily: {
+        'display': ['"Atkinson Hyperlegible"', 'sans-serif'],
+        'headline': ['"Atkinson Hyperlegible"', 'sans-serif'],
+        'title': ['"Atkinson Hyperlegible"', 'sans-serif'],
+        'body': ['"Cabin"', 'sans-serif'],
+        'label': ['"Cabin"', 'sans-serif'],
+        'mono': ['"Source Code Pro"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '30px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-md': ['20px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '700' }],
+        'title-lg': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '700' }],
+        'title-md': ['15px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-md': ['13px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '180ms',
+        'surface-exit': '140ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&amp;family=Cabin:wght@400;500;600;700&amp;family=Noto+Sans+KR:wght@400;500;600;700&amp;family=Source+Code+Pro:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+    body {
+      font-family: "Cabin", "Noto Sans KR", sans-serif;
+    }
+  </style>
+</head>
+<body class="bg-light-surface-container text-light-on-surface font-body antialiased selection:bg-light-surface-variant selection:text-light-on-surface">
+  <div id="app-window-shell" data-window-state="maximized" class="relative w-full min-h-screen flex flex-col bg-light-surface transition-all duration-state-change">
+
+    <!-- Windows Custom Title Bar & Unified Directional Command Bar -->
+    <header class="sticky top-0 z-20 bg-light-surface border-b border-light-outline-variant">
+      <!-- Windows Caption Bar with Workspace Tabs -->
+      <div class="flex items-center justify-between px-gutter-lg pt-1.5 bg-light-surface-container-low border-b border-light-outline-variant gap-gutter-md">
+        <div class="flex items-center gap-gutter-sm min-w-0 flex-1 overflow-x-auto">
+          <div class="flex items-center justify-center w-6 h-6 rounded-sm bg-light-primary text-light-on-primary shrink-0 mb-1">
+            <span class="material-symbols-outlined text-[15px]" aria-hidden="true">view_column_2</span>
+          </div>
+          <div id="workspace-tabs" role="tablist" aria-label="작업 탭" class="flex items-end gap-gutter-xs"></div>
+          <button id="btn-new-tab" type="button" aria-label="새 탭 열기" title="새 탭 열기" class="inline-flex items-center justify-center w-7 h-7 mb-1 rounded-sm text-light-on-surface-variant hover:bg-light-surface-container-high hover:text-light-on-surface transition-colors duration-state-change shrink-0">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">add</span>
+          </button>
+        </div>
+        <div class="flex items-center gap-gutter-xs pb-1 shrink-0" role="group" aria-label="창 제어">
+          <button type="button" aria-label="창 최소화" title="최소화" class="inline-flex items-center justify-center w-8 h-7 rounded-sm text-light-on-surface-variant hover:bg-light-surface-container-high hover:text-light-on-surface transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[16px]" aria-hidden="true">minimize</span>
+          </button>
+          <button id="btn-window-maximize" type="button" aria-label="이전 크기로 복원" aria-pressed="true" title="이전 크기로 복원 (기본 최대화 실행)" class="inline-flex items-center justify-center w-8 h-7 rounded-sm text-light-on-surface-variant hover:bg-light-surface-container-high hover:text-light-on-surface transition-colors duration-state-change">
+            <span id="icon-window-maximize" class="material-symbols-outlined text-[14px]" aria-hidden="true">filter_none</span>
+          </button>
+          <button type="button" aria-label="창 닫기" title="닫기" class="inline-flex items-center justify-center w-8 h-7 rounded-sm text-light-on-surface-variant hover:bg-light-error hover:text-light-on-error transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[16px]" aria-hidden="true">close</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Command Bar -->
+      <div class="px-gutter-lg py-gutter-md">
+      <div class="flex flex-wrap items-center justify-between gap-gutter-lg">
+        <!-- Active Selection Summary + Hidden Files Toggle -->
+        <div class="flex items-center gap-gutter-md">
+          <div>
+            <h1 data-design-text-token="title-lg" class="font-headline text-title-lg text-light-on-surface">파일 작업</h1>
+            <p id="active-summary" data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">
+              왼쪽 패널 선택됨 · 2개 항목 (21.0 MB)
+            </p>
+          </div>
+          <label for="chk-show-hidden" class="flex items-center gap-gutter-xs pl-gutter-md border-l border-light-outline-variant cursor-pointer select-none shrink-0">
+            <input id="chk-show-hidden" type="checkbox" class="w-4 h-4 rounded-sm border-light-outline text-light-primary focus:ring-light-primary cursor-pointer">
+            <span id="icon-show-hidden" class="material-symbols-outlined text-[16px] text-light-on-surface-variant" aria-hidden="true">visibility_off</span>
+            <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface whitespace-nowrap">숨김 파일 표시</span>
+          </label>
+        </div>
+
+        <!-- Unified Bidirectional Action Bar -->
+        <div class="flex flex-wrap items-center gap-gutter-sm" role="toolbar" aria-label="파일 작업 도구 모음">
+          <!-- Left -> Right Group -->
+          <div class="flex items-center gap-gutter-xs p-gutter-xs rounded-md bg-light-surface-container-low border border-light-outline-variant">
+            <button id="btn-copy-lr" data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" type="button" class="inline-flex items-center justify-center gap-gutter-xs px-gutter-md py-gutter-sm rounded bg-light-primary text-light-on-primary hover:bg-light-primary-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary transition-colors duration-state-change ease-state-change disabled:opacity-40 disabled:pointer-events-none">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">content_copy</span>
+              <span data-design-text-token="label-lg" class="font-label text-label-lg whitespace-nowrap">복사</span>
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_forward</span>
+            </button>
+            <button id="btn-move-lr" data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" type="button" class="inline-flex items-center justify-center gap-gutter-xs px-gutter-md py-gutter-sm rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface hover:bg-light-surface-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary transition-colors duration-state-change ease-state-change disabled:opacity-40 disabled:pointer-events-none">
+              <span class="material-symbols-outlined text-[18px] text-light-secondary" aria-hidden="true">drive_file_move</span>
+              <span data-design-text-token="label-lg" class="font-label text-label-lg whitespace-nowrap">이동</span>
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_forward</span>
+            </button>
+          </div>
+
+          <!-- Right -> Left Group -->
+          <div class="flex items-center gap-gutter-xs p-gutter-xs rounded-md bg-light-surface-container-low border border-light-outline-variant">
+            <button id="btn-copy-rl" data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" type="button" class="inline-flex items-center justify-center gap-gutter-xs px-gutter-md py-gutter-sm rounded bg-light-primary text-light-on-primary hover:bg-light-primary-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary transition-colors duration-state-change ease-state-change disabled:opacity-40 disabled:pointer-events-none">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_back</span>
+              <span data-design-text-token="label-lg" class="font-label text-label-lg whitespace-nowrap">복사</span>
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">content_copy</span>
+            </button>
+            <button id="btn-move-rl" data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" type="button" class="inline-flex items-center justify-center gap-gutter-xs px-gutter-md py-gutter-sm rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface hover:bg-light-surface-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary transition-colors duration-state-change ease-state-change disabled:opacity-40 disabled:pointer-events-none">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_back</span>
+              <span data-design-text-token="label-lg" class="font-label text-label-lg whitespace-nowrap">이동</span>
+              <span class="material-symbols-outlined text-[18px] text-light-secondary" aria-hidden="true">drive_file_move</span>
+            </button>
+          </div>
+
+          <!-- Backup Settings -->
+          <button id="btn-backup-settings" data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" type="button" title="타임스탬프 백업 저장 위치 설정" class="inline-flex items-center justify-center gap-gutter-xs px-gutter-md py-gutter-sm rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface hover:bg-light-surface-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-[18px] text-light-primary" aria-hidden="true">backup</span>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg whitespace-nowrap">백업 설정</span>
+          </button>
+
+          <!-- Destructive Delete Actions -->
+          <button id="btn-delete-empty" data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" type="button" title="현재 활성 패널의 빈 폴더 일괄 삭제" class="inline-flex items-center justify-center gap-gutter-xs px-gutter-md py-gutter-sm rounded border border-light-error/60 bg-light-surface-container-lowest text-light-error hover:bg-light-error-container hover:text-light-on-error-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-error transition-colors duration-state-change ease-state-change disabled:opacity-40 disabled:pointer-events-none">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">folder_delete</span>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg whitespace-nowrap">빈 폴더 삭제</span>
+          </button>
+          <button id="btn-delete" data-component-id="button-destructive" data-component-type="button" data-component-variant="destructive" type="button" class="inline-flex items-center justify-center gap-gutter-xs px-gutter-lg py-gutter-sm rounded border border-light-error bg-light-error-container text-light-on-error-container hover:bg-light-error hover:text-light-on-error focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-error transition-colors duration-state-change ease-state-change disabled:opacity-40 disabled:pointer-events-none">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">delete</span>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg whitespace-nowrap">선택 삭제</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Inline Delete Confirmation Banner (Hidden by default) -->
+      <div id="delete-confirm-bar" hidden role="alertdialog" aria-labelledby="delete-confirm-text" class="mt-gutter-md flex flex-wrap items-center justify-between gap-gutter-md px-gutter-lg py-gutter-sm rounded-md bg-light-error-container border border-light-error text-light-on-error-container">
+        <div class="flex items-center gap-gutter-sm">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">warning</span>
+          <span id="delete-confirm-text" data-design-text-token="label-lg" class="font-label text-label-lg">
+            선택한 항목을 삭제하시겠습니까?
+          </span>
+        </div>
+        <div class="flex items-center gap-gutter-sm">
+          <button id="btn-delete-cancel" type="button" class="px-gutter-md py-gutter-xs rounded bg-light-surface-container-lowest text-light-on-surface border border-light-outline-variant hover:bg-light-surface-container transition-colors duration-state-change">
+            <span data-design-text-token="label-md" class="font-label text-label-md">취소</span>
+          </button>
+          <button id="btn-delete-confirm" type="button" class="px-gutter-md py-gutter-xs rounded bg-light-error text-light-on-error hover:opacity-90 transition-opacity duration-state-change">
+            <span data-design-text-token="label-md" class="font-label text-label-md">삭제 확인</span>
+          </button>
+        </div>
+      </div>
+      </div>
+    </header>
+
+    <!-- Main Dual-Pane Workspace (No Tree Sidebar) -->
+    <main class="flex-1 p-gutter-lg grid grid-cols-1 lg:grid-cols-2 gap-gutter-lg items-stretch">
+
+      <!-- LEFT PANE -->
+      <section id="pane-left" aria-label="왼쪽 파일 패널" class="flex flex-col rounded-md border-2 border-light-primary bg-light-surface-container-lowest overflow-hidden transition-colors duration-state-change">
+        <!-- Pane Header: Drive, Up-Level, Breadcrumb, Active Badge -->
+        <div class="flex flex-col gap-gutter-sm p-gutter-md bg-light-surface-container-low border-b border-light-outline-variant">
+          <div class="flex items-center justify-between gap-gutter-sm">
+            <div class="flex items-center gap-gutter-sm">
+              <span class="material-symbols-outlined text-[18px] text-light-primary" aria-hidden="true">dock_to_right</span>
+              <span data-design-text-token="title-md" class="font-body text-title-md text-light-on-surface">왼쪽 패널</span>
+              <span id="badge-left" data-component-id="badge-status" data-component-type="badge" data-component-variant="status" role="status" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-0.5 rounded-sm bg-light-surface-variant text-light-primary">
+                <span data-design-text-token="label-sm" class="font-label text-label-sm">활성 원본</span>
+              </span>
+            </div>
+            <div class="flex items-center gap-gutter-xs">
+              <label for="drive-left" class="sr-only">왼쪽 드라이브 선택</label>
+              <select id="drive-left" class="px-gutter-sm py-1 rounded border border-light-outline-variant bg-light-surface-container-lowest font-mono text-mono-sm text-light-on-surface focus:border-light-primary focus:ring-light-primary">
+                <option value="C" selected>로컬 디스크 (C:)</option>
+                <option value="D">백업 드라이브 (D:)</option>
+                <option value="E">외장 SSD (E:)</option>
+                <optgroup label="빠른 폴더 및 클라우드">
+                  <option value="__QF__Desktop">바탕화면 (Desktop)</option>
+                  <option value="__QF__Downloads">다운로드 (Downloads)</option>
+                  <option value="__QF__Documents">문서 (Documents)</option>
+                  <option value="__QF__OneDrive">OneDrive (minjun@company.com)</option>
+                </optgroup>
+                <option value="NET">네트워크 (\\172.3.2.1)</option>
+                <option value="__ADD_NEW__">+ 새 네트워크 경로 등록...</option>
+                <option value="__MANAGE__">등록된 네트워크 경로 관리/삭제...</option>
+              </select>
+              <button id="home-left" data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="왼쪽 패널 홈 위치로 이동 (C:\)" title="홈으로 이동 (C:\)" class="inline-flex items-center justify-center w-8 h-8 rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface-variant hover:bg-light-surface-container hover:text-light-on-surface transition-colors duration-state-change">
+                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">home</span>
+              </button>
+              <button id="up-left" data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="왼쪽 패널 상위 폴더로 이동" title="상위 폴더" class="inline-flex items-center justify-center w-8 h-8 rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface-variant hover:bg-light-surface-container hover:text-light-on-surface transition-colors duration-state-change">
+                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_upward</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Path Breadcrumb + Quick Filter -->
+          <div class="flex flex-wrap items-center justify-between gap-gutter-sm">
+            <nav id="breadcrumb-left" data-component-id="breadcrumb-with-icon" data-component-type="breadcrumb" data-component-variant="with-icon" aria-label="왼쪽 패널 경로" class="flex-1 min-w-0 flex items-center px-gutter-md py-gutter-xs rounded bg-light-surface-container-lowest border border-light-outline-variant"></nav>
+            <div class="relative w-44">
+              <span class="material-symbols-outlined text-[16px] text-light-on-surface-variant absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none" aria-hidden="true">search</span>
+              <input id="search-left" type="search" placeholder="파일 필터..." aria-label="왼쪽 패널 파일 필터" class="w-full pl-8 pr-gutter-sm py-1 rounded border border-light-outline-variant bg-light-surface-container-lowest font-body text-body-sm text-light-on-surface placeholder:text-light-on-surface-variant focus:border-light-primary focus:ring-light-primary">
+            </div>
+          </div>
+        </div>
+
+        <!-- Left File Table -->
+        <div class="flex-1 overflow-x-auto">
+          <div data-component-id="table-selectable" data-component-type="table" data-component-variant="selectable" class="w-full h-full">
+            <table class="w-full border-collapse text-left">
+              <thead class="bg-light-surface-container-low border-b border-light-outline-variant">
+                <tr>
+                  <th scope="col" class="w-10 px-gutter-md py-gutter-sm">
+                    <input id="select-all-left" type="checkbox" aria-label="왼쪽 패널 전체 선택" class="rounded-sm border-light-outline text-light-primary focus:ring-light-primary">
+                  </th>
+                  <th scope="col" class="px-gutter-sm py-gutter-sm text-light-on-surface-variant">
+                    <button type="button" data-pane="left" data-sort="name" class="inline-flex items-center gap-gutter-xs hover:text-light-on-surface">
+                      <span data-design-text-token="label-md" class="font-label text-label-md">이름</span>
+                      <span class="material-symbols-outlined text-[14px]" aria-hidden="true">unfold_more</span>
+                    </button>
+                  </th>
+                  <th scope="col" class="px-gutter-md py-gutter-sm text-light-on-surface-variant text-right">
+                    <button type="button" data-pane="left" data-sort="size" class="inline-flex items-center gap-gutter-xs hover:text-light-on-surface">
+                      <span data-design-text-token="label-md" class="font-label text-label-md">크기</span>
+                    </button>
+                  </th>
+                  <th scope="col" class="px-gutter-lg py-gutter-sm text-light-on-surface-variant text-right">
+                    <button type="button" data-pane="left" data-sort="date" class="inline-flex items-center gap-gutter-xs hover:text-light-on-surface">
+                      <span data-design-text-token="label-md" class="font-label text-label-md">수정한 날짜</span>
+                    </button>
+                  </th>
+                </tr>
+              </thead>
+              <tbody id="tbody-left" class="divide-y divide-light-surface-container"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Left Pane Footer -->
+        <footer id="footer-left" class="px-gutter-lg py-gutter-sm bg-light-surface-container-low border-t border-light-outline-variant flex items-center justify-between text-light-on-surface-variant">
+          <span data-design-text-token="body-sm" class="font-body text-body-sm">총 7개 항목</span>
+          <span data-design-text-token="mono-sm" class="font-mono text-mono-sm tabular-nums">여유 공간 142.8 GB</span>
+        </footer>
+      </section>
+
+      <!-- RIGHT PANE -->
+      <section id="pane-right" aria-label="오른쪽 파일 패널" class="flex flex-col rounded-md border border-light-outline-variant bg-light-surface-container-low overflow-hidden transition-colors duration-state-change">
+        <!-- Pane Header: Drive, Up-Level, Breadcrumb, Target Badge -->
+        <div class="flex flex-col gap-gutter-sm p-gutter-md bg-light-surface-container-low border-b border-light-outline-variant">
+          <div class="flex items-center justify-between gap-gutter-sm">
+            <div class="flex items-center gap-gutter-sm">
+              <span class="material-symbols-outlined text-[18px] text-light-on-surface-variant" aria-hidden="true">dock_to_left</span>
+              <span data-design-text-token="title-md" class="font-body text-title-md text-light-on-surface">오른쪽 패널</span>
+              <span id="badge-right" data-component-id="badge-status" data-component-type="badge" data-component-variant="status" role="status" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-0.5 rounded-sm bg-light-surface-container text-light-on-surface-variant">
+                <span data-design-text-token="label-sm" class="font-label text-label-sm">대상 폴더</span>
+              </span>
+            </div>
+            <div class="flex items-center gap-gutter-xs">
+              <label for="drive-right" class="sr-only">오른쪽 드라이브 선택</label>
+              <select id="drive-right" class="px-gutter-sm py-1 rounded border border-light-outline-variant bg-light-surface-container-lowest font-mono text-mono-sm text-light-on-surface focus:border-light-primary focus:ring-light-primary">
+                <option value="C" selected>로컬 디스크 (C:)</option>
+                <option value="D">백업 드라이브 (D:)</option>
+                <option value="E">외장 SSD (E:)</option>
+                <optgroup label="빠른 폴더 및 클라우드">
+                  <option value="__QF__Desktop">바탕화면 (Desktop)</option>
+                  <option value="__QF__Downloads">다운로드 (Downloads)</option>
+                  <option value="__QF__Documents">문서 (Documents)</option>
+                  <option value="__QF__OneDrive">OneDrive (minjun@company.com)</option>
+                </optgroup>
+                <option value="NET">네트워크 (\\172.3.2.1)</option>
+                <option value="__ADD_NEW__">+ 새 네트워크 경로 등록...</option>
+                <option value="__MANAGE__">등록된 네트워크 경로 관리/삭제...</option>
+              </select>
+              <button id="home-right" data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="오른쪽 패널 홈 위치로 이동 (C:\)" title="홈으로 이동 (C:\)" class="inline-flex items-center justify-center w-8 h-8 rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface-variant hover:bg-light-surface-container hover:text-light-on-surface transition-colors duration-state-change">
+                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">home</span>
+              </button>
+              <button id="up-right" data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="오른쪽 패널 상위 폴더로 이동" title="상위 폴더" class="inline-flex items-center justify-center w-8 h-8 rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface-variant hover:bg-light-surface-container hover:text-light-on-surface transition-colors duration-state-change">
+                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_upward</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Path Breadcrumb + Quick Filter -->
+          <div class="flex flex-wrap items-center justify-between gap-gutter-sm">
+            <nav id="breadcrumb-right" data-component-id="breadcrumb-with-icon" data-component-type="breadcrumb" data-component-variant="with-icon" aria-label="오른쪽 패널 경로" class="flex-1 min-w-0 flex items-center px-gutter-md py-gutter-xs rounded bg-light-surface-container-lowest border border-light-outline-variant"></nav>
+            <div class="relative w-44">
+              <span class="material-symbols-outlined text-[16px] text-light-on-surface-variant absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none" aria-hidden="true">search</span>
+              <input id="search-right" type="search" placeholder="파일 필터..." aria-label="오른쪽 패널 파일 필터" class="w-full pl-8 pr-gutter-sm py-1 rounded border border-light-outline-variant bg-light-surface-container-lowest font-body text-body-sm text-light-on-surface placeholder:text-light-on-surface-variant focus:border-light-primary focus:ring-light-primary">
+            </div>
+          </div>
+        </div>
+
+        <!-- Right File Table -->
+        <div class="flex-1 overflow-x-auto bg-light-surface-container-lowest">
+          <div data-component-id="table-selectable" data-component-type="table" data-component-variant="selectable" class="w-full h-full">
+            <table class="w-full border-collapse text-left">
+              <thead class="bg-light-surface-container-low border-b border-light-outline-variant">
+                <tr>
+                  <th scope="col" class="w-10 px-gutter-md py-gutter-sm">
+                    <input id="select-all-right" type="checkbox" aria-label="오른쪽 패널 전체 선택" class="rounded-sm border-light-outline text-light-primary focus:ring-light-primary">
+                  </th>
+                  <th scope="col" class="px-gutter-sm py-gutter-sm text-light-on-surface-variant">
+                    <button type="button" data-pane="right" data-sort="name" class="inline-flex items-center gap-gutter-xs hover:text-light-on-surface">
+                      <span data-design-text-token="label-md" class="font-label text-label-md">이름</span>
+                      <span class="material-symbols-outlined text-[14px]" aria-hidden="true">unfold_more</span>
+                    </button>
+                  </th>
+                  <th scope="col" class="px-gutter-md py-gutter-sm text-light-on-surface-variant text-right">
+                    <button type="button" data-pane="right" data-sort="size" class="inline-flex items-center gap-gutter-xs hover:text-light-on-surface">
+                      <span data-design-text-token="label-md" class="font-label text-label-md">크기</span>
+                    </button>
+                  </th>
+                  <th scope="col" class="px-gutter-lg py-gutter-sm text-light-on-surface-variant text-right">
+                    <button type="button" data-pane="right" data-sort="date" class="inline-flex items-center gap-gutter-xs hover:text-light-on-surface">
+                      <span data-design-text-token="label-md" class="font-label text-label-md">수정한 날짜</span>
+                    </button>
+                  </th>
+                </tr>
+              </thead>
+              <tbody id="tbody-right" class="divide-y divide-light-surface-container"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Right Pane Footer -->
+        <footer id="footer-right" class="px-gutter-lg py-gutter-sm bg-light-surface-container-low border-t border-light-outline-variant flex items-center justify-between text-light-on-surface-variant">
+          <span data-design-text-token="body-sm" class="font-body text-body-sm">총 6개 항목</span>
+          <span data-design-text-token="mono-sm" class="font-mono text-mono-sm tabular-nums">여유 공간 890.4 GB</span>
+        </footer>
+      </section>
+
+    </main>
+
+    <!-- Multi-Tasking File Operation Queue Panel (Copy / Move / Delete) -->
+    <section id="operation-progress-panel" aria-label="다중 작업 진행 상태" aria-live="polite" class="mx-gutter-lg mb-gutter-sm px-gutter-lg py-gutter-sm rounded-md border border-light-outline-variant bg-light-surface-container-lowest flex flex-col gap-gutter-xs">
+      <div class="flex flex-wrap items-center justify-between gap-gutter-md pb-gutter-xs border-b border-light-outline-variant">
+        <div class="flex items-center gap-gutter-sm">
+          <span class="material-symbols-outlined text-[18px] text-light-primary" aria-hidden="true">layers</span>
+          <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface">다중 작업 대기열</span>
+          <span id="jobs-summary-badge" data-design-text-token="label-sm" class="font-label text-label-sm px-gutter-sm py-0.5 rounded-sm bg-light-surface-variant text-light-primary">
+            2건 동시 진행 중
+          </span>
+        </div>
+        <label for="chk-shutdown-after" class="flex items-center gap-gutter-xs cursor-pointer select-none shrink-0">
+          <input id="chk-shutdown-after" type="checkbox" class="w-4 h-4 rounded-sm border-light-outline text-light-primary focus:ring-light-primary cursor-pointer">
+          <span class="material-symbols-outlined text-[16px] text-light-on-surface-variant" aria-hidden="true">power_settings_new</span>
+          <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface whitespace-nowrap">모든 작업 완료 후 시스템 종료</span>
+        </label>
+      </div>
+
+      <div id="job-queue-list" class="flex flex-col gap-gutter-xs">
+        <div class="flex flex-wrap items-center justify-between gap-gutter-md py-1">
+          <div class="flex items-center gap-gutter-sm min-w-0 flex-1">
+            <span class="material-symbols-outlined text-[16px] text-light-primary shrink-0" aria-hidden="true">content_copy</span>
+            <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface shrink-0">복사 진행 중</span>
+            <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant truncate">디자인_시안_최종.fig → D:\Backup\2026_아카이브</span>
+          </div>
+          <div class="flex items-center gap-gutter-md w-full lg:w-auto lg:min-w-[400px]">
+            <div class="flex-1 h-2 rounded-full bg-light-surface-container-highest overflow-hidden" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50">
+              <div class="h-full rounded-full bg-light-primary transition-all duration-state-change" style="width: 50%"></div>
+            </div>
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-on-surface-variant tabular-nums shrink-0 w-24 text-right">124.5 MB/s</span>
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-on-surface tabular-nums shrink-0 w-16 text-right">2 / 4개</span>
+            <span data-design-text-token="label-md" class="font-label text-label-md text-light-primary tabular-nums w-10 text-right shrink-0">50%</span>
+            <button type="button" aria-label="작업 취소" class="inline-flex items-center justify-center w-6 h-6 rounded-sm text-light-on-surface-variant hover:bg-light-surface-container hover:text-light-on-surface">
+              <span class="material-symbols-outlined text-[15px]" aria-hidden="true">close</span>
+            </button>
+          </div>
+        </div>
+        <div class="flex flex-wrap items-center justify-between gap-gutter-md py-1">
+          <div class="flex items-center gap-gutter-sm min-w-0 flex-1">
+            <span class="material-symbols-outlined text-[16px] text-light-secondary shrink-0" aria-hidden="true">drive_file_move</span>
+            <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface shrink-0">이동 진행 중</span>
+            <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant truncate">11월_정산_백업 → E:\Archive\2026</span>
+          </div>
+          <div class="flex items-center gap-gutter-md w-full lg:w-auto lg:min-w-[400px]">
+            <div class="flex-1 h-2 rounded-full bg-light-surface-container-highest overflow-hidden" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="75">
+              <div class="h-full rounded-full bg-light-secondary transition-all duration-state-change" style="width: 75%"></div>
+            </div>
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-on-surface-variant tabular-nums shrink-0 w-24 text-right">98.2 MB/s</span>
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-on-surface tabular-nums shrink-0 w-16 text-right">3 / 4개</span>
+            <span data-design-text-token="label-md" class="font-label text-label-md text-light-secondary tabular-nums w-10 text-right shrink-0">75%</span>
+            <button type="button" aria-label="작업 취소" class="inline-flex items-center justify-center w-6 h-6 rounded-sm text-light-on-surface-variant hover:bg-light-surface-container hover:text-light-on-surface">
+              <span class="material-symbols-outlined text-[15px]" aria-hidden="true">close</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Bottom Status & Feedback Toast Bar -->
+    <footer class="px-gutter-lg py-gutter-sm bg-light-surface-container-low border-t border-light-outline-variant flex flex-wrap items-center justify-between gap-gutter-md">
+      <div id="status-toast" class="flex items-center gap-gutter-sm text-light-on-surface-variant">
+        <span class="material-symbols-outlined text-[16px] text-light-primary" aria-hidden="true">check_circle</span>
+        <span data-design-text-token="body-sm" class="font-body text-body-sm">
+          준비됨 · 파일이나 폴더를 선택한 뒤 상단 버튼으로 복사, 이동 또는 삭제하세요.
+        </span>
+      </div>
+      <div class="flex items-center gap-gutter-md text-light-on-surface-variant">
+        <span data-design-text-token="mono-sm" class="font-mono text-mono-sm">더블클릭: 열기/실행 · 드래그: 이동</span>
+        <span id="window-mode-label" data-design-text-token="mono-sm" class="font-mono text-mono-sm">최대화 실행 · 듀얼 뷰</span>
+      </div>
+    </footer>
+
+    <!-- New Network Path Registration Modal -->
+    <div id="network-modal" hidden role="dialog" aria-modal="true" aria-labelledby="network-modal-title" class="fixed inset-0 z-30 flex items-center justify-center bg-light-on-surface/40 p-gutter-lg">
+      <div class="w-full max-w-md rounded-md border border-light-outline-variant bg-light-surface-container-lowest p-gutter-xl shadow-lg">
+        <div class="flex items-center justify-between gap-gutter-sm mb-gutter-lg">
+          <div class="flex items-center gap-gutter-sm">
+            <span class="material-symbols-outlined text-[20px] text-light-primary" aria-hidden="true">add_link</span>
+            <h2 id="network-modal-title" data-design-text-token="headline-md" class="font-headline text-headline-md text-light-on-surface">네트워크 경로 등록 및 관리</h2>
+          </div>
+          <button id="network-modal-close" type="button" aria-label="닫기" class="inline-flex items-center justify-center w-8 h-8 rounded-sm text-light-on-surface-variant hover:bg-light-surface-container hover:text-light-on-surface transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">close</span>
+          </button>
+        </div>
+
+        <form id="network-modal-form" class="flex flex-col gap-gutter-md">
+          <div class="flex flex-col gap-gutter-xs">
+            <label for="net-alias" data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface">별칭 (표시 이름)</label>
+            <input id="net-alias" type="text" placeholder="예: 사내 공용 NAS" required class="w-full px-gutter-md py-gutter-sm rounded border border-light-outline-variant bg-light-surface-container-lowest font-body text-body-md text-light-on-surface placeholder:text-light-on-surface-variant focus:border-light-primary focus:ring-light-primary">
+          </div>
+          <div class="flex flex-col gap-gutter-xs">
+            <label for="net-path" data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface">네트워크 경로 (IP 또는 UNC)</label>
+            <input id="net-path" type="text" placeholder="예: \\172.3.2.1\공유폴더" required class="w-full px-gutter-md py-gutter-sm rounded border border-light-outline-variant bg-light-surface-container-lowest font-mono text-mono-sm text-light-on-surface placeholder:text-light-on-surface-variant focus:border-light-primary focus:ring-light-primary">
+          </div>
+          <div class="flex items-center justify-end gap-gutter-sm pt-gutter-sm">
+            <button id="network-modal-cancel" type="button" class="px-gutter-lg py-gutter-sm rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface hover:bg-light-surface-container transition-colors duration-state-change">
+              <span data-design-text-token="label-lg" class="font-label text-label-lg">취소</span>
+            </button>
+            <button type="submit" class="px-gutter-lg py-gutter-sm rounded bg-light-primary text-light-on-primary hover:bg-light-primary-container transition-colors duration-state-change">
+              <span data-design-text-token="label-lg" class="font-label text-label-lg">저장 후 접속</span>
+            </button>
+          </div>
+        </form>
+
+        <!-- Saved Network Paths List (with Delete) -->
+        <div class="mt-gutter-lg pt-gutter-lg border-t border-light-outline-variant">
+          <div class="flex items-center justify-between mb-gutter-sm">
+            <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface">등록된 네트워크 경로</span>
+            <span id="saved-network-count" data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">1개</span>
+          </div>
+          <ul id="saved-network-list" class="flex flex-col gap-gutter-xs max-h-40 overflow-y-auto"></ul>
+        </div>
+      </div>
+    </div>
+
+    <!-- Row Context Menu (Right-click on Folder/File) -->
+
+    <!-- Backup Settings Modal (Hidden by default) -->
+    <div id="backup-settings-modal" hidden role="dialog" aria-modal="true" aria-labelledby="backup-modal-title" class="fixed inset-0 z-40 flex items-center justify-center bg-light-on-surface/40 p-gutter-lg">
+      <div class="w-full max-w-lg rounded-md border border-light-outline-variant bg-light-surface-container-lowest p-gutter-xl shadow-lg">
+        <div class="flex items-start justify-between gap-gutter-sm mb-gutter-md">
+          <div class="flex items-center gap-gutter-sm">
+            <div class="w-10 h-10 rounded-full bg-light-surface-variant text-light-primary flex items-center justify-center shrink-0">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">backup</span>
+            </div>
+            <div>
+              <h2 id="backup-modal-title" data-design-text-token="headline-md" class="font-headline text-headline-md text-light-on-surface">타임스탬프 백업 설정</h2>
+              <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">최대 2곳까지 지정하며, 같은 내용이 각 위치에 동시 저장됩니다.</p>
+            </div>
+          </div>
+          <button id="backup-modal-close" type="button" aria-label="닫기" class="inline-flex items-center justify-center w-8 h-8 rounded-sm text-light-on-surface-variant hover:bg-light-surface-container hover:text-light-on-surface transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">close</span>
+          </button>
+        </div>
+
+        <form id="backup-settings-form" class="flex flex-col gap-gutter-md">
+          <!-- Backup Location 1 -->
+          <div class="flex flex-col gap-gutter-xs">
+            <div class="flex items-center justify-between gap-gutter-sm">
+              <label for="backup-target-input-1" data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface">백업 저장 위치 1</label>
+              <button id="btn-backup-clear-1" type="button" class="text-light-on-surface-variant hover:text-light-error font-label text-label-sm transition-colors">
+                비우기
+              </button>
+            </div>
+            <div class="flex items-center gap-gutter-xs">
+              <input id="backup-target-input-1" type="text" value placeholder="지정 안 함 (예: D:\Backup)" class="flex-1 min-w-0 px-gutter-md py-gutter-sm rounded border border-light-outline-variant bg-light-surface-container-lowest font-mono text-mono-sm text-light-on-surface placeholder:text-light-on-surface-variant focus:border-light-primary focus:ring-light-primary">
+              <button id="btn-backup-browse-1" type="button" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-sm rounded border border-light-outline-variant bg-light-surface-container-low text-light-on-surface hover:bg-light-surface-container transition-colors duration-state-change shrink-0">
+                <span class="material-symbols-outlined text-[16px] text-light-primary" aria-hidden="true">folder_open</span>
+                <span data-design-text-token="label-md" class="font-label text-label-md whitespace-nowrap">찾아보기</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Backup Location 2 (Max 2) -->
+          <div class="flex flex-col gap-gutter-xs">
+            <div class="flex items-center justify-between gap-gutter-sm">
+              <label for="backup-target-input-2" data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface">백업 저장 위치 2 <span class="text-light-on-surface-variant">(선택 · 최대 2개)</span></label>
+              <button id="btn-backup-clear-2" type="button" class="text-light-on-surface-variant hover:text-light-error font-label text-label-sm transition-colors">
+                비우기
+              </button>
+            </div>
+            <div class="flex items-center gap-gutter-xs">
+              <input id="backup-target-input-2" type="text" value placeholder="지정 안 함 (예: E:\Archive\Backup)" class="flex-1 min-w-0 px-gutter-md py-gutter-sm rounded border border-light-outline-variant bg-light-surface-container-lowest font-mono text-mono-sm text-light-on-surface placeholder:text-light-on-surface-variant focus:border-light-primary focus:ring-light-primary">
+              <button id="btn-backup-browse-2" type="button" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-sm rounded border border-light-outline-variant bg-light-surface-container-low text-light-on-surface hover:bg-light-surface-container transition-colors duration-state-change shrink-0">
+                <span class="material-symbols-outlined text-[16px] text-light-primary" aria-hidden="true">folder_open</span>
+                <span data-design-text-token="label-md" class="font-label text-label-md whitespace-nowrap">찾아보기</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="rounded border border-light-outline-variant bg-light-surface-container-low p-gutter-md flex flex-col gap-gutter-xs">
+            <div data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface">백업 규칙 안내 (접미어: _YYYYMMDD_HHmm)</div>
+            <div class="flex items-start gap-gutter-xs">
+              <span class="material-symbols-outlined text-[16px] text-light-secondary mt-0.5 shrink-0" aria-hidden="true">folder</span>
+              <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">
+                <strong class="text-light-on-surface">폴더 선택 시:</strong> 폴더명 뒤에 타임스탬프를 붙여 하위 폴더·파일 전체를 각 백업 위치에 복사
+                <span class="block font-mono text-mono-sm text-light-primary mt-0.5">예) D:\Backup\계약서_스캔본_20261213_1117\...</span>
+              </span>
+            </div>
+            <div class="flex items-start gap-gutter-xs">
+              <span class="material-symbols-outlined text-[16px] text-light-primary mt-0.5 shrink-0" aria-hidden="true">description</span>
+              <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">
+                <strong class="text-light-on-surface">파일 선택 시:</strong> 각 백업 위치에 상위 폴더를 생성하고 파일명 뒤에 타임스탬프를 붙여 복사
+                <span class="block font-mono text-mono-sm text-light-primary mt-0.5">예) D:\Backup\상위폴더\디자인_시안_최종_20261213_1117.fig</span>
+              </span>
+            </div>
+          </div>
+
+          <div class="flex items-center justify-end gap-gutter-sm pt-gutter-xs">
+            <button id="backup-modal-cancel" type="button" class="px-gutter-lg py-gutter-sm rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface hover:bg-light-surface-container transition-colors duration-state-change">
+              <span data-design-text-token="label-lg" class="font-label text-label-lg">취소</span>
+            </button>
+            <button type="submit" class="inline-flex items-center gap-gutter-xs px-gutter-lg py-gutter-sm rounded bg-light-primary text-light-on-primary hover:bg-light-primary-container transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">check</span>
+              <span data-design-text-token="label-lg" class="font-label text-label-lg">설정 저장</span>
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <div id="item-context-menu" hidden role="menu" aria-label="파일 및 폴더 작업 메뉴" class="fixed z-50 w-64 rounded-md border border-light-outline-variant bg-light-surface-container-lowest shadow-lg py-gutter-xs"></div>
+
+    <!-- Copy / Move Confirmation Modal -->
+    <div id="transfer-confirm-modal" role="dialog" aria-modal="true" aria-labelledby="transfer-modal-title" class="absolute inset-0 z-30 flex items-center justify-center bg-light-on-surface/40 p-gutter-lg">
+      <div id="transfer-modal-card" class="w-full max-w-lg rounded-md border border-light-primary bg-light-surface-container-lowest p-gutter-xl shadow-lg transition-colors duration-state-change">
+        <div class="flex items-start justify-between gap-gutter-sm mb-gutter-md">
+          <div class="flex items-center gap-gutter-sm">
+            <div id="transfer-modal-icon-wrap" class="w-10 h-10 rounded-full bg-light-surface-variant text-light-primary flex items-center justify-center shrink-0 transition-colors duration-state-change">
+              <span id="transfer-modal-icon" class="material-symbols-outlined text-[20px]" aria-hidden="true">content_copy</span>
+            </div>
+            <div>
+              <h2 id="transfer-modal-title" data-design-text-token="headline-md" class="font-headline text-headline-md text-light-on-surface">선택한 항목 복사</h2>
+              <p id="transfer-modal-subtitle" data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">왼쪽 패널 → 오른쪽 패널 · 총 2개 항목 (21.0 MB)</p>
+            </div>
+          </div>
+          <button id="transfer-modal-close" type="button" aria-label="닫기" class="inline-flex items-center justify-center w-8 h-8 rounded-sm text-light-on-surface-variant hover:bg-light-surface-container hover:text-light-on-surface transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">close</span>
+          </button>
+        </div>
+
+        <!-- Mode Switcher (복사 / 이동) -->
+        <div class="inline-flex items-center p-0.5 rounded bg-light-surface-container border border-light-outline-variant mb-gutter-md" role="group" aria-label="작업 방식 선택">
+          <button id="transfer-mode-copy" type="button" aria-pressed="true" class="inline-flex items-center gap-1.5 px-gutter-md py-1 rounded-sm bg-light-primary text-light-on-primary transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[15px]" aria-hidden="true">content_copy</span>
+            <span data-design-text-token="label-md" class="font-label text-label-md">복사</span>
+          </button>
+          <button id="transfer-mode-move" type="button" aria-pressed="false" class="inline-flex items-center gap-1.5 px-gutter-md py-1 rounded-sm text-light-on-surface-variant hover:text-light-on-surface transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[15px]" aria-hidden="true">drive_file_move</span>
+            <span data-design-text-token="label-md" class="font-label text-label-md">이동</span>
+          </button>
+        </div>
+
+        <!-- Source -> Target Path Summary -->
+        <div class="rounded border border-light-outline-variant bg-light-surface-container-low p-gutter-md mb-gutter-md flex items-center justify-between gap-gutter-sm">
+          <div class="min-w-0 flex-1">
+            <div data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant mb-0.5">원본 경로</div>
+            <div id="transfer-source-path" data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-on-surface truncate">C:\</div>
+          </div>
+          <span id="transfer-path-arrow" class="material-symbols-outlined text-[18px] text-light-primary shrink-0 transition-colors duration-state-change" aria-hidden="true">arrow_forward</span>
+          <div class="min-w-0 flex-1 text-right">
+            <div data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant mb-0.5">대상 경로</div>
+            <div id="transfer-target-path" data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-primary truncate transition-colors duration-state-change">D:\2026_아카이브</div>
+          </div>
+        </div>
+
+        <!-- Selected Items List -->
+        <div class="mb-gutter-md">
+          <div id="transfer-list-heading" data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface mb-gutter-xs">전송 대상 항목 (2개)</div>
+          <div id="transfer-modal-list" class="rounded border border-light-outline-variant bg-light-surface-container-low p-gutter-md flex flex-col gap-gutter-xs max-h-40 overflow-y-auto">
+            <div class="flex items-center justify-between gap-gutter-sm">
+              <span class="inline-flex items-center gap-gutter-xs min-w-0 flex-1">
+                <span class="material-symbols-outlined text-[16px] text-light-primary shrink-0" aria-hidden="true">description</span>
+                <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface truncate">디자인_시안_최종.fig</span>
+              </span>
+              <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-on-surface-variant shrink-0">18.6 MB</span>
+            </div>
+            <div class="flex items-center justify-between gap-gutter-sm">
+              <span class="inline-flex items-center gap-gutter-xs min-w-0 flex-1">
+                <span class="material-symbols-outlined text-[16px] text-light-primary shrink-0" aria-hidden="true">table_chart</span>
+                <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface truncate">분기별_매출_보고서.xlsx</span>
+              </span>
+              <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-on-surface-variant shrink-0">2.4 MB</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Duplicate File Handling (3 Radio Cards) -->
+        <fieldset class="mb-gutter-lg">
+          <legend data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface mb-gutter-xs">동일 파일명 처리</legend>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-gutter-xs">
+            <label data-conflict-card="overwrite" class="flex flex-col gap-0.5 p-gutter-sm rounded border-2 border-light-primary bg-light-surface-variant/60 cursor-pointer transition-colors duration-state-change">
+              <span class="inline-flex items-center gap-1.5">
+                <input type="radio" name="transfer-conflict" value="overwrite" checked class="text-light-primary focus:ring-light-primary">
+                <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface">덮어쓰기</span>
+              </span>
+              <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">기존 항목 교체</span>
+            </label>
+            <label data-conflict-card="skip" class="flex flex-col gap-0.5 p-gutter-sm rounded border border-light-outline-variant bg-light-surface-container-lowest cursor-pointer hover:bg-light-surface-container-low transition-colors duration-state-change">
+              <span class="inline-flex items-center gap-1.5">
+                <input type="radio" name="transfer-conflict" value="skip" class="text-light-primary focus:ring-light-primary">
+                <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface">건너뛰기</span>
+              </span>
+              <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">중복 항목 제외</span>
+            </label>
+            <label data-conflict-card="rename" class="flex flex-col gap-0.5 p-gutter-sm rounded border border-light-outline-variant bg-light-surface-container-lowest cursor-pointer hover:bg-light-surface-container-low transition-colors duration-state-change">
+              <span class="inline-flex items-center gap-1.5">
+                <input type="radio" name="transfer-conflict" value="rename" class="text-light-primary focus:ring-light-primary">
+                <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface">사본 유지</span>
+              </span>
+              <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">번호 붙여 보관</span>
+            </label>
+          </div>
+        </fieldset>
+
+        <div class="flex flex-wrap items-center justify-between gap-gutter-sm">
+          <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-on-surface-variant">Enter 실행 · Esc 취소</span>
+          <div class="flex items-center gap-gutter-sm">
+            <button id="transfer-modal-cancel" type="button" class="px-gutter-lg py-gutter-sm rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface hover:bg-light-surface-container transition-colors duration-state-change">
+              <span data-design-text-token="label-lg" class="font-label text-label-lg">취소</span>
+            </button>
+            <button id="transfer-modal-confirm" type="button" class="inline-flex items-center gap-gutter-xs px-gutter-lg py-gutter-sm rounded bg-light-primary text-light-on-primary hover:bg-light-primary-container transition-colors duration-state-change">
+              <span id="transfer-confirm-icon" class="material-symbols-outlined text-[18px]" aria-hidden="true">content_copy</span>
+              <span id="transfer-confirm-label" data-design-text-token="label-lg" class="font-label text-label-lg">2개 항목 복사</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    (function () {
+      const initialData = {
+        left: {
+          drive: 'C',
+          path: [],
+          search: '',
+          sortBy: 'name',
+          sortAsc: true,
+          freeSpace: '142.8 GB',
+          items: [
+            { id: 'l1', name: '계약서_스캔본', type: 'folder', sizeBytes: 0, sizeLabel: '폴더', date: '2026-12-09 09:45', selected: false },
+            { id: 'l2', name: 'UI_디자인_에셋', type: 'folder', sizeBytes: 0, sizeLabel: '폴더', date: '2026-12-10 16:12', selected: false },
+            { id: 'l8', name: '회의록_아카이브', type: 'folder', isEmpty: true, sizeBytes: 0, sizeLabel: '빈 폴더', date: '2026-12-01 11:20', selected: false },
+            { id: 'l9', name: '마케팅_캠페인_자료', type: 'folder', isEmpty: true, sizeBytes: 0, sizeLabel: '빈 폴더', date: '2026-11-29 15:05', selected: false },
+            { id: 'l3', name: '디자인_시안_최종.fig', type: 'file', icon: 'description', sizeBytes: 19503513, sizeLabel: '18.6 MB', date: '2026-12-11 14:20', selected: true },
+            { id: 'l4', name: '분기별_매출_보고서.xlsx', type: 'file', icon: 'table_chart', sizeBytes: 2516582, sizeLabel: '2.4 MB', date: '2026-12-11 11:05', selected: true },
+            { id: 'l5', name: '제품_소개서_국문.pdf', type: 'file', icon: 'picture_as_pdf', sizeBytes: 4823449, sizeLabel: '4.6 MB', date: '2026-12-08 17:30', selected: false },
+            { id: 'l6', name: '릴리즈_노트_v2.4.md', type: 'file', icon: 'article', sizeBytes: 49152, sizeLabel: '48.0 KB', date: '2026-12-07 10:15', selected: false },
+            { id: 'l7', name: '대표_배너_원본.png', type: 'file', icon: 'image', sizeBytes: 6710886, sizeLabel: '6.4 MB', date: '2026-12-05 13:40', selected: false },
+            { id: 'l10', name: '연간_예산_계획표_2027.xlsx', type: 'file', icon: 'table_chart', sizeBytes: 1468006, sizeLabel: '1.4 MB', date: '2026-12-04 16:50', selected: false },
+            { id: 'l11', name: '서비스_이용약관_개정안.docx', type: 'file', icon: 'description', sizeBytes: 942080, sizeLabel: '920.0 KB', date: '2026-12-03 10:12', selected: false },
+            { id: 'l12', name: '아이콘_스프라이트_팩.zip', type: 'file', icon: 'folder_zip', sizeBytes: 15204352, sizeLabel: '14.5 MB', date: '2026-12-02 18:35', selected: false },
+            { id: 'l13', name: '온보딩_튜토리얼_영상.mp4', type: 'file', icon: 'movie', sizeBytes: 44879052, sizeLabel: '42.8 MB', date: '2026-11-30 14:18', selected: false },
+            { id: 'l14', name: '고객_피드백_요약_11월.pdf', type: 'file', icon: 'picture_as_pdf', sizeBytes: 3250585, sizeLabel: '3.1 MB', date: '2026-11-28 09:50', selected: false },
+            { id: 'l15', name: 'API_연동_가이드_v3.md', type: 'file', icon: 'article', sizeBytes: 75776, sizeLabel: '74.0 KB', date: '2026-11-26 17:05', selected: false },
+            { id: 'l16', name: '로고_벡터_모음.svg', type: 'file', icon: 'image', sizeBytes: 317440, sizeLabel: '310.0 KB', date: '2026-11-24 12:40', selected: false },
+            { id: 'l17', name: '신규_입사자_온보딩_가이드.pdf', type: 'file', icon: 'picture_as_pdf', sizeBytes: 2831155, sizeLabel: '2.7 MB', date: '2026-11-22 10:05', selected: false },
+            { id: 'l18', name: 'UI_컴포넌트_명세서.xlsx', type: 'file', icon: 'table_chart', sizeBytes: 1153433, sizeLabel: '1.1 MB', date: '2026-11-20 15:30', selected: false },
+            { id: 'l19', name: '클라이언트_요구사항_정리.docx', type: 'file', icon: 'description', sizeBytes: 665600, sizeLabel: '650.0 KB', date: '2026-11-18 14:12', selected: false },
+            { id: 'l20', name: '프로모션_키비주얼_시안.png', type: 'file', icon: 'image', sizeBytes: 8808038, sizeLabel: '8.4 MB', date: '2026-11-15 11:45', selected: false },
+            { id: 'l_hid1', name: '.env.local', type: 'file', icon: 'settings', sizeBytes: 2048, sizeLabel: '2.0 KB', date: '2026-12-11 08:10', selected: false, hidden: true },
+            { id: 'l_hid2', name: 'desktop.ini', type: 'file', icon: 'settings', sizeBytes: 512, sizeLabel: '512 B', date: '2026-10-01 09:00', selected: false, hidden: true }
+          ]
+        },
+        right: {
+          drive: 'D',
+          path: ['2026_아카이브'],
+          search: '',
+          sortBy: 'name',
+          sortAsc: true,
+          freeSpace: '890.4 GB',
+          items: [
+            { id: 'r_dup1', name: '디자인_시안_최종.fig', type: 'file', icon: 'description', sizeBytes: 19503513, sizeLabel: '18.6 MB', date: '2026-12-10 10:15', selected: false },
+            { id: 'r_dup2', name: '분기별_매출_보고서.xlsx', type: 'file', icon: 'table_chart', sizeBytes: 2516582, sizeLabel: '2.4 MB', date: '2026-12-09 17:40', selected: false },
+            { id: 'r1', name: '11월_정산_백업', type: 'folder', sizeBytes: 0, sizeLabel: '폴더', date: '2026-11-30 18:00', selected: false },
+            { id: 'r7', name: '10월_정산_백업', type: 'folder', sizeBytes: 0, sizeLabel: '폴더', date: '2026-10-31 19:15', selected: false },
+            { id: 'r8', name: '디자인_원본_보관함', type: 'folder', sizeBytes: 0, sizeLabel: '폴더', date: '2026-11-20 13:10', selected: false },
+            { id: 'r9', name: '시스템_이미지_스냅샷', type: 'folder', isEmpty: true, sizeBytes: 0, sizeLabel: '빈 폴더', date: '2026-11-15 02:30', selected: false },
+            { id: 'r_hid1', name: '.sync_cache', type: 'folder', sizeBytes: 0, sizeLabel: '폴더', date: '2026-12-11 22:00', selected: false, hidden: true },
+            { id: 'r2', name: '고객사_미팅_녹취록.txt', type: 'file', icon: 'article', sizeBytes: 131072, sizeLabel: '128.0 KB', date: '2026-12-10 15:22', selected: false },
+            { id: 'r3', name: '브랜드_가이드라인_2026.pdf', type: 'file', icon: 'picture_as_pdf', sizeBytes: 12058624, sizeLabel: '11.5 MB', date: '2026-12-04 11:48', selected: false },
+            { id: 'r4', name: '서버_설정_백업.zip', type: 'file', icon: 'folder_zip', sizeBytes: 34812723, sizeLabel: '33.2 MB', date: '2026-12-02 22:10', selected: false },
+            { id: 'r5', name: '구버전_제안서_초안.docx', type: 'file', icon: 'description', sizeBytes: 1887436, sizeLabel: '1.8 MB', date: '2026-11-28 14:05', selected: false },
+            { id: 'r6', name: '임시_스크린샷_모음.zip', type: 'file', icon: 'folder_zip', sizeBytes: 9122611, sizeLabel: '8.7 MB', date: '2026-11-25 09:30', selected: false },
+            { id: 'r10', name: '데이터베이스_덤프_1201.sql', type: 'file', icon: 'database', sizeBytes: 58720256, sizeLabel: '56.0 MB', date: '2026-12-01 03:00', selected: false },
+            { id: 'r11', name: '하반기_성과_발표자료.pptx', type: 'file', icon: 'slideshow', sizeBytes: 22439526, sizeLabel: '21.4 MB', date: '2026-11-22 16:45', selected: false },
+            { id: 'r12', name: '보안_점검_리포트_Q4.pdf', type: 'file', icon: 'picture_as_pdf', sizeBytes: 4089446, sizeLabel: '3.9 MB', date: '2026-11-19 10:20', selected: false },
+            { id: 'r13', name: '외부_파트너_연락망.xlsx', type: 'file', icon: 'table_chart', sizeBytes: 552960, sizeLabel: '540.0 KB', date: '2026-11-17 14:55', selected: false },
+            { id: 'r14', name: '사내_세미나_녹화본.mp4', type: 'file', icon: 'movie', sizeBytes: 134217728, sizeLabel: '128.0 MB', date: '2026-11-12 18:10', selected: false },
+            { id: 'r15', name: '배포_체크리스트_운영.md', type: 'file', icon: 'article', sizeBytes: 32768, sizeLabel: '32.0 KB', date: '2026-11-08 09:15', selected: false },
+            { id: 'r16', name: '제품_사진_고해상도.zip', type: 'file', icon: 'folder_zip', sizeBytes: 76546048, sizeLabel: '73.0 MB', date: '2026-11-05 15:40', selected: false },
+            { id: 'r17', name: '연말_정산_안내문.pdf', type: 'file', icon: 'picture_as_pdf', sizeBytes: 1992294, sizeLabel: '1.9 MB', date: '2026-11-03 11:20', selected: false },
+            { id: 'r18', name: '네트워크_구성도_v2.png', type: 'file', icon: 'image', sizeBytes: 3565158, sizeLabel: '3.4 MB', date: '2026-11-01 16:05', selected: false },
+            { id: 'r19', name: '테스트_케이스_목록.xlsx', type: 'file', icon: 'table_chart', sizeBytes: 839680, sizeLabel: '820.0 KB', date: '2026-10-29 13:50', selected: false },
+            { id: 'r20', name: '릴리즈_아카이브_10월.zip', type: 'file', icon: 'folder_zip', sizeBytes: 43201331, sizeLabel: '41.2 MB', date: '2026-10-25 18:00', selected: false },
+            { id: 'r_hid2', name: '.DS_Store', type: 'file', icon: 'settings', sizeBytes: 6144, sizeLabel: '6.0 KB', date: '2026-12-11 21:45', selected: false, hidden: true }
+          ]
+        }
+      };
+
+      let showHiddenFiles = false;
+      const tabs = [
+        { id: 'tab_1', activePane: 'left', panes: initialData }
+      ];
+      let activeTabId = 'tab_1';
+      let state = tabs[0];
+
+      function getTabLabel(tab) {
+        const lLast = tab.panes.left.path.length > 0 ? tab.panes.left.path[tab.panes.left.path.length - 1] : (tab.panes.left.drive.startsWith('\\\\') ? tab.panes.left.drive : tab.panes.left.drive + ':');
+        const rLast = tab.panes.right.path.length > 0 ? tab.panes.right.path[tab.panes.right.path.length - 1] : (tab.panes.right.drive.startsWith('\\\\') ? tab.panes.right.drive : tab.panes.right.drive + ':');
+        return lLast + ' ↔ ' + rLast;
+      }
+
+      function renderTabs() {
+        const container = document.getElementById('workspace-tabs');
+        if (!container) return;
+        container.innerHTML = '';
+
+        tabs.forEach(function (tab) {
+          const isActive = tab.id === activeTabId;
+          const tabEl = document.createElement('div');
+          tabEl.setAttribute('role', 'tab');
+          tabEl.setAttribute('aria-selected', isActive ? 'true' : 'false');
+          tabEl.className = isActive
+            ? 'group inline-flex items-center gap-gutter-sm px-gutter-md py-1.5 rounded-t bg-light-surface border-t border-x border-light-outline-variant text-light-on-surface cursor-pointer -mb-px'
+            : 'group inline-flex items-center gap-gutter-sm px-gutter-md py-1.5 rounded-t bg-light-surface-container text-light-on-surface-variant hover:bg-light-surface-container-high hover:text-light-on-surface cursor-pointer mb-0.5 transition-colors duration-state-change';
+
+          const labelSpan = document.createElement('span');
+          labelSpan.setAttribute('data-design-text-token', 'label-md');
+          labelSpan.className = 'font-label text-label-md whitespace-nowrap max-w-[200px] truncate';
+          labelSpan.textContent = getTabLabel(tab);
+          tabEl.appendChild(labelSpan);
+
+          if (tabs.length > 1) {
+            const closeBtn = document.createElement('button');
+            closeBtn.type = 'button';
+            closeBtn.setAttribute('aria-label', getTabLabel(tab) + ' 탭 닫기');
+            closeBtn.className = 'inline-flex items-center justify-center w-4 h-4 rounded-sm text-light-on-surface-variant hover:bg-light-surface-container-highest hover:text-light-on-surface';
+            closeBtn.innerHTML = '<span class="material-symbols-outlined text-[13px]" aria-hidden="true">close</span>';
+            closeBtn.addEventListener('click', function (e) {
+              e.stopPropagation();
+              const idx = tabs.findIndex(function (t) { return t.id === tab.id; });
+              tabs.splice(idx, 1);
+              if (activeTabId === tab.id) {
+                const nextTab = tabs[Math.max(0, idx - 1)];
+                activeTabId = nextTab.id;
+                state = nextTab;
+              }
+              syncPaneInputs();
+              renderAll();
+            });
+            tabEl.appendChild(closeBtn);
+          }
+
+          tabEl.addEventListener('click', function () {
+            if (activeTabId !== tab.id) {
+              activeTabId = tab.id;
+              state = tab;
+              syncPaneInputs();
+              renderAll();
+            }
+          });
+
+          container.appendChild(tabEl);
+        });
+      }
+
+      function syncPaneInputs() {
+        ['left', 'right'].forEach(function (k) {
+          const pane = state.panes[k];
+          const driveSel = document.getElementById('drive-' + k);
+          if (driveSel) {
+            if (pane.drive.startsWith('\\\\')) {
+              const hasExact = Array.from(driveSel.options).some(function (o) { return o.value === pane.drive; });
+              driveSel.value = hasExact ? pane.drive : 'NET';
+            } else {
+              driveSel.value = pane.drive;
+            }
+          }
+          const searchInput = document.getElementById('search-' + k);
+          if (searchInput) searchInput.value = pane.search || '';
+        });
+      }
+
+      function formatBytes(bytes) {
+        if (!bytes) return '0 B';
+        const units = ['B', 'KB', 'MB', 'GB'];
+        let i = 0;
+        let val = bytes;
+        while (val >= 1024 && i < units.length - 1) {
+          val /= 1024;
+          i++;
+        }
+        return val.toFixed(1) + ' ' + units[i];
+      }
+
+      function setStatus(message, isWarning) {
+        const toast = document.getElementById('status-toast');
+        const icon = isWarning ? 'info' : 'check_circle';
+        const colorClass = isWarning ? 'text-light-secondary' : 'text-light-primary';
+        toast.innerHTML =
+          '<span class="material-symbols-outlined text-[16px] ' + colorClass + '" aria-hidden="true">' + icon + '</span>' +
+          '<span data-design-text-token="body-sm" class="font-body text-body-sm">' + message + '</span>';
+      }
+
+      function getFullPath(pane) {
+        if (pane.drive.startsWith('\\\\')) {
+          return pane.path.length > 0 ? pane.drive + '\\' + pane.path.join('\\') : pane.drive;
+        }
+        return pane.drive + ':\\' + pane.path.join('\\');
+      }
+
+      function renderBreadcrumb(paneKey) {
+        const pane = state.panes[paneKey];
+        const nav = document.getElementById('breadcrumb-' + paneKey);
+        const addrInput = document.getElementById('address-' + paneKey);
+        if (addrInput) addrInput.value = getFullPath(pane);
+
+        const ol = document.createElement('ol');
+        ol.className = 'flex items-center gap-gutter-xs flex-nowrap whitespace-nowrap overflow-x-auto';
+
+        const isUnc = pane.drive.startsWith('\\\\');
+        const rootIcon = isUnc ? 'lan' : 'hard_drive';
+        const rootLabel = isUnc ? pane.drive : pane.drive + ':\\';
+
+        // Drive or UNC root
+        const rootLi = document.createElement('li');
+        rootLi.className = 'flex items-center gap-gutter-xs';
+        rootLi.innerHTML =
+          '<span class="material-symbols-outlined text-[16px] text-light-primary" aria-hidden="true">' + rootIcon + '</span>' +
+          '<button type="button" data-crumb-index="-1" class="px-gutter-xs py-0.5 rounded-sm text-light-on-surface-variant hover:bg-light-surface-container hover:text-light-on-surface transition-colors duration-state-change">' +
+          '<span data-design-text-token="mono-sm" class="font-mono text-mono-sm">' + rootLabel + '</span>' +
+          '</button>';
+        if (pane.path.length > 0) {
+          rootLi.innerHTML += '<span class="material-symbols-outlined text-[14px] text-light-on-surface-variant" aria-hidden="true">chevron_right</span>';
+        }
+        ol.appendChild(rootLi);
+
+        pane.path.forEach(function (segment, idx) {
+          const li = document.createElement('li');
+          const isLast = idx === pane.path.length - 1;
+          li.className = 'flex items-center gap-gutter-xs';
+          if (isLast) {
+            li.setAttribute('aria-current', 'page');
+            li.innerHTML =
+              '<span class="material-symbols-outlined text-[15px] text-light-secondary" aria-hidden="true">folder_open</span>' +
+              '<span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface">' + segment + '</span>';
+          } else {
+            li.innerHTML =
+              '<button type="button" data-crumb-index="' + idx + '" class="px-gutter-xs py-0.5 rounded-sm text-light-on-surface-variant hover:bg-light-surface-container hover:text-light-on-surface transition-colors duration-state-change">' +
+              '<span data-design-text-token="body-sm" class="font-body text-body-sm">' + segment + '</span>' +
+              '</button>' +
+              '<span class="material-symbols-outlined text-[14px] text-light-on-surface-variant" aria-hidden="true">chevron_right</span>';
+          }
+          ol.appendChild(li);
+        });
+
+        nav.innerHTML = '';
+        nav.appendChild(ol);
+
+        nav.querySelectorAll('button[data-crumb-index]').forEach(function (btn) {
+          btn.addEventListener('click', function (e) {
+            e.stopPropagation();
+            const idx = parseInt(btn.getAttribute('data-crumb-index'), 10);
+            pane.path = idx < 0 ? [] : pane.path.slice(0, idx + 1);
+            state.activePane = paneKey;
+            renderAll();
+          });
+        });
+      }
+
+      function renderPaneTable(paneKey) {
+        const pane = state.panes[paneKey];
+        const tbody = document.getElementById('tbody-' + paneKey);
+        const query = pane.search.trim().toLowerCase();
+
+        const filtered = pane.items.filter(function (item) {
+          if (!showHiddenFiles && item.hidden) return false;
+          return !query || item.name.toLowerCase().includes(query);
+        });
+
+        filtered.sort(function (a, b) {
+          if (a.type !== b.type) return a.type === 'folder' ? -1 : 1;
+          let cmp = 0;
+          if (pane.sortBy === 'name') cmp = a.name.localeCompare(b.name, 'ko');
+          else if (pane.sortBy === 'size') cmp = a.sizeBytes - b.sizeBytes;
+          else if (pane.sortBy === 'date') cmp = a.date.localeCompare(b.date);
+          return pane.sortAsc ? cmp : -cmp;
+        });
+
+        tbody.innerHTML = '';
+
+        if (filtered.length === 0) {
+          const tr = document.createElement('tr');
+          tr.innerHTML =
+            '<td colspan="4" class="px-gutter-lg py-section text-center text-light-on-surface-variant">' +
+            '<span data-design-text-token="body-md" class="font-body text-body-md">표시할 파일이나 폴더가 없습니다.</span>' +
+            '</td>';
+          tbody.appendChild(tr);
+        } else {
+          filtered.forEach(function (item, rowIdx) {
+            const tr = document.createElement('tr');
+            tr.draggable = true;
+            tr.dataset.itemId = item.id;
+            tr.setAttribute('aria-selected', item.selected ? 'true' : 'false');
+            tr.className = (item.selected ? 'bg-light-surface-variant ' : 'hover:bg-light-surface-container-low ') +
+              (item.hidden ? 'opacity-70 ' : '') +
+              'cursor-grab active:cursor-grabbing transition-colors duration-state-change';
+
+            const iconName = item.type === 'folder' ? 'folder' : (item.icon || 'description');
+            const iconColor = item.type === 'folder' ? 'text-light-secondary' : 'text-light-primary';
+            const hiddenBadge = item.hidden
+              ? '<span data-design-text-token="label-sm" class="font-label text-label-sm px-1.5 py-0.5 rounded-sm bg-light-surface-container text-light-on-surface-variant">숨김</span>'
+              : '';
+
+            tr.innerHTML =
+              '<td class="w-10 px-gutter-md py-gutter-sm">' +
+              '<input type="checkbox" ' + (item.selected ? 'checked ' : '') + 'aria-label="' + item.name + ' 선택" class="rounded-sm border-light-outline text-light-primary focus:ring-light-primary cursor-pointer">' +
+              '</td>' +
+              '<td class="px-gutter-sm py-gutter-sm">' +
+              '<div class="flex items-center gap-gutter-sm">' +
+              '<span class="material-symbols-outlined text-[20px] ' + iconColor + '" aria-hidden="true">' + iconName + '</span>' +
+              '<span data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface">' + item.name + '</span>' +
+              hiddenBadge +
+              '</div>' +
+              '</td>' +
+              '<td class="px-gutter-md py-gutter-sm text-right tabular-nums">' +
+              '<span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-on-surface-variant">' + item.sizeLabel + '</span>' +
+              '</td>' +
+              '<td class="px-gutter-lg py-gutter-sm text-right tabular-nums">' +
+              '<span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-on-surface-variant">' + item.date + '</span>' +
+              '</td>';
+
+            const checkboxCell = tr.querySelector('td:first-child');
+            const checkbox = tr.querySelector('input[type="checkbox"]');
+            checkbox.addEventListener('click', function (e) {
+              e.stopPropagation();
+            });
+            checkbox.addEventListener('dblclick', function (e) {
+              e.stopPropagation();
+            });
+            checkbox.addEventListener('change', function () {
+              item.selected = checkbox.checked;
+              pane.lastClickedId = item.id;
+              state.activePane = paneKey;
+              syncSelectionUI();
+            });
+            checkboxCell.addEventListener('click', function (e) {
+              e.stopPropagation();
+              if (e.target === checkboxCell) {
+                item.selected = !item.selected;
+                pane.lastClickedId = item.id;
+                state.activePane = paneKey;
+                syncSelectionUI();
+              }
+            });
+            checkboxCell.addEventListener('dblclick', function (e) {
+              e.stopPropagation();
+            });
+
+            tr.addEventListener('dragstart', function (e) {
+              const selectedInPane = pane.items.filter(function (i) { return i.selected; });
+              const dragItems = (item.selected && selectedInPane.length > 0) ? selectedInPane : [item];
+              window.__dragPayload = {
+                fromPane: paneKey,
+                itemIds: dragItems.map(function (i) { return i.id; })
+              };
+              if (e.dataTransfer) {
+                e.dataTransfer.effectAllowed = 'move';
+                e.dataTransfer.setData('text/plain', dragItems.map(function (i) { return i.name; }).join(', '));
+              }
+              tr.classList.add('opacity-50');
+            });
+
+            tr.addEventListener('dragend', function () {
+              tr.classList.remove('opacity-50');
+              window.__dragPayload = null;
+              ['left', 'right'].forEach(function (k) {
+                const p = document.getElementById('pane-' + k);
+                if (p) p.classList.remove('ring-2', 'ring-light-secondary', 'bg-light-surface-variant/30');
+              });
+            });
+
+            tr.addEventListener('click', function (e) {
+              e.stopPropagation();
+              const isCtrlOrMeta = e.ctrlKey || e.metaKey;
+              const isShift = e.shiftKey;
+
+              if (isShift) {
+                const anchorIdx = pane.lastClickedId
+                  ? filtered.findIndex(function (i) { return i.id === pane.lastClickedId; })
+                  : -1;
+                const startIdx = anchorIdx !== -1 ? Math.min(anchorIdx, rowIdx) : rowIdx;
+                const endIdx = anchorIdx !== -1 ? Math.max(anchorIdx, rowIdx) : rowIdx;
+                if (!isCtrlOrMeta) {
+                  pane.items.forEach(function (i) { i.selected = false; });
+                }
+                for (let idx = startIdx; idx <= endIdx; idx++) {
+                  filtered[idx].selected = true;
+                }
+              } else if (isCtrlOrMeta) {
+                item.selected = !item.selected;
+                pane.lastClickedId = item.id;
+              } else {
+                pane.items.forEach(function (i) { i.selected = false; });
+                item.selected = true;
+                pane.lastClickedId = item.id;
+              }
+              state.activePane = paneKey;
+              syncSelectionUI();
+            });
+
+            tr.addEventListener('dblclick', function (e) {
+              e.stopPropagation();
+              state.activePane = paneKey;
+              if (item.type === 'folder') {
+                pane.path.push(item.name);
+                setStatus(getFullPath(pane) + ' 폴더를 열었습니다.');
+                renderAll();
+              } else {
+                setStatus('"' + item.name + '" 파일을 실행했습니다.');
+              }
+            });
+
+            tr.addEventListener('contextmenu', function (e) {
+              e.preventDefault();
+              e.stopPropagation();
+              state.activePane = paneKey;
+              openItemContextMenu(e.clientX, e.clientY, paneKey, item);
+            });
+
+            tbody.appendChild(tr);
+          });
+        }
+
+        updatePaneSelectionChrome(paneKey);
+      }
+
+      function updatePaneSelectionChrome(paneKey) {
+        const pane = state.panes[paneKey];
+        const tbody = document.getElementById('tbody-' + paneKey);
+        if (tbody) {
+          tbody.querySelectorAll('tr[data-item-id]').forEach(function (tr) {
+            const itemId = tr.dataset.itemId;
+            const item = pane.items.find(function (i) { return i.id === itemId; });
+            if (!item) return;
+            tr.setAttribute('aria-selected', item.selected ? 'true' : 'false');
+            tr.className = (item.selected ? 'bg-light-surface-variant ' : 'hover:bg-light-surface-container-low ') +
+              (item.hidden ? 'opacity-70 ' : '') +
+              'cursor-grab active:cursor-grabbing transition-colors duration-state-change';
+            const cb = tr.querySelector('input[type="checkbox"]');
+            if (cb) cb.checked = !!item.selected;
+          });
+        }
+
+        // Update select-all checkbox
+        const selectAll = document.getElementById('select-all-' + paneKey);
+        const selectedCount = pane.items.filter(function (i) { return i.selected; }).length;
+        selectAll.checked = pane.items.length > 0 && selectedCount === pane.items.length;
+        selectAll.indeterminate = selectedCount > 0 && selectedCount < pane.items.length;
+
+        // Update footer
+        const footer = document.getElementById('footer-' + paneKey);
+        footer.innerHTML =
+          '<span data-design-text-token="body-sm" class="font-body text-body-sm">총 ' + pane.items.length + '개 항목' + (selectedCount > 0 ? ' · ' + selectedCount + '개 선택됨' : '') + '</span>' +
+          '<span data-design-text-token="mono-sm" class="font-mono text-mono-sm tabular-nums">여유 공간 ' + pane.freeSpace + '</span>';
+      }
+
+      function syncSelectionUI() {
+        updatePaneSelectionChrome('left');
+        updatePaneSelectionChrome('right');
+        updateToolbarAndActiveStyles();
+      }
+
+      function updateToolbarAndActiveStyles() {
+        const leftSel = state.panes.left.items.filter(function (i) { return i.selected; });
+        const rightSel = state.panes.right.items.filter(function (i) { return i.selected; });
+        const activeSel = state.activePane === 'left' ? leftSel : rightSel;
+
+        const paneLeftEl = document.getElementById('pane-left');
+        const paneRightEl = document.getElementById('pane-right');
+        const badgeLeftEl = document.getElementById('badge-left');
+        const badgeRightEl = document.getElementById('badge-right');
+
+        if (state.activePane === 'left') {
+          paneLeftEl.className = 'flex flex-col rounded-md border-2 border-light-primary bg-light-surface-container-lowest overflow-hidden transition-colors duration-state-change';
+          paneRightEl.className = 'flex flex-col rounded-md border border-light-outline-variant bg-light-surface-container-low overflow-hidden transition-colors duration-state-change';
+          badgeLeftEl.className = 'inline-flex items-center gap-gutter-xs px-gutter-sm py-0.5 rounded-sm bg-light-surface-variant text-light-primary';
+          badgeLeftEl.innerHTML = '<span data-design-text-token="label-sm" class="font-label text-label-sm">활성 원본</span>';
+          badgeRightEl.className = 'inline-flex items-center gap-gutter-xs px-gutter-sm py-0.5 rounded-sm bg-light-surface-container text-light-on-surface-variant';
+          badgeRightEl.innerHTML = '<span data-design-text-token="label-sm" class="font-label text-label-sm">대상 폴더</span>';
+        } else {
+          paneRightEl.className = 'flex flex-col rounded-md border-2 border-light-primary bg-light-surface-container-lowest overflow-hidden transition-colors duration-state-change';
+          paneLeftEl.className = 'flex flex-col rounded-md border border-light-outline-variant bg-light-surface-container-low overflow-hidden transition-colors duration-state-change';
+          badgeRightEl.className = 'inline-flex items-center gap-gutter-xs px-gutter-sm py-0.5 rounded-sm bg-light-surface-variant text-light-primary';
+          badgeRightEl.innerHTML = '<span data-design-text-token="label-sm" class="font-label text-label-sm">활성 원본</span>';
+          badgeLeftEl.className = 'inline-flex items-center gap-gutter-xs px-gutter-sm py-0.5 rounded-sm bg-light-surface-container text-light-on-surface-variant';
+          badgeLeftEl.innerHTML = '<span data-design-text-token="label-sm" class="font-label text-label-sm">대상 폴더</span>';
+        }
+
+        // Summary line
+        const totalBytes = activeSel.reduce(function (acc, item) { return acc + (item.sizeBytes || 0); }, 0);
+        const paneLabel = state.activePane === 'left' ? '왼쪽 패널' : '오른쪽 패널';
+        const summaryEl = document.getElementById('active-summary');
+        if (activeSel.length > 0) {
+          summaryEl.textContent = paneLabel + ' 활성 · ' + activeSel.length + '개 선택 (' + formatBytes(totalBytes) + ')';
+        } else {
+          summaryEl.textContent = paneLabel + ' 활성 · 선택된 항목 없음';
+        }
+
+        // Buttons enabled/disabled state
+        const activePaneItems = state.panes[state.activePane].items;
+        const emptyFolders = activePaneItems.filter(function (i) { return i.type === 'folder' && i.isEmpty; });
+        document.getElementById('btn-copy-lr').disabled = leftSel.length === 0;
+        document.getElementById('btn-move-lr').disabled = leftSel.length === 0;
+        document.getElementById('btn-copy-rl').disabled = rightSel.length === 0;
+        document.getElementById('btn-move-rl').disabled = rightSel.length === 0;
+        document.getElementById('btn-delete-empty').disabled = emptyFolders.length === 0;
+        document.getElementById('btn-delete').disabled = activeSel.length === 0;
+      }
+
+      const jobConfigs = {
+        copy: { icon: 'content_copy', label: '복사 진행 중', done: '복사 완료', color: 'text-light-primary', bar: 'bg-light-primary' },
+        move: { icon: 'drive_file_move', label: '이동 진행 중', done: '이동 완료', color: 'text-light-secondary', bar: 'bg-light-secondary' },
+        delete: { icon: 'delete', label: '삭제 진행 중', done: '삭제 완료', color: 'text-light-error', bar: 'bg-light-error' }
+      };
+
+      const jobs = [
+        {
+          id: 'job_demo_1',
+          actionType: 'copy',
+          detail: '디자인_시안_최종.fig → D:\\Backup\\2026_아카이브',
+          current: 2,
+          total: 4,
+          speed: '124.5 MB/s',
+          status: 'running',
+          timer: null
+        },
+        {
+          id: 'job_demo_2',
+          actionType: 'move',
+          detail: '11월_정산_백업 → E:\\Archive\\2026',
+          current: 3,
+          total: 4,
+          speed: '98.2 MB/s',
+          status: 'running',
+          timer: null
+        }
+      ];
+
+      function renderJobQueue() {
+        const listEl = document.getElementById('job-queue-list');
+        const badgeEl = document.getElementById('jobs-summary-badge');
+        if (!listEl) return;
+
+        const runningCount = jobs.filter(function (j) { return j.status === 'running'; }).length;
+        if (badgeEl) {
+          if (runningCount > 0) {
+            badgeEl.textContent = runningCount + '건 동시 진행 중';
+          } else if (jobs.length > 0) {
+            badgeEl.textContent = '모든 작업 완료 (' + jobs.length + '건)';
+          } else {
+            badgeEl.textContent = '대기 중인 작업 없음';
+          }
+        }
+
+        listEl.innerHTML = '';
+        if (jobs.length === 0) {
+          listEl.innerHTML = '<div class="py-1 text-light-on-surface-variant"><span data-design-text-token="body-sm" class="font-body text-body-sm">현재 실행 중이거나 대기 중인 작업이 없습니다.</span></div>';
+          return;
+        }
+
+        jobs.forEach(function (job) {
+          const cfg = jobConfigs[job.actionType];
+          const pct = job.total > 0 ? Math.round((job.current / job.total) * 100) : 0;
+          const row = document.createElement('div');
+          row.className = 'flex flex-wrap items-center justify-between gap-gutter-md py-1';
+          row.innerHTML =
+            '<div class="flex items-center gap-gutter-sm min-w-0 flex-1">' +
+            '<span class="material-symbols-outlined text-[16px] ' + cfg.color + ' shrink-0" aria-hidden="true">' + cfg.icon + '</span>' +
+            '<span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface shrink-0">' + (job.status === 'done' ? cfg.done : cfg.label) + '</span>' +
+            '<span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant truncate">' + job.detail + '</span>' +
+            '</div>' +
+            '<div class="flex items-center gap-gutter-md w-full lg:w-auto lg:min-w-[400px]">' +
+            '<div class="flex-1 h-2 rounded-full bg-light-surface-container-highest overflow-hidden" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + pct + '">' +
+            '<div class="h-full rounded-full ' + cfg.bar + ' transition-all duration-state-change" style="width: ' + pct + '%"></div>' +
+            '</div>' +
+            '<span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-on-surface-variant tabular-nums shrink-0 w-24 text-right">' + job.speed + '</span>' +
+            '<span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-on-surface tabular-nums shrink-0 w-16 text-right">' + job.current + ' / ' + job.total + '개</span>' +
+            '<span data-design-text-token="label-md" class="font-label text-label-md ' + cfg.color + ' tabular-nums w-10 text-right shrink-0">' + pct + '%</span>' +
+            '<button type="button" data-cancel-job="' + job.id + '" aria-label="작업 취소 또는 닫기" class="inline-flex items-center justify-center w-6 h-6 rounded-sm text-light-on-surface-variant hover:bg-light-surface-container hover:text-light-on-surface">' +
+            '<span class="material-symbols-outlined text-[15px]" aria-hidden="true">close</span>' +
+            '</button>' +
+            '</div>';
+
+          row.querySelector('button[data-cancel-job]').addEventListener('click', function () {
+            if (job.timer) clearInterval(job.timer);
+            const idx = jobs.findIndex(function (j) { return j.id === job.id; });
+            if (idx !== -1) jobs.splice(idx, 1);
+            renderJobQueue();
+          });
+
+          listEl.appendChild(row);
+        });
+      }
+
+      function runProgress(actionType, items, targetDesc, onComplete) {
+        const total = items.length;
+        if (total === 0) return;
+
+        // Clear demo rows once user initiates real concurrent jobs
+        for (let i = jobs.length - 1; i >= 0; i--) {
+          if (jobs[i].id.startsWith('job_demo_')) {
+            jobs.splice(i, 1);
+          }
+        }
+
+        const job = {
+          id: 'job_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+          actionType: actionType,
+          detail: targetDesc ? items[0].name + (total > 1 ? ' 외 ' + (total - 1) + '건' : '') + ' → ' + targetDesc : items[0].name + (total > 1 ? ' 외 ' + (total - 1) + '건' : ''),
+          current: 0,
+          total: total,
+          speed: actionType === 'delete' ? '18개/초' : '124.5 MB/s',
+          status: 'running',
+          timer: null
+        };
+
+        jobs.unshift(job);
+        renderJobQueue();
+
+        job.timer = setInterval(function () {
+          job.current++;
+          const itemName = items[Math.min(job.current, total - 1)].name;
+          job.detail = targetDesc ? itemName + ' → ' + targetDesc : itemName;
+
+          if (job.current >= total) {
+            job.status = 'done';
+            job.speed = actionType === 'delete' ? '완료' : '118.4 MB/s';
+            clearInterval(job.timer);
+            job.timer = null;
+            if (onComplete) onComplete();
+
+            const anyRunning = jobs.some(function (j) { return j.status === 'running'; });
+            const shutdownChk = document.getElementById('chk-shutdown-after');
+            if (!anyRunning && shutdownChk && shutdownChk.checked) {
+              setStatus('모든 다중 작업이 완료되어 시스템 종료 예약을 실행했습니다.', false);
+            }
+
+            setTimeout(function () {
+              const idx = jobs.findIndex(function (j) { return j.id === job.id; });
+              if (idx !== -1) {
+                jobs.splice(idx, 1);
+                renderJobQueue();
+              }
+            }, 600);
+          } else if (actionType === 'delete') {
+            job.speed = Math.round(14 + Math.random() * 10) + '개/초';
+          } else {
+            job.speed = (96 + Math.random() * 44).toFixed(1) + ' MB/s';
+          }
+
+          renderJobQueue();
+        }, 320);
+      }
+
+      document.getElementById('chk-show-hidden').addEventListener('change', function (e) {
+        showHiddenFiles = e.target.checked;
+        const iconEl = document.getElementById('icon-show-hidden');
+        if (iconEl) iconEl.textContent = showHiddenFiles ? 'visibility' : 'visibility_off';
+        setStatus(showHiddenFiles ? '숨김 파일 및 폴더를 표시합니다.' : '숨김 파일 및 폴더를 숨겼습니다.', false);
+        renderAll();
+      });
+
+      document.getElementById('chk-shutdown-after').addEventListener('change', function (e) {
+        if (e.target.checked) {
+          setStatus('복사·이동·삭제 작업 완료 후 시스템을 자동으로 종료합니다.', false);
+        } else {
+          setStatus('작업 완료 후 시스템 종료 예약을 해제했습니다.', false);
+        }
+      });
+
+      function makeUniqueName(existingItems, baseName, isFolder) {
+        let candidate = baseName;
+        let counter = 2;
+        const dotIdx = !isFolder ? baseName.lastIndexOf('.') : -1;
+        const stem = dotIdx > 0 ? baseName.slice(0, dotIdx) : baseName;
+        const ext = dotIdx > 0 ? baseName.slice(dotIdx) : '';
+        while (existingItems.some(function (t) { return t.name === candidate; })) {
+          candidate = stem + ' (' + counter + ')' + ext;
+          counter++;
+        }
+        return candidate;
+      }
+
+      function transferItems(fromKey, toKey, isMove, conflictMode) {
+        const fromPane = state.panes[fromKey];
+        const toPane = state.panes[toKey];
+        const selected = fromPane.items.filter(function (i) { return i.selected; });
+        if (selected.length === 0) return;
+
+        const mode = conflictMode || 'overwrite';
+        const itemsToProcess = mode === 'skip'
+          ? selected.filter(function (item) { return !toPane.items.some(function (t) { return t.name === item.name; }); })
+          : selected;
+
+        if (itemsToProcess.length === 0) {
+          fromPane.items.forEach(function (i) { i.selected = false; });
+          setStatus('중복된 항목을 모두 건너뛰었습니다.', true);
+          renderAll();
+          return;
+        }
+
+        const targetPath = getFullPath(toPane);
+        const verb = isMove ? '이동했습니다' : '복사했습니다';
+        document.getElementById('delete-confirm-bar').hidden = true;
+
+        runProgress(isMove ? 'move' : 'copy', itemsToProcess, targetPath, function () {
+          const processedIds = itemsToProcess.map(function (i) { return i.id; });
+          itemsToProcess.forEach(function (item) {
+            const existingIdx = toPane.items.findIndex(function (t) { return t.name === item.name; });
+            let finalName = item.name;
+            if (existingIdx !== -1 && mode === 'rename') {
+              finalName = makeUniqueName(toPane.items, item.name, item.type === 'folder');
+            }
+            const clone = Object.assign({}, item, {
+              id: toKey + '_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+              name: finalName,
+              selected: false
+            });
+            if (existingIdx !== -1 && mode === 'overwrite') {
+              toPane.items[existingIdx] = clone;
+            } else {
+              toPane.items.push(clone);
+            }
+          });
+
+          if (isMove) {
+            fromPane.items = fromPane.items.filter(function (i) { return processedIds.indexOf(i.id) === -1; });
+            fromPane.items.forEach(function (i) { i.selected = false; });
+          } else {
+            fromPane.items.forEach(function (i) { i.selected = false; });
+          }
+
+          setStatus(itemsToProcess.length + '개 항목을 ' + targetPath + '(으)로 ' + verb + '.');
+          renderAll();
+        });
+      }
+
+      function connectAddress(paneKey, rawValue) {
+        const trimmed = (rawValue || '').trim();
+        if (!trimmed) return;
+        const pane = state.panes[paneKey];
+        const normalized = trimmed.replace(/\//g, '\\');
+
+        if (normalized.startsWith('\\\\') || /^\d{1,3}(\.\d{1,3}){3}/.test(normalized)) {
+          const withSlashes = normalized.startsWith('\\\\') ? normalized : '\\\\' + normalized;
+          const parts = withSlashes.slice(2).split('\\').filter(Boolean);
+          const host = '\\\\' + (parts[0] || '172.3.2.1');
+          pane.drive = host;
+          pane.path = parts.slice(1);
+          pane.freeSpace = '공유 스토리지 2.4 TB';
+          pane.items = [
+            { id: paneKey + '_n1', name: '공용_업무자료', type: 'folder', sizeBytes: 0, sizeLabel: '폴더', date: '2026-12-11 10:00', selected: false },
+            { id: paneKey + '_n2', name: '팀_백업_저장소', type: 'folder', sizeBytes: 0, sizeLabel: '폴더', date: '2026-12-10 18:40', selected: false },
+            { id: paneKey + '_n3', name: '디자인_공유_리소스', type: 'folder', sizeBytes: 0, sizeLabel: '폴더', date: '2026-12-09 14:25', selected: false },
+            { id: paneKey + '_n4', name: 'NAS_동기화_로그.txt', type: 'file', icon: 'article', sizeBytes: 86016, sizeLabel: '84.0 KB', date: '2026-12-11 09:10', selected: false },
+            { id: paneKey + '_n5', name: '사내_배포_패키지_v2.4.zip', type: 'file', icon: 'folder_zip', sizeBytes: 51380224, sizeLabel: '49.0 MB', date: '2026-12-08 16:30', selected: false },
+            { id: paneKey + '_n6', name: '네트워크_접속_안내서.pdf', type: 'file', icon: 'picture_as_pdf', sizeBytes: 1572864, sizeLabel: '1.5 MB', date: '2026-12-05 11:15', selected: false }
+          ];
+          const driveSel = document.getElementById('drive-' + paneKey);
+          if (driveSel) driveSel.value = 'NET';
+          state.activePane = paneKey;
+          setStatus(host + ' 네트워크 경로에 연결되었습니다.');
+          renderAll();
+          return;
+        }
+
+        const driveMatch = normalized.match(/^([A-Za-z]):\\?(.*)$/);
+        if (driveMatch) {
+          pane.drive = driveMatch[1].toUpperCase();
+          pane.path = driveMatch[2] ? driveMatch[2].split('\\').filter(Boolean) : [];
+          const driveSel = document.getElementById('drive-' + paneKey);
+          if (driveSel && ['C', 'D', 'E'].includes(pane.drive)) driveSel.value = pane.drive;
+          state.activePane = paneKey;
+          setStatus(getFullPath(pane) + ' 경로로 이동했습니다.');
+          renderAll();
+        }
+      }
+
+      const quickFolderPresets = {
+        Desktop: {
+          label: '바탕화면',
+          path: ['Users', 'Minjun', 'Desktop'],
+          freeSpace: '142.8 GB',
+          items: [
+            { id: 'qf_d1', name: '업무_바로가기', type: 'folder', sizeBytes: 0, sizeLabel: '폴더', date: '2026-12-11 10:15', selected: false },
+            { id: 'qf_d2', name: '임시_정리_폴더', type: 'folder', isEmpty: true, sizeBytes: 0, sizeLabel: '빈 폴더', date: '2026-12-09 17:40', selected: false },
+            { id: 'qf_d3', name: '주간_업무_요약.pptx', type: 'file', icon: 'slideshow', sizeBytes: 5452595, sizeLabel: '5.2 MB', date: '2026-12-12 08:30', selected: false },
+            { id: 'qf_d4', name: '화면_캡처_1212.png', type: 'file', icon: 'image', sizeBytes: 1258291, sizeLabel: '1.2 MB', date: '2026-12-12 07:10', selected: false }
+          ]
+        },
+        Downloads: {
+          label: '다운로드',
+          path: ['Users', 'Minjun', 'Downloads'],
+          freeSpace: '142.8 GB',
+          items: [
+            { id: 'qf_dl1', name: '설치_패키지_모음', type: 'folder', sizeBytes: 0, sizeLabel: '폴더', date: '2026-12-10 14:20', selected: false },
+            { id: 'qf_dl2', name: 'DualPane_Setup_v2.4.exe', type: 'file', icon: 'install_desktop', sizeBytes: 48234496, sizeLabel: '46.0 MB', date: '2026-12-11 16:05', selected: false },
+            { id: 'qf_dl3', name: '4분기_세금계산서.pdf', type: 'file', icon: 'picture_as_pdf', sizeBytes: 2411724, sizeLabel: '2.3 MB', date: '2026-12-11 11:30', selected: false },
+            { id: 'qf_dl4', name: '디자인_리소스_팩.zip', type: 'file', icon: 'folder_zip', sizeBytes: 89128960, sizeLabel: '85.0 MB', date: '2026-12-09 19:15', selected: false }
+          ]
+        },
+        Documents: {
+          label: '문서',
+          path: ['Users', 'Minjun', 'Documents'],
+          freeSpace: '142.8 GB',
+          items: [
+            { id: 'qf_doc1', name: '계약서_원본', type: 'folder', sizeBytes: 0, sizeLabel: '폴더', date: '2026-12-08 09:50', selected: false },
+            { id: 'qf_doc2', name: '회의록_2026', type: 'folder', sizeBytes: 0, sizeLabel: '폴더', date: '2026-12-11 15:40', selected: false },
+            { id: 'qf_doc3', name: '사업계획서_최종안.docx', type: 'file', icon: 'description', sizeBytes: 3670016, sizeLabel: '3.5 MB', date: '2026-12-11 18:10', selected: false },
+            { id: 'qf_doc4', name: '예산_집행_내역.xlsx', type: 'file', icon: 'table_chart', sizeBytes: 1887436, sizeLabel: '1.8 MB', date: '2026-12-10 13:25', selected: false }
+          ]
+        },
+        OneDrive: {
+          label: 'OneDrive (minjun@company.com)',
+          path: ['Users', 'Minjun', 'OneDrive'],
+          freeSpace: 'OneDrive 842.0 GB 여유',
+          items: [
+            { id: 'qf_od1', name: '공유_프로젝트_동기화', type: 'folder', sizeBytes: 0, sizeLabel: '폴더', date: '2026-12-12 06:50', selected: false },
+            { id: 'qf_od2', name: '백업_문서함', type: 'folder', sizeBytes: 0, sizeLabel: '폴더', date: '2026-12-11 21:00', selected: false },
+            { id: 'qf_od3', name: '클라우드_동기화_현황.xlsx', type: 'file', icon: 'table_chart', sizeBytes: 942080, sizeLabel: '920.0 KB', date: '2026-12-12 07:05', selected: false },
+            { id: 'qf_od4', name: '팀_발표자료_공유본.pptx', type: 'file', icon: 'slideshow', sizeBytes: 14680064, sizeLabel: '14.0 MB', date: '2026-12-11 17:20', selected: false }
+          ]
+        }
+      };
+
+      function updateQuickFolderButtons() {
+        document.querySelectorAll('.quick-folder-btn').forEach(function (btn) {
+          const paneKey = btn.getAttribute('data-pane');
+          const folderKey = btn.getAttribute('data-quick-folder');
+          const pane = state.panes[paneKey];
+          const preset = quickFolderPresets[folderKey];
+          const isMatch = pane.drive === 'C' &&
+            pane.path.length === preset.path.length &&
+            preset.path.every(function (seg, idx) { return pane.path[idx] === seg; });
+          if (isMatch) {
+            btn.className = 'quick-folder-btn inline-flex items-center gap-1 px-gutter-sm py-1 rounded-sm border border-light-primary bg-light-surface-variant text-light-primary transition-colors duration-state-change';
+          } else {
+            btn.className = 'quick-folder-btn inline-flex items-center gap-1 px-gutter-sm py-1 rounded-sm border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface-variant hover:bg-light-surface-container hover:text-light-on-surface transition-colors duration-state-change';
+          }
+        });
+      }
+
+      document.querySelectorAll('.quick-folder-btn').forEach(function (btn) {
+        btn.addEventListener('click', function (e) {
+          e.stopPropagation();
+          const paneKey = btn.getAttribute('data-pane');
+          const folderKey = btn.getAttribute('data-quick-folder');
+          const preset = quickFolderPresets[folderKey];
+          if (!preset) return;
+          const pane = state.panes[paneKey];
+          pane.drive = 'C';
+          pane.path = preset.path.slice();
+          pane.freeSpace = preset.freeSpace;
+          pane.items = preset.items.map(function (it, idx) {
+            return Object.assign({}, it, { id: paneKey + '_' + folderKey + '_' + idx, selected: false });
+          });
+          const driveSel = document.getElementById('drive-' + paneKey);
+          if (driveSel) driveSel.value = 'C';
+          state.activePane = paneKey;
+          setStatus(preset.label + ' 폴더(' + getFullPath(pane) + ')로 이동했습니다.');
+          renderAll();
+        });
+      });
+
+      function renderAll() {
+        renderTabs();
+        renderBreadcrumb('left');
+        renderBreadcrumb('right');
+        renderPaneTable('left');
+        renderPaneTable('right');
+        updateQuickFolderButtons();
+        updateToolbarAndActiveStyles();
+      }
+
+      document.getElementById('btn-new-tab').addEventListener('click', function () {
+        const newId = 'tab_' + Date.now();
+        const newTab = {
+          id: newId,
+          activePane: 'left',
+          panes: {
+            left: {
+              drive: homeLocations.left.drive,
+              path: homeLocations.left.path.slice(),
+              search: '',
+              sortBy: 'name',
+              sortAsc: true,
+              freeSpace: '142.8 GB',
+              items: [
+                { id: newId + '_l1', name: '프로젝트_2026', type: 'folder', sizeBytes: 0, sizeLabel: '폴더', date: '2026-12-11 14:20', selected: false },
+                { id: newId + '_l2', name: '개인_문서함', type: 'folder', sizeBytes: 0, sizeLabel: '폴더', date: '2026-12-08 11:00', selected: false },
+                { id: newId + '_l3', name: '업무_메모.txt', type: 'file', icon: 'article', sizeBytes: 24576, sizeLabel: '24.0 KB', date: '2026-12-12 05:00', selected: false }
+              ]
+            },
+            right: {
+              drive: homeLocations.right.drive,
+              path: homeLocations.right.path.slice(),
+              search: '',
+              sortBy: 'name',
+              sortAsc: true,
+              freeSpace: '142.8 GB',
+              items: [
+                { id: newId + '_r1', name: '2026_아카이브', type: 'folder', sizeBytes: 0, sizeLabel: '폴더', date: '2026-12-10 18:00', selected: false },
+                { id: newId + '_r2', name: '백업_로그.txt', type: 'file', icon: 'article', sizeBytes: 12288, sizeLabel: '12.0 KB', date: '2026-12-11 23:55', selected: false }
+              ]
+            }
+          }
+        };
+        tabs.push(newTab);
+        activeTabId = newId;
+        state = newTab;
+        syncPaneInputs();
+        setStatus('새 작업 탭을 열었습니다.');
+        renderAll();
+      });
+
+      // Wire pane focus clicks & drag-and-drop move targets
+      ['left', 'right'].forEach(function (paneKey) {
+        const paneEl = document.getElementById('pane-' + paneKey);
+        paneEl.addEventListener('click', function () {
+          if (state.activePane !== paneKey) {
+            state.activePane = paneKey;
+            renderAll();
+          }
+        });
+
+        paneEl.addEventListener('dragover', function (e) {
+          const payload = window.__dragPayload;
+          if (!payload || payload.fromPane === paneKey) return;
+          e.preventDefault();
+          if (e.dataTransfer) e.dataTransfer.dropEffect = 'move';
+          paneEl.classList.add('ring-2', 'ring-light-secondary', 'bg-light-surface-variant/30');
+        });
+
+        paneEl.addEventListener('dragleave', function (e) {
+          if (!paneEl.contains(e.relatedTarget)) {
+            paneEl.classList.remove('ring-2', 'ring-light-secondary', 'bg-light-surface-variant/30');
+          }
+        });
+
+        paneEl.addEventListener('drop', function (e) {
+          e.preventDefault();
+          paneEl.classList.remove('ring-2', 'ring-light-secondary', 'bg-light-surface-variant/30');
+          const payload = window.__dragPayload;
+          if (!payload || payload.fromPane === paneKey) return;
+
+          const fromPane = state.panes[payload.fromPane];
+          const toPane = state.panes[paneKey];
+          const dragItems = fromPane.items.filter(function (i) {
+            return payload.itemIds.indexOf(i.id) !== -1;
+          });
+          window.__dragPayload = null;
+          if (dragItems.length === 0) return;
+
+          const targetPath = getFullPath(toPane);
+          runProgress('move', dragItems, targetPath, function () {
+            dragItems.forEach(function (item) {
+              const clone = Object.assign({}, item, {
+                id: paneKey + '_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+                selected: false
+              });
+              if (!toPane.items.some(function (t) { return t.name === item.name; })) {
+                toPane.items.push(clone);
+              }
+            });
+            fromPane.items = fromPane.items.filter(function (i) {
+              return payload.itemIds.indexOf(i.id) === -1;
+            });
+            setStatus(dragItems.length + '개 항목을 ' + targetPath + '(으)로 드래그하여 이동했습니다.');
+            renderAll();
+          });
+        });
+      });
+
+      // Wire select-all checkboxes
+      ['left', 'right'].forEach(function (paneKey) {
+        document.getElementById('select-all-' + paneKey).addEventListener('change', function (e) {
+          e.stopPropagation();
+          const checked = e.target.checked;
+          state.panes[paneKey].items.forEach(function (item) { item.selected = checked; });
+          state.activePane = paneKey;
+          renderAll();
+        });
+
+        document.getElementById('search-' + paneKey).addEventListener('input', function (e) {
+          state.panes[paneKey].search = e.target.value;
+          renderPaneTable(paneKey);
+        });
+
+        document.getElementById('drive-' + paneKey).addEventListener('change', function (e) {
+          const val = e.target.value;
+          if (val === '__ADD_NEW__' || val === '__MANAGE__') {
+            window.__pendingNetworkPane = paneKey;
+            e.target.value = state.panes[paneKey].drive.startsWith('\\\\') ? state.panes[paneKey].drive : state.panes[paneKey].drive;
+            if (state.panes[paneKey].drive.startsWith('\\\\') && !savedNetworks.some(function (n) { return n.path === state.panes[paneKey].drive; })) {
+              e.target.value = 'C';
+            }
+            document.getElementById('net-alias').value = '';
+            document.getElementById('net-path').value = '\\\\172.3.2.1\\';
+            renderSavedNetworks();
+            document.getElementById('network-modal').hidden = false;
+            if (val === '__ADD_NEW__') document.getElementById('net-alias').focus();
+            return;
+          }
+          if (val === 'NET' || val.startsWith('\\\\')) {
+            connectAddress(paneKey, val === 'NET' ? '\\\\172.3.2.1' : val);
+            return;
+          }
+          state.panes[paneKey].drive = val;
+          state.panes[paneKey].path = [];
+          state.activePane = paneKey;
+          setStatus(val + ':\\ 드라이브로 전환했습니다.');
+          renderAll();
+        });
+
+        document.getElementById('up-' + paneKey).addEventListener('click', function (e) {
+          e.stopPropagation();
+          if (state.panes[paneKey].path.length > 0) {
+            state.panes[paneKey].path.pop();
+            state.activePane = paneKey;
+            renderAll();
+          }
+        });
+      });
+
+      // Wire sort buttons
+      document.querySelectorAll('button[data-sort]').forEach(function (btn) {
+        btn.addEventListener('click', function (e) {
+          e.stopPropagation();
+          const paneKey = btn.getAttribute('data-pane');
+          const sortField = btn.getAttribute('data-sort');
+          const pane = state.panes[paneKey];
+          if (pane.sortBy === sortField) {
+            pane.sortAsc = !pane.sortAsc;
+          } else {
+            pane.sortBy = sortField;
+            pane.sortAsc = true;
+          }
+          renderPaneTable(paneKey);
+        });
+      });
+
+      // Wire copy / move / delete buttons
+      document.getElementById('btn-copy-lr').addEventListener('click', function () {
+        openTransferModal('left', 'right', false);
+      });
+      document.getElementById('btn-move-lr').addEventListener('click', function () {
+        openTransferModal('left', 'right', true);
+      });
+      document.getElementById('btn-copy-rl').addEventListener('click', function () {
+        openTransferModal('right', 'left', false);
+      });
+      document.getElementById('btn-move-rl').addEventListener('click', function () {
+        openTransferModal('right', 'left', true);
+      });
+
+      let pendingDeleteMode = 'selected';
+
+      document.getElementById('btn-delete-empty').addEventListener('click', function () {
+        const activePane = state.panes[state.activePane];
+        const emptyFolders = activePane.items.filter(function (i) { return i.type === 'folder' && i.isEmpty; });
+        if (emptyFolders.length === 0) {
+          setStatus('현재 패널에 삭제할 빈 폴더가 없습니다.', true);
+          return;
+        }
+        pendingDeleteMode = 'empty';
+        const paneName = state.activePane === 'left' ? '왼쪽 패널' : '오른쪽 패널';
+        const previewNames = emptyFolders.slice(0, 2).map(function (f) { return f.name; }).join(', ');
+        const extra = emptyFolders.length > 2 ? ' 외 ' + (emptyFolders.length - 2) + '개' : '';
+        document.getElementById('delete-confirm-text').textContent =
+          paneName + '의 빈 폴더 ' + emptyFolders.length + '개(' + previewNames + extra + ')를 삭제하시겠습니까?';
+        document.getElementById('delete-confirm-bar').hidden = false;
+      });
+
+      document.getElementById('btn-delete').addEventListener('click', function () {
+        const activePane = state.panes[state.activePane];
+        const count = activePane.items.filter(function (i) { return i.selected; }).length;
+        if (count === 0) return;
+        pendingDeleteMode = 'selected';
+        const paneName = state.activePane === 'left' ? '왼쪽 패널' : '오른쪽 패널';
+        document.getElementById('delete-confirm-text').textContent =
+          paneName + '에서 선택한 ' + count + '개 항목을 삭제하시겠습니까?';
+        document.getElementById('delete-confirm-bar').hidden = false;
+      });
+
+      document.getElementById('btn-delete-cancel').addEventListener('click', function () {
+        document.getElementById('delete-confirm-bar').hidden = true;
+      });
+
+      document.getElementById('btn-delete-confirm').addEventListener('click', function () {
+        const activePane = state.panes[state.activePane];
+        const targets = pendingDeleteMode === 'empty'
+          ? activePane.items.filter(function (i) { return i.type === 'folder' && i.isEmpty; })
+          : activePane.items.filter(function (i) { return i.selected; });
+        if (targets.length === 0) return;
+        const targetIds = targets.map(function (i) { return i.id; });
+        const mode = pendingDeleteMode;
+        document.getElementById('delete-confirm-bar').hidden = true;
+        runProgress('delete', targets, '', function () {
+          activePane.items = activePane.items.filter(function (i) { return targetIds.indexOf(i.id) === -1; });
+          setStatus(
+            mode === 'empty'
+              ? '빈 폴더 ' + targets.length + '개를 삭제했습니다.'
+              : targets.length + '개 항목을 삭제했습니다.',
+            true
+          );
+          renderAll();
+        });
+      });
+
+      const savedNetworks = [
+        { alias: '네트워크', path: '\\\\172.3.2.1' }
+      ];
+
+      function syncDriveDropdowns() {
+        ['left', 'right'].forEach(function (k) {
+          const sel = document.getElementById('drive-' + k);
+          if (!sel) return;
+          const currentVal = sel.value;
+          Array.from(sel.options).forEach(function (opt) {
+            if (opt.value === 'NET' || opt.value.startsWith('\\\\')) {
+              opt.remove();
+            }
+          });
+          const addOpt = sel.querySelector('option[value="__ADD_NEW__"]');
+          savedNetworks.forEach(function (net) {
+            const opt = document.createElement('option');
+            opt.value = net.path;
+            opt.textContent = net.alias + ' (' + net.path + ')';
+            sel.insertBefore(opt, addOpt);
+          });
+          const hasCurrent = Array.from(sel.options).some(function (o) { return o.value === currentVal; });
+          sel.value = hasCurrent ? currentVal : 'C';
+        });
+      }
+
+      function renderSavedNetworks() {
+        const list = document.getElementById('saved-network-list');
+        const countEl = document.getElementById('saved-network-count');
+        if (!list) return;
+        list.innerHTML = '';
+        countEl.textContent = savedNetworks.length + '개';
+
+        if (savedNetworks.length === 0) {
+          const emptyLi = document.createElement('li');
+          emptyLi.className = 'px-gutter-sm py-gutter-sm text-center text-light-on-surface-variant font-body text-body-sm';
+          emptyLi.textContent = '등록된 네트워크 경로가 없습니다.';
+          list.appendChild(emptyLi);
+          return;
+        }
+
+        savedNetworks.forEach(function (net, idx) {
+          const li = document.createElement('li');
+          li.className = 'flex items-center justify-between gap-gutter-sm px-gutter-sm py-gutter-xs rounded bg-light-surface-container-low border border-light-outline-variant';
+          li.innerHTML =
+            '<div class="min-w-0 flex-1">' +
+            '<div data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface truncate">' + net.alias + '</div>' +
+            '<div data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-on-surface-variant truncate">' + net.path + '</div>' +
+            '</div>' +
+            '<button type="button" aria-label="' + net.alias + ' 경로 삭제" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-1 rounded-sm bg-light-error-container text-light-on-error-container hover:bg-light-error hover:text-light-on-error transition-colors duration-state-change shrink-0">' +
+            '<span class="material-symbols-outlined text-[14px]" aria-hidden="true">delete</span>' +
+            '<span data-design-text-token="label-sm" class="font-label text-label-sm">삭제</span>' +
+            '</button>';
+
+          li.querySelector('button').addEventListener('click', function () {
+            const removed = savedNetworks.splice(idx, 1)[0];
+            ['left', 'right'].forEach(function (k) {
+              if (state.panes[k].drive === removed.path) {
+                state.panes[k].drive = 'C';
+                state.panes[k].path = [];
+              }
+            });
+      
+      const deleteConfirmModal = document.getElementById('delete-confirm-modal');
+      function hideDeleteConfirmModal() {
+        if (deleteConfirmModal) deleteConfirmModal.hidden = true;
+      }
+      const delModalClose = document.getElementById('delete-modal-close');
+      const delModalCancel = document.getElementById('delete-modal-cancel');
+      const delModalConfirm = document.getElementById('delete-modal-confirm');
+      if (delModalClose) delModalClose.addEventListener('click', hideDeleteConfirmModal);
+      if (delModalCancel) delModalCancel.addEventListener('click', hideDeleteConfirmModal);
+      if (delModalConfirm) {
+        delModalConfirm.addEventListener('click', function () {
+          hideDeleteConfirmModal();
+          const activePane = state.panes[state.activePane];
+          const targets = activePane.items.filter(function (i) { return i.selected; });
+          if (targets.length === 0) return;
+          const targetIds = targets.map(function (i) { return i.id; });
+          runProgress('delete', targets, '', function () {
+            activePane.items = activePane.items.filter(function (i) { return targetIds.indexOf(i.id) === -1; });
+            setStatus(targets.length + '개 항목을 삭제했습니다.', true);
+            renderAll();
+          });
+        });
+      }
+
+
+      const backupSettings = {
+        targetPaths: [null, null]
+      };
+
+      function getConfiguredBackupPaths() {
+        return backupSettings.targetPaths
+          .map(function (p) { return (p || '').trim().replace(/[\\/]+$/, ''); })
+          .filter(function (p, idx, arr) { return Boolean(p) && arr.indexOf(p) === idx; })
+          .slice(0, 2);
+      }
+
+      function hasBackupTarget() {
+        return getConfiguredBackupPaths().length > 0;
+      }
+
+      function getTimestampSuffix() {
+        const now = new Date();
+        const pad = function (n) { return String(n).padStart(2, '0'); };
+        return '_' + now.getFullYear() + pad(now.getMonth() + 1) + pad(now.getDate()) + '_' + pad(now.getHours()) + pad(now.getMinutes());
+      }
+
+      function appendTimestampToFileName(fileName, stamp) {
+        const dotIdx = fileName.lastIndexOf('.');
+        if (dotIdx > 0) {
+          return fileName.slice(0, dotIdx) + stamp + fileName.slice(dotIdx);
+        }
+        return fileName + stamp;
+      }
+
+      function runTimestampBackup(paneKey, item) {
+        const activeTargets = getConfiguredBackupPaths();
+        if (activeTargets.length === 0) {
+          setStatus('백업 저장 위치가 지정되지 않아 타임스탬프 백업을 실행할 수 없습니다. 먼저 백업 설정을 지정하세요.', true);
+          return;
+        }
+        const pane = state.panes[paneKey];
+        const stamp = getTimestampSuffix();
+
+        if (item.type === 'folder') {
+          const stampedFolderName = item.name + stamp;
+          const destPaths = activeTargets.map(function (base) { return base + '\\' + stampedFolderName; });
+          runProgress('copy', [item], destPaths.join(', '), function () {
+            const otherKey = paneKey === 'left' ? 'right' : 'left';
+            const otherPane = state.panes[otherKey];
+            const otherPath = getFullPath(otherPane).replace(/[\\/]+$/, '');
+            if (activeTargets.indexOf(otherPath) !== -1) {
+              otherPane.items.unshift(Object.assign({}, item, {
+                id: otherKey + '_bak_' + Date.now(),
+                name: stampedFolderName,
+                selected: false
+              }));
+              renderAll();
+            }
+            setStatus('"' + item.name + '" 폴더(하위 폴더·파일 전체)를 ' + activeTargets.length + '개 위치(' + destPaths.join(', ') + ')에 동일하게 타임스탬프 백업했습니다.');
+          });
+        } else {
+          const parentName = pane.path.length > 0
+            ? pane.path[pane.path.length - 1]
+            : (pane.drive.startsWith('\\\\') ? pane.drive.replace(/^\\\\/, '') : pane.drive + '드라이브_루트');
+          const stampedFileName = appendTimestampToFileName(item.name, stamp);
+          const destPaths = activeTargets.map(function (base) { return base + '\\' + parentName + '\\' + stampedFileName; });
+          runProgress('copy', [item], destPaths.join(', '), function () {
+            setStatus('"' + item.name + '" 파일을 상위 폴더("' + parentName + '")와 함께 ' + activeTargets.length + '개 위치(' + destPaths.join(', ') + ')에 동일하게 타임스탬프 백업했습니다.');
+          });
+        }
+      }
+
+      const backupModal = document.getElementById('backup-settings-modal');
+      const backupInput1 = document.getElementById('backup-target-input-1');
+      const backupInput2 = document.getElementById('backup-target-input-2');
+      const btnBackupSettings = document.getElementById('btn-backup-settings');
+
+      function closeBackupModal() {
+        if (backupModal) backupModal.hidden = true;
+      }
+
+      if (btnBackupSettings && backupModal) {
+        btnBackupSettings.addEventListener('click', function () {
+          if (backupInput1) backupInput1.value = backupSettings.targetPaths[0] || '';
+          if (backupInput2) backupInput2.value = backupSettings.targetPaths[1] || '';
+          backupModal.hidden = false;
+          if (backupInput1) backupInput1.focus();
+        });
+      }
+
+      const backupCloseBtn = document.getElementById('backup-modal-close');
+      const backupCancelBtn = document.getElementById('backup-modal-cancel');
+      if (backupCloseBtn) backupCloseBtn.addEventListener('click', closeBackupModal);
+      if (backupCancelBtn) backupCancelBtn.addEventListener('click', closeBackupModal);
+
+      function browseBackupFolder(inputEl, slotNum) {
+        if (!inputEl) return;
+        if (typeof window.showDirectoryPicker === 'function') {
+          window.showDirectoryPicker({ mode: 'readwrite' }).then(function (dirHandle) {
+            if (dirHandle && dirHandle.name) {
+              const current = (inputEl.value || '').trim();
+              const prefix = current.match(/^[A-Za-z]:\\/) ? current.slice(0, 3) : 'D:\\';
+              inputEl.value = prefix + dirHandle.name;
+            }
+          }).catch(function () {});
+        } else {
+          const picked = window.prompt('백업 위치 ' + slotNum + ' 폴더 경로를 입력하세요:', inputEl.value || (slotNum === 1 ? 'D:\\Backup' : 'E:\\Archive\\Backup'));
+          if (picked !== null && picked.trim()) {
+            inputEl.value = picked.trim().replace(/\//g, '\\');
+          }
+        }
+      }
+
+      const btnBrowse1 = document.getElementById('btn-backup-browse-1');
+      const btnBrowse2 = document.getElementById('btn-backup-browse-2');
+      const btnClear1 = document.getElementById('btn-backup-clear-1');
+      const btnClear2 = document.getElementById('btn-backup-clear-2');
+      if (btnBrowse1) btnBrowse1.addEventListener('click', function () { browseBackupFolder(backupInput1, 1); });
+      if (btnBrowse2) btnBrowse2.addEventListener('click', function () { browseBackupFolder(backupInput2, 2); });
+      if (btnClear1 && backupInput1) {
+        btnClear1.addEventListener('click', function () {
+          backupInput1.value = '';
+          backupInput1.focus();
+        });
+      }
+      if (btnClear2 && backupInput2) {
+        btnClear2.addEventListener('click', function () {
+          backupInput2.value = '';
+          backupInput2.focus();
+        });
+      }
+
+      const backupForm = document.getElementById('backup-settings-form');
+      if (backupForm && backupInput1) {
+        backupForm.addEventListener('submit', function (e) {
+          e.preventDefault();
+          const path1 = backupInput1.value.trim().replace(/\//g, '\\');
+          const path2 = backupInput2 ? backupInput2.value.trim().replace(/\//g, '\\') : '';
+          backupSettings.targetPaths = [path1 || null, path2 && path2 !== path1 ? path2 : null];
+          const configured = getConfiguredBackupPaths();
+          closeBackupModal();
+          if (configured.length === 0) {
+            setStatus('백업 저장 위치가 지정되지 않아 타임스탬프 백업 메뉴가 비활성화되었습니다.', true);
+          } else {
+            setStatus('타임스탬프 백업 위치(' + configured.length + '곳: ' + configured.join(', ') + ')가 저장되었습니다.');
+          }
+        });
+      }
+      syncDriveDropdowns();
+            renderSavedNetworks();
+            renderAll();
+            setStatus('"' + removed.alias + '" (' + removed.path + ') 경로를 목록에서 삭제했습니다.', true);
+          });
+
+          list.appendChild(li);
+        });
+      }
+
+      function closeNetworkModal() {
+        document.getElementById('network-modal').hidden = true;
+      }
+
+      document.getElementById('network-modal-close').addEventListener('click', closeNetworkModal);
+      document.getElementById('network-modal-cancel').addEventListener('click', closeNetworkModal);
+      document.getElementById('network-modal-form').addEventListener('submit', function (e) {
+        e.preventDefault();
+        const alias = document.getElementById('net-alias').value.trim();
+        const rawPath = document.getElementById('net-path').value.trim();
+        if (!alias || !rawPath) return;
+
+        const normalizedPath = rawPath.startsWith('\\\\') ? rawPath : '\\\\' + rawPath;
+        if (!savedNetworks.some(function (n) { return n.path === normalizedPath; })) {
+          savedNetworks.push({ alias: alias, path: normalizedPath });
+        }
+  
+      const deleteConfirmModal = document.getElementById('delete-confirm-modal');
+      function hideDeleteConfirmModal() {
+        if (deleteConfirmModal) deleteConfirmModal.hidden = true;
+      }
+      const delModalClose = document.getElementById('delete-modal-close');
+      const delModalCancel = document.getElementById('delete-modal-cancel');
+      const delModalConfirm = document.getElementById('delete-modal-confirm');
+      if (delModalClose) delModalClose.addEventListener('click', hideDeleteConfirmModal);
+      if (delModalCancel) delModalCancel.addEventListener('click', hideDeleteConfirmModal);
+      if (delModalConfirm) {
+        delModalConfirm.addEventListener('click', function () {
+          hideDeleteConfirmModal();
+          const activePane = state.panes[state.activePane];
+          const targets = activePane.items.filter(function (i) { return i.selected; });
+          if (targets.length === 0) return;
+          const targetIds = targets.map(function (i) { return i.id; });
+          runProgress('delete', targets, '', function () {
+            activePane.items = activePane.items.filter(function (i) { return targetIds.indexOf(i.id) === -1; });
+            setStatus(targets.length + '개 항목을 삭제했습니다.', true);
+            renderAll();
+          });
+        });
+      }
+
+      syncDriveDropdowns();
+
+        const targetPane = window.__pendingNetworkPane || state.activePane;
+        closeNetworkModal();
+        connectAddress(targetPane, normalizedPath);
+        document.getElementById('drive-' + targetPane).value = normalizedPath;
+        setStatus('"' + alias + '" (' + normalizedPath + ') 경로를 등록하고 연결했습니다.');
+      });
+
+      let isWindowMaximized = true;
+      const appWindowShell = document.getElementById('app-window-shell');
+      const btnWindowMax = document.getElementById('btn-window-maximize');
+      const iconWindowMax = document.getElementById('icon-window-maximize');
+      const windowModeLabel = document.getElementById('window-mode-label');
+
+      if (btnWindowMax && appWindowShell) {
+        btnWindowMax.addEventListener('click', function () {
+          isWindowMaximized = !isWindowMaximized;
+          appWindowShell.setAttribute('data-window-state', isWindowMaximized ? 'maximized' : 'normal');
+          if (isWindowMaximized) {
+            appWindowShell.className = 'relative w-full min-h-screen flex flex-col bg-light-surface transition-all duration-state-change';
+            btnWindowMax.setAttribute('aria-label', '이전 크기로 복원');
+            btnWindowMax.setAttribute('aria-pressed', 'true');
+            btnWindowMax.title = '이전 크기로 복원 (기본 최대화 실행)';
+            if (iconWindowMax) iconWindowMax.textContent = 'filter_none';
+            if (windowModeLabel) windowModeLabel.textContent = '최대화 실행 · 듀얼 뷰';
+            setStatus('창을 최대화 크기로 전환했습니다.');
+          } else {
+            appWindowShell.className = 'relative w-full max-w-[1120px] mx-auto my-gutter-md min-h-[760px] flex flex-col bg-light-surface rounded-md border border-light-outline-variant shadow-lg overflow-hidden transition-all duration-state-change';
+            btnWindowMax.setAttribute('aria-label', '창 최대화');
+            btnWindowMax.setAttribute('aria-pressed', 'false');
+            btnWindowMax.title = '최대화';
+            if (iconWindowMax) iconWindowMax.textContent = 'crop_square';
+            if (windowModeLabel) windowModeLabel.textContent = '창 모드 · 듀얼 뷰';
+            setStatus('창을 기본 크기로 복원했습니다.');
+          }
+        });
+      }
+
+      const favoriteFolders = [
+        { name: 'UI_디자인_에셋', drive: 'C', path: ['UI_디자인_에셋'], fullPath: 'C:\\UI_디자인_에셋' }
+      ];
+
+      function isFolderFavorited(pane, folderName) {
+        const targetPath = pane.path.concat([folderName]);
+        return favoriteFolders.some(function (f) {
+          return f.drive === pane.drive && f.path.length === targetPath.length && f.path.every(function (s, i) { return s === targetPath[i]; });
+        });
+      }
+
+      function syncFavoriteSelectOptions() {
+        ['left', 'right'].forEach(function (k) {
+          const sel = document.getElementById('drive-' + k);
+          if (!sel) return;
+          const existingGroup = sel.querySelector('optgroup[data-favorites-group]');
+          if (existingGroup) existingGroup.remove();
+          if (favoriteFolders.length === 0) return;
+
+          const group = document.createElement('optgroup');
+          group.setAttribute('data-favorites-group', 'true');
+          group.label = '★ 즐겨찾기 폴더';
+          favoriteFolders.forEach(function (fav, idx) {
+            const opt = document.createElement('option');
+            opt.value = '__FAV__' + idx;
+            opt.textContent = '★ ' + fav.name + ' (' + fav.fullPath + ')';
+            group.appendChild(opt);
+          });
+          const addOpt = sel.querySelector('option[value="__ADD_NEW__"]');
+          sel.insertBefore(group, addOpt);
+        });
+      }
+
+      ['left', 'right'].forEach(function (paneKey) {
+        const sel = document.getElementById('drive-' + paneKey);
+        if (!sel) return;
+        sel.addEventListener('change', function (e) {
+          const val = e.target.value;
+          if (val && val.startsWith('__QF__')) {
+            e.stopImmediatePropagation();
+            const folderKey = val.replace('__QF__', '');
+            const preset = quickFolderPresets[folderKey];
+            if (preset) {
+              const pane = state.panes[paneKey];
+              pane.drive = 'C';
+              pane.path = preset.path.slice();
+              pane.freeSpace = preset.freeSpace;
+              pane.items = preset.items.map(function (it, idx) {
+                return Object.assign({}, it, { id: paneKey + '_' + folderKey + '_' + idx, selected: false });
+              });
+              state.activePane = paneKey;
+              setStatus(preset.label + ' 폴더(' + getFullPath(pane) + ')로 이동했습니다.');
+              renderAll();
+            }
+            return;
+          }
+          if (val && val.startsWith('__FAV__')) {
+            e.stopImmediatePropagation();
+            const idx = parseInt(val.replace('__FAV__', ''), 10);
+            const fav = favoriteFolders[idx];
+            if (fav) {
+              const pane = state.panes[paneKey];
+              pane.drive = fav.drive;
+              pane.path = fav.path.slice();
+              state.activePane = paneKey;
+              sel.value = fav.drive.startsWith('\\\\') ? fav.drive : fav.drive;
+              setStatus('즐겨찾기 폴더 "' + fav.fullPath + '"(으)로 이동했습니다.');
+              renderAll();
+            }
+          }
+        }, true);
+      });
+
+      const homeLocations = {
+        left: { drive: 'C', path: [], fullPath: 'C:\\' },
+        right: { drive: 'C', path: [], fullPath: 'C:\\' }
+      };
+
+      function isFolderHome(paneKey, pane, folderName) {
+        const home = homeLocations[paneKey];
+        if (!home || home.drive !== pane.drive) return false;
+        const targetPath = pane.path.concat([folderName]);
+        return home.path.length === targetPath.length && home.path.every(function (s, i) { return s === targetPath[i]; });
+      }
+
+      function updateHomeButtons() {
+        ['left', 'right'].forEach(function (k) {
+          const btn = document.getElementById('home-' + k);
+          if (!btn) return;
+          const full = homeLocations[k].fullPath;
+          btn.title = '홈으로 이동 (' + full + ')';
+          btn.setAttribute('aria-label', (k === 'left' ? '왼쪽' : '오른쪽') + ' 패널 홈 위치로 이동 (' + full + ')');
+        });
+      }
+
+      ['left', 'right'].forEach(function (paneKey) {
+        const homeBtn = document.getElementById('home-' + paneKey);
+        if (!homeBtn) return;
+        homeBtn.addEventListener('click', function () {
+          const home = homeLocations[paneKey];
+          const pane = state.panes[paneKey];
+          pane.drive = home.drive;
+          pane.path = home.path.slice();
+          state.activePane = paneKey;
+          syncPaneInputs();
+          setStatus((paneKey === 'left' ? '왼쪽' : '오른쪽') + ' 패널 홈 위치(' + home.fullPath + ')로 이동했습니다.');
+          renderAll();
+        });
+      });
+
+      function hideItemContextMenu() {
+        const menu = document.getElementById('item-context-menu');
+        if (menu) menu.hidden = true;
+      }
+
+      function isArchiveFile(item) {
+        return Boolean(item && item.type === 'file' && /\.(zip|7z|rar|tar|gz|tgz)$/i.test(item.name || ''));
+      }
+
+      function compressItems(paneKey, clickedItem) {
+        const pane = state.panes[paneKey];
+        const selected = pane.items.filter(function (i) { return i.selected; });
+        const targets = (selected.length > 0 && selected.some(function (i) { return i.id === clickedItem.id; }))
+          ? selected
+          : [clickedItem];
+        const parentName = pane.path.length > 0
+          ? pane.path[pane.path.length - 1]
+          : (pane.drive.startsWith('\\\\') ? pane.drive.replace(/^\\\\/, '').replace(/[\\/:*?"<>|]/g, '_') : pane.drive + '드라이브');
+        const stamp = getTimestampSuffix();
+        const archiveName = parentName + stamp + '.zip';
+        const totalBytes = targets.reduce(function (acc, it) { return acc + (it.sizeBytes || 0); }, 0) || 4096;
+        const currentFullPath = getFullPath(pane);
+
+        runProgress('copy', targets, currentFullPath + '\\' + archiveName + ' (무압축 Store)', function () {
+          pane.items.push({
+            id: paneKey + '_zip_' + Date.now(),
+            name: archiveName,
+            type: 'file',
+            icon: 'folder_zip',
+            sizeBytes: totalBytes,
+            sizeLabel: formatBytes(totalBytes),
+            date: '2026-12-13 11:50',
+            selected: false,
+            compressionLevel: 'store'
+          });
+          renderAll();
+          setStatus('"' + archiveName + '" 파일을 최저 단계(무압축·Store)로 생성했습니다.');
+        });
+      }
+
+      function extractArchive(paneKey, item) {
+        const pane = state.panes[paneKey];
+        const folderName = item.name.replace(/\.(zip|7z|rar|tar|gz|tgz)$/i, '') || (item.name + '_압축해제');
+        const currentFullPath = getFullPath(pane);
+
+        runProgress('copy', [item], currentFullPath + '\\' + folderName, function () {
+          const exists = pane.items.some(function (i) { return i.name === folderName && i.type === 'folder'; });
+          if (!exists) {
+            pane.items.unshift({
+              id: paneKey + '_ext_' + Date.now(),
+              name: folderName,
+              type: 'folder',
+              sizeBytes: 0,
+              sizeLabel: '폴더',
+              date: '2026-12-13 11:50',
+              selected: false
+            });
+          }
+          renderAll();
+          setStatus('"' + item.name + '" 압축을 현재 위치의 "' + folderName + '" 폴더에 풀었습니다.');
+        });
+      }
+
+      function openItemContextMenu(clientX, clientY, paneKey, item) {
+        const menu = document.getElementById('item-context-menu');
+        if (!menu) return;
+        const pane = state.panes[paneKey];
+        const otherKey = paneKey === 'left' ? 'right' : 'left';
+        const isFav = item.type === 'folder' && isFolderFavorited(pane, item.name);
+        const isHome = item.type === 'folder' && isFolderHome(paneKey, pane, item.name);
+        const isArchive = isArchiveFile(item);
+        const targetPath = pane.path.concat([item.name]);
+        const itemFullPath = pane.drive.startsWith('\\\\') ? pane.drive + '\\' + targetPath.join('\\') : pane.drive + ':\\' + targetPath.join('\\');
+
+        let html =
+          '<button type="button" data-ctx-action="open" class="w-full px-gutter-md py-gutter-xs flex items-center gap-gutter-sm text-light-on-surface hover:bg-light-surface-container transition-colors">' +
+          '<span class="material-symbols-outlined text-[16px] text-light-on-surface-variant" aria-hidden="true">open_in_new</span>' +
+          '<span data-design-text-token="body-sm" class="font-body text-body-sm">열기</span>' +
+          '<span data-design-text-token="label-sm" class="ml-auto font-mono text-label-sm text-light-on-surface-variant">Enter</span>' +
+          '</button>' +
+          '<button type="button" data-ctx-action="copy" class="w-full px-gutter-md py-gutter-xs flex items-center gap-gutter-sm text-light-on-surface hover:bg-light-surface-container transition-colors">' +
+          '<span class="material-symbols-outlined text-[16px] text-light-on-surface-variant" aria-hidden="true">content_copy</span>' +
+          '<span data-design-text-token="body-sm" class="font-body text-body-sm">' + (otherKey === 'right' ? '오른쪽으로 복사' : '왼쪽으로 복사') + '</span>' +
+          '</button>' +
+          '<button type="button" data-ctx-action="move" class="w-full px-gutter-md py-gutter-xs flex items-center gap-gutter-sm text-light-on-surface hover:bg-light-surface-container transition-colors">' +
+          '<span class="material-symbols-outlined text-[16px] text-light-on-surface-variant" aria-hidden="true">drive_file_move</span>' +
+          '<span data-design-text-token="body-sm" class="font-body text-body-sm">' + (otherKey === 'right' ? '오른쪽으로 이동' : '왼쪽으로 이동') + '</span>' +
+          '</button>' +
+          '<button type="button" data-ctx-action="compress" class="w-full px-gutter-md py-gutter-xs flex items-center gap-gutter-sm text-light-on-surface hover:bg-light-surface-container transition-colors">' +
+          '<span class="material-symbols-outlined text-[16px] text-light-secondary" aria-hidden="true">folder_zip</span>' +
+          '<span data-design-text-token="body-sm" class="font-body text-body-sm">압축하기</span>' +
+          '<span data-design-text-token="label-sm" class="ml-auto font-label text-label-sm text-light-on-surface-variant">무압축</span>' +
+          '</button>' +
+          (isArchive
+            ? '<button type="button" data-ctx-action="extract" class="w-full px-gutter-md py-gutter-xs flex items-center gap-gutter-sm text-light-on-surface hover:bg-light-surface-container transition-colors">' +
+              '<span class="material-symbols-outlined text-[16px] text-light-primary" aria-hidden="true">unarchive</span>' +
+              '<span data-design-text-token="body-sm" class="font-body text-body-sm">압축풀기</span>' +
+              '</button>'
+            : '') +
+          (hasBackupTarget()
+            ? '<button type="button" data-ctx-action="timestamp-backup" class="w-full px-gutter-md py-gutter-xs flex items-center gap-gutter-sm text-light-on-surface hover:bg-light-surface-container transition-colors">' +
+              '<span class="material-symbols-outlined text-[16px] text-light-primary" aria-hidden="true">backup</span>' +
+              '<span data-design-text-token="body-sm" class="font-body text-body-sm">타임스탬프 백업</span>' +
+              '</button>'
+            : '<button type="button" data-ctx-action="timestamp-backup" disabled aria-disabled="true" title="백업 설정에서 저장 위치를 먼저 지정하세요" class="w-full px-gutter-md py-gutter-xs flex items-center gap-gutter-sm text-light-on-surface-variant/50 cursor-not-allowed">' +
+              '<span class="material-symbols-outlined text-[16px] text-light-on-surface-variant/50" aria-hidden="true">backup</span>' +
+              '<span data-design-text-token="body-sm" class="font-body text-body-sm">타임스탬프 백업</span>' +
+              '<span data-design-text-token="label-sm" class="ml-auto font-label text-label-sm text-light-on-surface-variant/60">경로 미지정</span>' +
+              '</button>') +
+          '<div class="my-gutter-xs border-t border-light-outline-variant"></div>';
+
+        if (item.type === 'folder') {
+          html +=
+            '<button type="button" data-ctx-action="favorite" class="w-full px-gutter-md py-gutter-xs flex items-center gap-gutter-sm text-light-on-surface hover:bg-light-surface-container transition-colors">' +
+            '<span class="material-symbols-outlined text-[16px] text-light-secondary" aria-hidden="true">' + (isFav ? 'star_half' : 'star') + '</span>' +
+            '<span data-design-text-token="body-sm" class="font-body text-body-sm">' + (isFav ? '즐겨찾기에서 제거' : '즐겨찾기에 추가') + '</span>' +
+            '</button>' +
+            '<button type="button" data-ctx-action="set-home" class="w-full px-gutter-md py-gutter-xs flex items-center gap-gutter-sm text-light-on-surface hover:bg-light-surface-container transition-colors">' +
+            '<span class="material-symbols-outlined text-[16px] text-light-primary" aria-hidden="true">home</span>' +
+            '<span data-design-text-token="body-sm" class="font-body text-body-sm">' + (isHome ? '현재 홈 위치 (지정됨)' : '홈 위치로 지정') + '</span>' +
+            '</button>';
+        }
+
+        html +=
+          '<button type="button" data-ctx-action="rename" class="w-full px-gutter-md py-gutter-xs flex items-center gap-gutter-sm text-light-on-surface hover:bg-light-surface-container transition-colors">' +
+          '<span class="material-symbols-outlined text-[16px] text-light-on-surface-variant" aria-hidden="true">edit</span>' +
+          '<span data-design-text-token="body-sm" class="font-body text-body-sm">이름 바꾸기</span>' +
+          '<span data-design-text-token="label-sm" class="ml-auto font-mono text-label-sm text-light-on-surface-variant">F2</span>' +
+          '</button>' +
+          '<button type="button" data-ctx-action="reveal" class="w-full px-gutter-md py-gutter-xs flex items-center gap-gutter-sm text-light-on-surface hover:bg-light-surface-container transition-colors">' +
+          '<span class="material-symbols-outlined text-[16px] text-light-on-surface-variant" aria-hidden="true">open_in_new</span>' +
+          '<span data-design-text-token="body-sm" class="font-body text-body-sm">Windows 탐색기에서 보기</span>' +
+          '</button>' +
+          '<button type="button" data-ctx-action="copy-path" class="w-full px-gutter-md py-gutter-xs flex items-center gap-gutter-sm text-light-on-surface hover:bg-light-surface-container transition-colors">' +
+          '<span class="material-symbols-outlined text-[16px] text-light-on-surface-variant" aria-hidden="true">content_copy</span>' +
+          '<span data-design-text-token="body-sm" class="font-body text-body-sm">전체 경로 복사</span>' +
+          '</button>' +
+          '<button type="button" data-ctx-action="copy-names" class="w-full px-gutter-md py-gutter-xs flex items-center gap-gutter-sm text-light-on-surface hover:bg-light-surface-container transition-colors">' +
+          '<span class="material-symbols-outlined text-[16px] text-light-on-surface-variant" aria-hidden="true">content_copy</span>' +
+          '<span data-design-text-token="body-sm" class="font-body text-body-sm">선택 파일명 클립보드에 복사</span>' +
+          '</button>' +
+          '<div class="my-gutter-xs border-t border-light-outline-variant"></div>' +
+          '<button type="button" data-ctx-action="delete" class="w-full px-gutter-md py-gutter-xs flex items-center gap-gutter-sm text-light-error hover:bg-light-error-container transition-colors">' +
+          '<span class="material-symbols-outlined text-[16px]" aria-hidden="true">delete</span>' +
+          '<span data-design-text-token="body-sm" class="font-body text-body-sm">선택 삭제</span>' +
+          '<span data-design-text-token="label-sm" class="ml-auto font-mono text-label-sm text-light-on-surface-variant">Del</span>' +
+          '</button>';
+
+        menu.innerHTML = html;
+        menu.hidden = false;
+
+        const maxX = Math.max(8, window.innerWidth - 264);
+        const maxY = Math.max(8, window.innerHeight - 470);
+        menu.style.left = Math.min(clientX, maxX) + 'px';
+        menu.style.top = Math.min(clientY, maxY) + 'px';
+
+        menu.querySelectorAll('button[data-ctx-action]').forEach(function (btn) {
+          btn.addEventListener('click', function (ev) {
+            ev.stopPropagation();
+            const action = btn.getAttribute('data-ctx-action');
+            hideItemContextMenu();
+            if (action === 'open') {
+              if (item.type === 'folder') {
+                pane.path.push(item.name);
+                setStatus(getFullPath(pane) + ' 폴더를 열었습니다.');
+                renderAll();
+              } else {
+                setStatus('"' + item.name + '" 파일을 실행했습니다.');
+              }
+            } else if (action === 'favorite' && item.type === 'folder') {
+              const existingIdx = favoriteFolders.findIndex(function (f) {
+                return f.drive === pane.drive && f.path.length === targetPath.length && f.path.every(function (s, i) { return s === targetPath[i]; });
+              });
+              if (existingIdx !== -1) {
+                favoriteFolders.splice(existingIdx, 1);
+                setStatus('"' + item.name + '" 폴더를 즐겨찾기에서 제거했습니다.', true);
+              } else {
+                favoriteFolders.push({ name: item.name, drive: pane.drive, path: targetPath, fullPath: itemFullPath });
+                setStatus('"' + item.name + '" 폴더를 드롭다운 즐겨찾기에 추가했습니다.');
+              }
+              syncFavoriteSelectOptions();
+            } else if (action === 'set-home' && item.type === 'folder') {
+              homeLocations[paneKey] = { drive: pane.drive, path: targetPath.slice(), fullPath: itemFullPath };
+              updateHomeButtons();
+              setStatus((paneKey === 'left' ? '왼쪽' : '오른쪽') + ' 패널 홈 위치를 "' + itemFullPath + '"(으)로 지정했습니다.');
+            } else if (action === 'compress') {
+              compressItems(paneKey, item);
+            } else if (action === 'extract') {
+              extractArchive(paneKey, item);
+            } else if (action === 'timestamp-backup') {
+              runTimestampBackup(paneKey, item);
+            } else if (action === 'copy' || action === 'move') {
+              item.selected = true;
+              transferItems(paneKey, otherKey, action === 'move');
+            } else if (action === 'rename') {
+              const nextName = window.prompt('새 이름을 입력하세요:', item.name);
+              if (nextName && nextName.trim() && nextName.trim() !== item.name) {
+                const oldName = item.name;
+                item.name = nextName.trim();
+                renderAll();
+                setStatus('"' + oldName + '" 이름을 "' + item.name + '"(으)로 변경했습니다.');
+              }
+            } else if (action === 'reveal') {
+              setStatus('Windows 탐색기에서 "' + itemFullPath + '" 위치를 열었습니다.');
+            } else if (action === 'copy-path') {
+              if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(itemFullPath).catch(function () {});
+              }
+              setStatus('전체 경로를 복사했습니다: ' + itemFullPath);
+            } else if (action === 'copy-names') {
+              const selectedNames = pane.items.filter(function (i) { return i.selected; }).map(function (i) { return i.name; });
+              const namesToCopy = selectedNames.length > 0 ? selectedNames : [item.name];
+              const textToCopy = namesToCopy.join('\n');
+              if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(textToCopy).catch(function () {});
+              }
+              setStatus(namesToCopy.length > 1 ? namesToCopy.length + '개 선택 파일명을 클립보드에 복사했습니다.' : '파일명을 클립보드에 복사했습니다: ' + item.name);
+            } else if (action === 'delete') {
+              item.selected = true;
+              renderAll();
+              document.getElementById('btn-delete').click();
+            }
+          });
+        });
+      }
+
+      function openEmptySpaceContextMenu(clientX, clientY, paneKey) {
+        const menu = document.getElementById('item-context-menu');
+        if (!menu) return;
+        const pane = state.panes[paneKey];
+        const currentFullPath = getFullPath(pane);
+        const home = homeLocations[paneKey];
+        const isCurrentHome = home && home.drive === pane.drive && home.path.length === pane.path.length && home.path.every(function (s, i) { return s === pane.path[i]; });
+
+        const html =
+          '<button type="button" data-empty-action="new-folder" class="w-full px-gutter-md py-gutter-xs flex items-center gap-gutter-sm text-light-on-surface hover:bg-light-surface-container transition-colors">' +
+          '<span class="material-symbols-outlined text-[16px] text-light-secondary" aria-hidden="true">create_new_folder</span>' +
+          '<span data-design-text-token="body-sm" class="font-body text-body-sm">새 폴더 만들기</span>' +
+          '<span data-design-text-token="label-sm" class="ml-auto font-mono text-label-sm text-light-on-surface-variant">Ctrl+Shift+N</span>' +
+          '</button>' +
+          '<button type="button" data-empty-action="new-file" class="w-full px-gutter-md py-gutter-xs flex items-center gap-gutter-sm text-light-on-surface hover:bg-light-surface-container transition-colors">' +
+          '<span class="material-symbols-outlined text-[16px] text-light-primary" aria-hidden="true">note_add</span>' +
+          '<span data-design-text-token="body-sm" class="font-body text-body-sm">새 텍스트 문서</span>' +
+          '</button>' +
+          '<button type="button" data-empty-action="paste" class="w-full px-gutter-md py-gutter-xs flex items-center gap-gutter-sm text-light-on-surface hover:bg-light-surface-container transition-colors">' +
+          '<span class="material-symbols-outlined text-[16px] text-light-on-surface-variant" aria-hidden="true">content_paste</span>' +
+          '<span data-design-text-token="body-sm" class="font-body text-body-sm">붙여넣기</span>' +
+          '<span data-design-text-token="label-sm" class="ml-auto font-mono text-label-sm text-light-on-surface-variant">Ctrl+V</span>' +
+          '</button>' +
+          '<div class="my-gutter-xs border-t border-light-outline-variant"></div>' +
+          '<button type="button" data-empty-action="refresh" class="w-full px-gutter-md py-gutter-xs flex items-center gap-gutter-sm text-light-on-surface hover:bg-light-surface-container transition-colors">' +
+          '<span class="material-symbols-outlined text-[16px] text-light-on-surface-variant" aria-hidden="true">refresh</span>' +
+          '<span data-design-text-token="body-sm" class="font-body text-body-sm">새로고침</span>' +
+          '<span data-design-text-token="label-sm" class="ml-auto font-mono text-label-sm text-light-on-surface-variant">F5</span>' +
+          '</button>' +
+          '<button type="button" data-empty-action="toggle-sort" class="w-full px-gutter-md py-gutter-xs flex items-center gap-gutter-sm text-light-on-surface hover:bg-light-surface-container transition-colors">' +
+          '<span class="material-symbols-outlined text-[16px] text-light-on-surface-variant" aria-hidden="true">swap_vert</span>' +
+          '<span data-design-text-token="body-sm" class="font-body text-body-sm">정렬 순서 전환</span>' +
+          '</button>' +
+          '<button type="button" data-empty-action="toggle-hidden" class="w-full px-gutter-md py-gutter-xs flex items-center gap-gutter-sm text-light-on-surface hover:bg-light-surface-container transition-colors">' +
+          '<span class="material-symbols-outlined text-[16px] text-light-on-surface-variant" aria-hidden="true">visibility</span>' +
+          '<span data-design-text-token="body-sm" class="font-body text-body-sm">숨김 파일 표시 전환</span>' +
+          '</button>' +
+          '<div class="my-gutter-xs border-t border-light-outline-variant"></div>' +
+          '<button type="button" data-empty-action="set-home-here" class="w-full px-gutter-md py-gutter-xs flex items-center gap-gutter-sm text-light-on-surface hover:bg-light-surface-container transition-colors">' +
+          '<span class="material-symbols-outlined text-[16px] text-light-primary" aria-hidden="true">home</span>' +
+          '<span data-design-text-token="body-sm" class="font-body text-body-sm">' + (isCurrentHome ? '현재 홈 위치 (지정됨)' : '현재 폴더를 홈으로 지정') + '</span>' +
+          '</button>' +
+          '<button type="button" data-empty-action="reveal-here" class="w-full px-gutter-md py-gutter-xs flex items-center gap-gutter-sm text-light-on-surface hover:bg-light-surface-container transition-colors">' +
+          '<span class="material-symbols-outlined text-[16px] text-light-on-surface-variant" aria-hidden="true">open_in_new</span>' +
+          '<span data-design-text-token="body-sm" class="font-body text-body-sm">Windows 탐색기에서 보기</span>' +
+          '</button>' +
+          '<button type="button" data-empty-action="copy-here" class="w-full px-gutter-md py-gutter-xs flex items-center gap-gutter-sm text-light-on-surface hover:bg-light-surface-container transition-colors">' +
+          '<span class="material-symbols-outlined text-[16px] text-light-on-surface-variant" aria-hidden="true">content_copy</span>' +
+          '<span data-design-text-token="body-sm" class="font-body text-body-sm">현재 경로 복사</span>' +
+          '</button>';
+
+        menu.innerHTML = html;
+        menu.hidden = false;
+
+        const maxX = Math.max(8, window.innerWidth - 264);
+        const maxY = Math.max(8, window.innerHeight - 360);
+        menu.style.left = Math.min(clientX, maxX) + 'px';
+        menu.style.top = Math.min(clientY, maxY) + 'px';
+
+        menu.querySelectorAll('button[data-empty-action]').forEach(function (btn) {
+          btn.addEventListener('click', function (ev) {
+            ev.stopPropagation();
+            const action = btn.getAttribute('data-empty-action');
+            hideItemContextMenu();
+            if (action === 'new-folder') {
+              const folderName = window.prompt('새 폴더 이름을 입력하세요:', '새_폴더');
+              if (folderName && folderName.trim()) {
+                pane.items.unshift({
+                  id: paneKey + '_nf_' + Date.now(),
+                  name: folderName.trim(),
+                  type: 'folder',
+                  isEmpty: true,
+                  sizeBytes: 0,
+                  sizeLabel: '빈 폴더',
+                  date: '2026-12-13 02:20',
+                  selected: false
+                });
+                renderAll();
+                setStatus('"' + folderName.trim() + '" 새 폴더를 만들었습니다.');
+              }
+            } else if (action === 'new-file') {
+              const fileName = window.prompt('새 텍스트 문서 이름을 입력하세요:', '새_메모.txt');
+              if (fileName && fileName.trim()) {
+                pane.items.push({
+                  id: paneKey + '_nt_' + Date.now(),
+                  name: fileName.trim(),
+                  type: 'file',
+                  icon: 'article',
+                  sizeBytes: 0,
+                  sizeLabel: '0 B',
+                  date: '2026-12-13 02:20',
+                  selected: false
+                });
+                renderAll();
+                setStatus('"' + fileName.trim() + '" 문서를 만들었습니다.');
+              }
+            } else if (action === 'paste') {
+              setStatus('"' + currentFullPath + '" 위치에 클립보드 항목을 붙여넣었습니다.');
+            } else if (action === 'refresh') {
+              renderAll();
+              setStatus('"' + currentFullPath + '" 목록을 새로고침했습니다.');
+            } else if (action === 'toggle-sort') {
+              pane.sortAsc = !pane.sortAsc;
+              renderAll();
+              setStatus((paneKey === 'left' ? '왼쪽' : '오른쪽') + ' 패널 정렬 순서를 ' + (pane.sortAsc ? '오름차순' : '내림차순') + '으로 전환했습니다.');
+            } else if (action === 'toggle-hidden') {
+              const hidToggle = document.getElementById('chk-show-hidden');
+              if (hidToggle) {
+                hidToggle.checked = !hidToggle.checked;
+                hidToggle.dispatchEvent(new Event('change'));
+              }
+            } else if (action === 'set-home-here') {
+              homeLocations[paneKey] = { drive: pane.drive, path: pane.path.slice(), fullPath: currentFullPath };
+              updateHomeButtons();
+              setStatus((paneKey === 'left' ? '왼쪽' : '오른쪽') + ' 패널 홈 위치를 "' + currentFullPath + '"(으)로 지정했습니다.');
+            } else if (action === 'reveal-here') {
+              setStatus('Windows 탐색기에서 "' + currentFullPath + '" 폴더를 열었습니다.');
+            } else if (action === 'copy-here') {
+              if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(currentFullPath).catch(function () {});
+              }
+              setStatus('현재 경로를 복사했습니다: ' + currentFullPath);
+            }
+          });
+        });
+      }
+
+      ['left', 'right'].forEach(function (paneKey) {
+        const container = document.querySelector('#pane-' + paneKey + ' .flex-1.overflow-x-auto');
+        if (!container) return;
+        container.addEventListener('contextmenu', function (e) {
+          if (e.target.closest('tbody tr')) return;
+          e.preventDefault();
+          e.stopPropagation();
+          state.activePane = paneKey;
+          syncSelectionUI();
+          openEmptySpaceContextMenu(e.clientX, e.clientY, paneKey);
+        });
+      });
+
+      document.addEventListener('click', hideItemContextMenu);
+      document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape') hideItemContextMenu();
+      });
+
+
+      const transferModal = document.getElementById('transfer-confirm-modal');
+      let pendingTransfer = { fromKey: 'left', toKey: 'right', isMove: false };
+
+      function getSelectedConflictMode() {
+        const checked = document.querySelector('input[name="transfer-conflict"]:checked');
+        return checked ? checked.value : 'overwrite';
+      }
+
+      function syncConflictCards() {
+        const mode = getSelectedConflictMode();
+        const isMove = pendingTransfer.isMove;
+        const activeCardClasses = isMove
+          ? 'flex flex-col gap-0.5 p-gutter-sm rounded border-2 border-light-secondary bg-light-secondary-container/40 cursor-pointer transition-colors duration-state-change'
+          : 'flex flex-col gap-0.5 p-gutter-sm rounded border-2 border-light-primary bg-light-surface-variant/60 cursor-pointer transition-colors duration-state-change';
+        const inactiveCardClasses = 'flex flex-col gap-0.5 p-gutter-sm rounded border border-light-outline-variant bg-light-surface-container-lowest cursor-pointer hover:bg-light-surface-container-low transition-colors duration-state-change';
+
+        document.querySelectorAll('[data-conflict-card]').forEach(function (card) {
+          const cardMode = card.getAttribute('data-conflict-card');
+          card.className = cardMode === mode ? activeCardClasses : inactiveCardClasses;
+        });
+      }
+
+      function updateTransferModalUI() {
+        const fromPane = state.panes[pendingTransfer.fromKey];
+        const toPane = state.panes[pendingTransfer.toKey];
+        const selected = fromPane.items.filter(function (i) { return i.selected; });
+        const totalBytes = selected.reduce(function (acc, i) { return acc + (i.sizeBytes || 0); }, 0);
+        const fromLabel = pendingTransfer.fromKey === 'left' ? '왼쪽 패널' : '오른쪽 패널';
+        const toLabel = pendingTransfer.toKey === 'left' ? '왼쪽 패널' : '오른쪽 패널';
+        const isMove = pendingTransfer.isMove;
+
+        const cardEl = document.getElementById('transfer-modal-card');
+        const iconWrap = document.getElementById('transfer-modal-icon-wrap');
+        const iconEl = document.getElementById('transfer-modal-icon');
+        const titleEl = document.getElementById('transfer-modal-title');
+        const subtitleEl = document.getElementById('transfer-modal-subtitle');
+        const srcEl = document.getElementById('transfer-source-path');
+        const arrowEl = document.getElementById('transfer-path-arrow');
+        const dstEl = document.getElementById('transfer-target-path');
+        const headingEl = document.getElementById('transfer-list-heading');
+        const listEl = document.getElementById('transfer-modal-list');
+        const btnCopy = document.getElementById('transfer-mode-copy');
+        const btnMove = document.getElementById('transfer-mode-move');
+        const confirmBtn = document.getElementById('transfer-modal-confirm');
+        const confirmIcon = document.getElementById('transfer-confirm-icon');
+        const confirmLabel = document.getElementById('transfer-confirm-label');
+
+        if (cardEl) {
+          cardEl.className = isMove
+            ? 'w-full max-w-lg rounded-md border border-light-secondary bg-light-surface-container-lowest p-gutter-xl shadow-lg transition-colors duration-state-change'
+            : 'w-full max-w-lg rounded-md border border-light-primary bg-light-surface-container-lowest p-gutter-xl shadow-lg transition-colors duration-state-change';
+        }
+        if (iconWrap) {
+          iconWrap.className = isMove
+            ? 'w-10 h-10 rounded-full bg-light-secondary-container text-light-on-secondary-container flex items-center justify-center shrink-0 transition-colors duration-state-change'
+            : 'w-10 h-10 rounded-full bg-light-surface-variant text-light-primary flex items-center justify-center shrink-0 transition-colors duration-state-change';
+        }
+        if (iconEl) iconEl.textContent = isMove ? 'drive_file_move' : 'content_copy';
+        if (titleEl) titleEl.textContent = isMove ? '선택한 항목 이동' : '선택한 항목 복사';
+        if (subtitleEl) subtitleEl.textContent = fromLabel + ' → ' + toLabel + ' · 총 ' + selected.length + '개 항목 (' + formatBytes(totalBytes) + ')';
+        if (srcEl) srcEl.textContent = getFullPath(fromPane);
+        if (arrowEl) {
+          arrowEl.className = isMove
+            ? 'material-symbols-outlined text-[18px] text-light-secondary shrink-0 transition-colors duration-state-change'
+            : 'material-symbols-outlined text-[18px] text-light-primary shrink-0 transition-colors duration-state-change';
+        }
+        if (dstEl) {
+          dstEl.textContent = getFullPath(toPane);
+          dstEl.className = isMove
+            ? 'font-mono text-mono-sm text-light-secondary truncate transition-colors duration-state-change'
+            : 'font-mono text-mono-sm text-light-primary truncate transition-colors duration-state-change';
+        }
+        if (headingEl) headingEl.textContent = '전송 대상 항목 (' + selected.length + '개)';
+
+        if (btnCopy && btnMove) {
+          btnCopy.setAttribute('aria-pressed', isMove ? 'false' : 'true');
+          btnMove.setAttribute('aria-pressed', isMove ? 'true' : 'false');
+          btnCopy.className = isMove
+            ? 'inline-flex items-center gap-1.5 px-gutter-md py-1 rounded-sm text-light-on-surface-variant hover:text-light-on-surface transition-colors duration-state-change'
+            : 'inline-flex items-center gap-1.5 px-gutter-md py-1 rounded-sm bg-light-primary text-light-on-primary transition-colors duration-state-change';
+          btnMove.className = isMove
+            ? 'inline-flex items-center gap-1.5 px-gutter-md py-1 rounded-sm bg-light-secondary text-light-on-secondary transition-colors duration-state-change'
+            : 'inline-flex items-center gap-1.5 px-gutter-md py-1 rounded-sm text-light-on-surface-variant hover:text-light-on-surface transition-colors duration-state-change';
+        }
+
+        if (confirmBtn) {
+          confirmBtn.className = isMove
+            ? 'inline-flex items-center gap-gutter-xs px-gutter-lg py-gutter-sm rounded bg-light-secondary text-light-on-secondary hover:opacity-90 transition-opacity duration-state-change'
+            : 'inline-flex items-center gap-gutter-xs px-gutter-lg py-gutter-sm rounded bg-light-primary text-light-on-primary hover:bg-light-primary-container transition-colors duration-state-change';
+        }
+        if (confirmIcon) confirmIcon.textContent = isMove ? 'drive_file_move' : 'content_copy';
+        if (confirmLabel) confirmLabel.textContent = selected.length + '개 항목 ' + (isMove ? '이동' : '복사');
+
+        if (listEl) {
+          listEl.innerHTML = selected.slice(0, 5).map(function (item) {
+            const iconName = item.type === 'folder' ? 'folder' : (item.icon || 'description');
+            const iconColor = item.type === 'folder' ? 'text-light-secondary' : 'text-light-primary';
+            return '<div class="flex items-center justify-between gap-gutter-sm">' +
+              '<span class="inline-flex items-center gap-gutter-xs min-w-0 flex-1">' +
+              '<span class="material-symbols-outlined text-[16px] ' + iconColor + ' shrink-0" aria-hidden="true">' + iconName + '</span>' +
+              '<span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface truncate">' + item.name + '</span>' +
+              '</span>' +
+              '<span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-on-surface-variant shrink-0">' + item.sizeLabel + '</span>' +
+              '</div>';
+          }).join('') + (selected.length > 5
+            ? '<div data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant pt-1">외 ' + (selected.length - 5) + '개 항목 더 있음</div>'
+            : '');
+        }
+
+        syncConflictCards();
+      }
+
+      function openTransferModal(fromKey, toKey, isMove) {
+        const selected = state.panes[fromKey].items.filter(function (i) { return i.selected; });
+        if (selected.length === 0) return;
+        pendingTransfer = { fromKey: fromKey, toKey: toKey, isMove: isMove };
+        updateTransferModalUI();
+        if (transferModal) transferModal.hidden = false;
+      }
+
+      function hideTransferModal() {
+        if (transferModal) transferModal.hidden = true;
+      }
+
+      function confirmTransferModal() {
+        const conflictMode = getSelectedConflictMode();
+        hideTransferModal();
+        transferItems(pendingTransfer.fromKey, pendingTransfer.toKey, pendingTransfer.isMove, conflictMode);
+      }
+
+      const modeCopyBtn = document.getElementById('transfer-mode-copy');
+      const modeMoveBtn = document.getElementById('transfer-mode-move');
+      if (modeCopyBtn) {
+        modeCopyBtn.addEventListener('click', function () {
+          pendingTransfer.isMove = false;
+          updateTransferModalUI();
+        });
+      }
+      if (modeMoveBtn) {
+        modeMoveBtn.addEventListener('click', function () {
+          pendingTransfer.isMove = true;
+          updateTransferModalUI();
+        });
+      }
+
+      document.querySelectorAll('input[name="transfer-conflict"]').forEach(function (radio) {
+        radio.addEventListener('change', syncConflictCards);
+      });
+
+      const transferCloseBtn = document.getElementById('transfer-modal-close');
+      const transferCancelBtn = document.getElementById('transfer-modal-cancel');
+      const transferConfirmBtn = document.getElementById('transfer-modal-confirm');
+      if (transferCloseBtn) transferCloseBtn.addEventListener('click', hideTransferModal);
+      if (transferCancelBtn) transferCancelBtn.addEventListener('click', hideTransferModal);
+      if (transferConfirmBtn) transferConfirmBtn.addEventListener('click', confirmTransferModal);
+
+      document.addEventListener('keydown', function (e) {
+        if (!transferModal || transferModal.hidden) return;
+        if (e.key === 'Escape') {
+          e.preventDefault();
+          hideTransferModal();
+        } else if (e.key === 'Enter') {
+          e.preventDefault();
+          confirmTransferModal();
+        }
+      });
+      syncDriveDropdowns();
+      syncPaneInputs();
+      syncFavoriteSelectOptions();
+      updateHomeButtons();
+      renderSavedNetworks();
+      renderAll();
+      updateTransferModalUI();
+    })();
+  </script>
+
+
+</body></html>
