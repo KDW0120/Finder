@@ -163,98 +163,173 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
 
     <!-- Windows Custom Title Bar & Unified Directional Command Bar -->
     <header class="sticky top-0 z-20 bg-light-surface border-b border-light-outline-variant">
-      <!-- Windows Caption Bar with Workspace Tabs -->
-      <div class="flex items-center justify-between px-gutter-lg pt-1.5 bg-light-surface-container-low border-b border-light-outline-variant gap-gutter-md">
-        <div class="flex items-center gap-gutter-sm min-w-0 flex-1 overflow-x-auto">
+      <!-- Windows Caption Bar with App Tree Menu & Workspace Tabs -->
+      <div class="flex items-center justify-between px-gutter-lg pt-1.5 bg-light-surface-container-low gap-gutter-md">
+        <div class="flex items-center gap-gutter-sm min-w-0 flex-1">
           <div class="flex items-center justify-center w-6 h-6 rounded-sm bg-light-primary text-light-on-primary shrink-0 mb-1">
             <span class="material-symbols-outlined text-[15px]" aria-hidden="true">view_column_2</span>
           </div>
-          <div id="workspace-tabs" role="tablist" aria-label="작업 탭" class="flex items-end gap-gutter-xs"></div>
-          <button id="btn-new-tab" type="button" aria-label="새 탭 열기" title="새 탭 열기" class="inline-flex items-center justify-center w-7 h-7 mb-1 rounded-sm text-light-on-surface-variant hover:bg-light-surface-container-high hover:text-light-on-surface transition-colors duration-state-change shrink-0">
-            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">add</span>
-          </button>
-        </div>
-        <div class="flex items-center gap-gutter-xs pb-1 shrink-0" role="group" aria-label="창 제어">
-          <button type="button" aria-label="창 최소화" title="최소화" class="inline-flex items-center justify-center w-8 h-7 rounded-sm text-light-on-surface-variant hover:bg-light-surface-container-high hover:text-light-on-surface transition-colors duration-state-change">
-            <span class="material-symbols-outlined text-[16px]" aria-hidden="true">minimize</span>
-          </button>
-          <button id="btn-window-maximize" type="button" aria-label="이전 크기로 복원" aria-pressed="true" title="이전 크기로 복원 (기본 최대화 실행)" class="inline-flex items-center justify-center w-8 h-7 rounded-sm text-light-on-surface-variant hover:bg-light-surface-container-high hover:text-light-on-surface transition-colors duration-state-change">
-            <span id="icon-window-maximize" class="material-symbols-outlined text-[14px]" aria-hidden="true">filter_none</span>
-          </button>
-          <button type="button" aria-label="창 닫기" title="닫기" class="inline-flex items-center justify-center w-8 h-7 rounded-sm text-light-on-surface-variant hover:bg-light-error hover:text-light-on-error transition-colors duration-state-change">
-            <span class="material-symbols-outlined text-[16px]" aria-hidden="true">close</span>
-          </button>
-        </div>
-      </div>
 
-      <!-- Command Bar -->
-      <div class="px-gutter-lg py-gutter-md">
-      <div class="flex flex-wrap items-center justify-between gap-gutter-lg">
-        <!-- Active Selection Summary + Hidden Files Toggle -->
-        <div class="flex items-center gap-gutter-md">
-          <div>
-            <h1 data-design-text-token="title-lg" class="font-headline text-title-lg text-light-on-surface">파일 작업</h1>
-            <p id="active-summary" data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">
+          <!-- App Tree Menu Trigger (In front of Tabs) -->
+          <div class="relative shrink-0 mb-1" id="app-menu-wrapper">
+            <button id="btn-app-menu" type="button" aria-haspopup="true" aria-expanded="false" class="inline-flex items-center gap-1 px-gutter-sm py-1 rounded-sm border border-light-outline-variant bg-light-surface-container-lowest font-label text-label-md text-light-on-surface hover:bg-light-surface-container transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-[16px] text-light-primary" aria-hidden="true">menu</span>
+              <span>메뉴</span>
+              <span id="app-menu-arrow" class="material-symbols-outlined text-[15px] text-light-on-surface-variant" aria-hidden="true">expand_more</span>
+            </button>
+
+            <!-- Tree-Style Expandable Menu Panel -->
+            <div id="app-tree-menu" role="menu" aria-label="주 메뉴 트리" hidden class="absolute left-0 top-full mt-1.5 z-50 w-72 rounded-md border border-light-outline-variant bg-light-surface-container-lowest shadow-lg py-gutter-xs">
+              <!-- Tree Node: 파일 -->
+              <div data-tree-branch="file">
+                <button type="button" data-tree-toggle="file" aria-expanded="true" class="w-full px-gutter-md py-1.5 flex items-center justify-between gap-gutter-sm text-left text-light-on-surface hover:bg-light-surface-container transition-colors duration-state-change">
+                  <span class="inline-flex items-center gap-gutter-xs">
+                    <span data-tree-chevron class="material-symbols-outlined text-[16px] text-light-on-surface-variant transition-transform duration-state-change" aria-hidden="true">expand_more</span>
+                    <span class="material-symbols-outlined text-[16px] text-light-primary" aria-hidden="true">folder</span>
+                    <span data-design-text-token="label-md" class="font-label text-label-md">파일</span>
+                  </span>
+                  <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-on-surface-variant">4</span>
+                </button>
+                <div data-tree-children="file" class="ml-4 pl-2 border-l border-light-outline-variant flex flex-col py-0.5">
+                  <button id="btn-copy-lr" data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" type="button" role="menuitem" class="w-full px-gutter-sm py-1.5 rounded-sm flex items-center justify-between gap-gutter-sm text-left text-light-on-surface hover:bg-light-surface-container disabled:opacity-40 disabled:pointer-events-none transition-colors duration-state-change">
+                    <span class="inline-flex items-center gap-gutter-sm">
+                      <span class="material-symbols-outlined text-[16px] text-light-primary" aria-hidden="true">content_copy</span>
+                      <span data-design-text-token="body-sm" class="font-body text-body-sm">오른쪽으로 복사</span>
+                    </span>
+                    <span class="material-symbols-outlined text-[15px] text-light-on-surface-variant" aria-hidden="true">arrow_forward</span>
+                  </button>
+                  <button id="btn-move-lr" data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" type="button" role="menuitem" class="w-full px-gutter-sm py-1.5 rounded-sm flex items-center justify-between gap-gutter-sm text-left text-light-on-surface hover:bg-light-surface-container disabled:opacity-40 disabled:pointer-events-none transition-colors duration-state-change">
+                    <span class="inline-flex items-center gap-gutter-sm">
+                      <span class="material-symbols-outlined text-[16px] text-light-secondary" aria-hidden="true">drive_file_move</span>
+                      <span data-design-text-token="body-sm" class="font-body text-body-sm">오른쪽으로 이동</span>
+                    </span>
+                    <span class="material-symbols-outlined text-[15px] text-light-on-surface-variant" aria-hidden="true">arrow_forward</span>
+                  </button>
+                  <button id="btn-copy-rl" data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" type="button" role="menuitem" class="w-full px-gutter-sm py-1.5 rounded-sm flex items-center justify-between gap-gutter-sm text-left text-light-on-surface hover:bg-light-surface-container disabled:opacity-40 disabled:pointer-events-none transition-colors duration-state-change">
+                    <span class="inline-flex items-center gap-gutter-sm">
+                      <span class="material-symbols-outlined text-[16px] text-light-primary" aria-hidden="true">content_copy</span>
+                      <span data-design-text-token="body-sm" class="font-body text-body-sm">왼쪽으로 복사</span>
+                    </span>
+                    <span class="material-symbols-outlined text-[15px] text-light-on-surface-variant" aria-hidden="true">arrow_back</span>
+                  </button>
+                  <button id="btn-move-rl" data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" type="button" role="menuitem" class="w-full px-gutter-sm py-1.5 rounded-sm flex items-center justify-between gap-gutter-sm text-left text-light-on-surface hover:bg-light-surface-container disabled:opacity-40 disabled:pointer-events-none transition-colors duration-state-change">
+                    <span class="inline-flex items-center gap-gutter-sm">
+                      <span class="material-symbols-outlined text-[16px] text-light-secondary" aria-hidden="true">drive_file_move</span>
+                      <span data-design-text-token="body-sm" class="font-body text-body-sm">왼쪽으로 이동</span>
+                    </span>
+                    <span class="material-symbols-outlined text-[15px] text-light-on-surface-variant" aria-hidden="true">arrow_back</span>
+                  </button>
+                </div>
+              </div>
+
+              <div class="my-1 border-t border-light-outline-variant"></div>
+
+              <!-- Tree Node: 편집 -->
+              <div data-tree-branch="edit">
+                <button type="button" data-tree-toggle="edit" aria-expanded="false" class="w-full px-gutter-md py-1.5 flex items-center justify-between gap-gutter-sm text-left text-light-on-surface hover:bg-light-surface-container transition-colors duration-state-change">
+                  <span class="inline-flex items-center gap-gutter-xs">
+                    <span data-tree-chevron class="material-symbols-outlined text-[16px] text-light-on-surface-variant transition-transform duration-state-change" aria-hidden="true">chevron_right</span>
+                    <span class="material-symbols-outlined text-[16px] text-light-secondary" aria-hidden="true">edit_note</span>
+                    <span data-design-text-token="label-md" class="font-label text-label-md">편집</span>
+                  </span>
+                  <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-on-surface-variant">2</span>
+                </button>
+                <div data-tree-children="edit" hidden class="ml-4 pl-2 border-l border-light-outline-variant flex flex-col py-0.5">
+                  <button id="btn-delete-empty" data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" type="button" role="menuitem" title="현재 활성 패널의 빈 폴더 일괄 삭제" class="w-full px-gutter-sm py-1.5 rounded-sm flex items-center justify-between gap-gutter-sm text-left text-light-error hover:bg-light-error-container hover:text-light-on-error-container disabled:opacity-40 disabled:pointer-events-none transition-colors duration-state-change">
+                    <span class="inline-flex items-center gap-gutter-sm">
+                      <span class="material-symbols-outlined text-[16px]" aria-hidden="true">folder_delete</span>
+                      <span data-design-text-token="body-sm" class="font-body text-body-sm">빈 폴더 삭제</span>
+                    </span>
+                  </button>
+                  <button id="btn-delete" data-component-id="button-destructive" data-component-type="button" data-component-variant="destructive" type="button" role="menuitem" class="w-full px-gutter-sm py-1.5 rounded-sm flex items-center justify-between gap-gutter-sm text-left text-light-error hover:bg-light-error-container hover:text-light-on-error-container disabled:opacity-40 disabled:pointer-events-none transition-colors duration-state-change">
+                    <span class="inline-flex items-center gap-gutter-sm">
+                      <span class="material-symbols-outlined text-[16px]" aria-hidden="true">delete</span>
+                      <span data-design-text-token="body-sm" class="font-body text-body-sm">선택 삭제</span>
+                    </span>
+                    <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-on-surface-variant">Del</span>
+                  </button>
+                </div>
+              </div>
+
+              <div class="my-1 border-t border-light-outline-variant"></div>
+
+              <!-- Tree Node: 보기 -->
+              <div data-tree-branch="view">
+                <button type="button" data-tree-toggle="view" aria-expanded="false" class="w-full px-gutter-md py-1.5 flex items-center justify-between gap-gutter-sm text-left text-light-on-surface hover:bg-light-surface-container transition-colors duration-state-change">
+                  <span class="inline-flex items-center gap-gutter-xs">
+                    <span data-tree-chevron class="material-symbols-outlined text-[16px] text-light-on-surface-variant transition-transform duration-state-change" aria-hidden="true">chevron_right</span>
+                    <span class="material-symbols-outlined text-[16px] text-light-primary" aria-hidden="true">visibility</span>
+                    <span data-design-text-token="label-md" class="font-label text-label-md">보기</span>
+                  </span>
+                  <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-on-surface-variant">1</span>
+                </button>
+                <div data-tree-children="view" hidden class="ml-4 pl-2 border-l border-light-outline-variant flex flex-col py-0.5">
+                  <label for="chk-show-hidden" class="w-full px-gutter-sm py-1.5 rounded-sm flex items-center justify-between gap-gutter-sm text-light-on-surface hover:bg-light-surface-container cursor-pointer select-none transition-colors duration-state-change">
+                    <span class="inline-flex items-center gap-gutter-sm">
+                      <span id="icon-show-hidden" class="material-symbols-outlined text-[16px] text-light-on-surface-variant" aria-hidden="true">visibility_off</span>
+                      <span data-design-text-token="body-sm" class="font-body text-body-sm">숨김 파일 표시</span>
+                    </span>
+                    <input id="chk-show-hidden" type="checkbox" class="w-4 h-4 rounded-sm border-light-outline text-light-primary focus:ring-light-primary cursor-pointer">
+                  </label>
+                </div>
+              </div>
+
+              <div class="my-1 border-t border-light-outline-variant"></div>
+
+              <!-- Tree Node: 백업 -->
+              <div data-tree-branch="backup">
+                <button type="button" data-tree-toggle="backup" aria-expanded="false" class="w-full px-gutter-md py-1.5 flex items-center justify-between gap-gutter-sm text-left text-light-on-surface hover:bg-light-surface-container transition-colors duration-state-change">
+                  <span class="inline-flex items-center gap-gutter-xs">
+                    <span data-tree-chevron class="material-symbols-outlined text-[16px] text-light-on-surface-variant transition-transform duration-state-change" aria-hidden="true">chevron_right</span>
+                    <span class="material-symbols-outlined text-[16px] text-light-primary" aria-hidden="true">backup</span>
+                    <span data-design-text-token="label-md" class="font-label text-label-md">백업</span>
+                  </span>
+                  <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-on-surface-variant">1</span>
+                </button>
+                <div data-tree-children="backup" hidden class="ml-4 pl-2 border-l border-light-outline-variant flex flex-col py-0.5">
+                  <button id="btn-backup-settings" data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" type="button" role="menuitem" title="타임스탬프 백업 저장 위치 설정" class="w-full px-gutter-sm py-1.5 rounded-sm flex items-center gap-gutter-sm text-left text-light-on-surface hover:bg-light-surface-container transition-colors duration-state-change">
+                    <span class="material-symbols-outlined text-[16px] text-light-primary" aria-hidden="true">settings</span>
+                    <span data-design-text-token="body-sm" class="font-body text-body-sm">타임스탬프 백업 설정...</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-gutter-sm min-w-0 flex-1 overflow-x-auto">
+            <div id="workspace-tabs" role="tablist" aria-label="작업 탭" class="flex items-end gap-gutter-xs"></div>
+            <button id="btn-new-tab" type="button" aria-label="새 탭 열기" title="새 탭 열기" class="inline-flex items-center justify-center w-7 h-7 mb-1 rounded-sm text-light-on-surface-variant hover:bg-light-surface-container-high hover:text-light-on-surface transition-colors duration-state-change shrink-0">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">add</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-gutter-sm pb-1 shrink-0">
+          <div class="hidden md:flex items-center gap-gutter-xs px-gutter-sm py-0.5 rounded bg-light-surface-container border border-light-outline-variant">
+            <span class="material-symbols-outlined text-[14px] text-light-primary" aria-hidden="true">folder_open</span>
+            <p id="active-summary" data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant whitespace-nowrap">
               왼쪽 패널 선택됨 · 2개 항목 (21.0 MB)
             </p>
           </div>
-          <label for="chk-show-hidden" class="flex items-center gap-gutter-xs pl-gutter-md border-l border-light-outline-variant cursor-pointer select-none shrink-0">
-            <input id="chk-show-hidden" type="checkbox" class="w-4 h-4 rounded-sm border-light-outline text-light-primary focus:ring-light-primary cursor-pointer">
-            <span id="icon-show-hidden" class="material-symbols-outlined text-[16px] text-light-on-surface-variant" aria-hidden="true">visibility_off</span>
-            <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface whitespace-nowrap">숨김 파일 표시</span>
-          </label>
-        </div>
-
-        <!-- Unified Bidirectional Action Bar -->
-        <div class="flex flex-wrap items-center gap-gutter-sm" role="toolbar" aria-label="파일 작업 도구 모음">
-          <!-- Left -> Right Group -->
-          <div class="flex items-center gap-gutter-xs p-gutter-xs rounded-md bg-light-surface-container-low border border-light-outline-variant">
-            <button id="btn-copy-lr" data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" type="button" class="inline-flex items-center justify-center gap-gutter-xs px-gutter-md py-gutter-sm rounded bg-light-primary text-light-on-primary hover:bg-light-primary-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary transition-colors duration-state-change ease-state-change disabled:opacity-40 disabled:pointer-events-none">
-              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">content_copy</span>
-              <span data-design-text-token="label-lg" class="font-label text-label-lg whitespace-nowrap">복사</span>
-              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_forward</span>
+          <div class="flex items-center gap-gutter-xs" role="group" aria-label="창 제어">
+            <button id="btn-theme" type="button" aria-label="라이트/다크 테마 전환" title="라이트/다크 테마 전환" class="inline-flex items-center justify-center w-8 h-7 rounded-sm text-light-on-surface-variant hover:bg-light-surface-container-high hover:text-light-on-surface transition-colors duration-state-change">
+              <span id="icon-theme" class="material-symbols-outlined text-[16px]" aria-hidden="true">dark_mode</span>
             </button>
-            <button id="btn-move-lr" data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" type="button" class="inline-flex items-center justify-center gap-gutter-xs px-gutter-md py-gutter-sm rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface hover:bg-light-surface-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary transition-colors duration-state-change ease-state-change disabled:opacity-40 disabled:pointer-events-none">
-              <span class="material-symbols-outlined text-[18px] text-light-secondary" aria-hidden="true">drive_file_move</span>
-              <span data-design-text-token="label-lg" class="font-label text-label-lg whitespace-nowrap">이동</span>
-              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_forward</span>
+            <button type="button" aria-label="창 최소화" title="최소화" class="inline-flex items-center justify-center w-8 h-7 rounded-sm text-light-on-surface-variant hover:bg-light-surface-container-high hover:text-light-on-surface transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-[16px]" aria-hidden="true">minimize</span>
+            </button>
+            <button id="btn-window-maximize" type="button" aria-label="이전 크기로 복원" aria-pressed="true" title="이전 크기로 복원 (기본 최대화 실행)" class="inline-flex items-center justify-center w-8 h-7 rounded-sm text-light-on-surface-variant hover:bg-light-surface-container-high hover:text-light-on-surface transition-colors duration-state-change">
+              <span id="icon-window-maximize" class="material-symbols-outlined text-[14px]" aria-hidden="true">filter_none</span>
+            </button>
+            <button type="button" aria-label="창 닫기" title="닫기" class="inline-flex items-center justify-center w-8 h-7 rounded-sm text-light-on-surface-variant hover:bg-light-error hover:text-light-on-error transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-[16px]" aria-hidden="true">close</span>
             </button>
           </div>
-
-          <!-- Right -> Left Group -->
-          <div class="flex items-center gap-gutter-xs p-gutter-xs rounded-md bg-light-surface-container-low border border-light-outline-variant">
-            <button id="btn-copy-rl" data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" type="button" class="inline-flex items-center justify-center gap-gutter-xs px-gutter-md py-gutter-sm rounded bg-light-primary text-light-on-primary hover:bg-light-primary-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary transition-colors duration-state-change ease-state-change disabled:opacity-40 disabled:pointer-events-none">
-              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_back</span>
-              <span data-design-text-token="label-lg" class="font-label text-label-lg whitespace-nowrap">복사</span>
-              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">content_copy</span>
-            </button>
-            <button id="btn-move-rl" data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" type="button" class="inline-flex items-center justify-center gap-gutter-xs px-gutter-md py-gutter-sm rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface hover:bg-light-surface-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary transition-colors duration-state-change ease-state-change disabled:opacity-40 disabled:pointer-events-none">
-              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_back</span>
-              <span data-design-text-token="label-lg" class="font-label text-label-lg whitespace-nowrap">이동</span>
-              <span class="material-symbols-outlined text-[18px] text-light-secondary" aria-hidden="true">drive_file_move</span>
-            </button>
-          </div>
-
-          <!-- Backup Settings -->
-          <button id="btn-backup-settings" data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" type="button" title="타임스탬프 백업 저장 위치 설정" class="inline-flex items-center justify-center gap-gutter-xs px-gutter-md py-gutter-sm rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface hover:bg-light-surface-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary transition-colors duration-state-change ease-state-change">
-            <span class="material-symbols-outlined text-[18px] text-light-primary" aria-hidden="true">backup</span>
-            <span data-design-text-token="label-lg" class="font-label text-label-lg whitespace-nowrap">백업 설정</span>
-          </button>
-
-          <!-- Destructive Delete Actions -->
-          <button id="btn-delete-empty" data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" type="button" title="현재 활성 패널의 빈 폴더 일괄 삭제" class="inline-flex items-center justify-center gap-gutter-xs px-gutter-md py-gutter-sm rounded border border-light-error/60 bg-light-surface-container-lowest text-light-error hover:bg-light-error-container hover:text-light-on-error-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-error transition-colors duration-state-change ease-state-change disabled:opacity-40 disabled:pointer-events-none">
-            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">folder_delete</span>
-            <span data-design-text-token="label-lg" class="font-label text-label-lg whitespace-nowrap">빈 폴더 삭제</span>
-          </button>
-          <button id="btn-delete" data-component-id="button-destructive" data-component-type="button" data-component-variant="destructive" type="button" class="inline-flex items-center justify-center gap-gutter-xs px-gutter-lg py-gutter-sm rounded border border-light-error bg-light-error-container text-light-on-error-container hover:bg-light-error hover:text-light-on-error focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-error transition-colors duration-state-change ease-state-change disabled:opacity-40 disabled:pointer-events-none">
-            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">delete</span>
-            <span data-design-text-token="label-lg" class="font-label text-label-lg whitespace-nowrap">선택 삭제</span>
-          </button>
         </div>
       </div>
 
       <!-- Inline Delete Confirmation Banner (Hidden by default) -->
-      <div id="delete-confirm-bar" hidden role="alertdialog" aria-labelledby="delete-confirm-text" class="mt-gutter-md flex flex-wrap items-center justify-between gap-gutter-md px-gutter-lg py-gutter-sm rounded-md bg-light-error-container border border-light-error text-light-on-error-container">
+      <div id="delete-confirm-bar" hidden role="alertdialog" aria-labelledby="delete-confirm-text" class="mx-gutter-lg my-gutter-sm flex flex-wrap items-center justify-between gap-gutter-md px-gutter-lg py-gutter-sm rounded-md bg-light-error-container border border-light-error text-light-on-error-container">
         <div class="flex items-center gap-gutter-sm">
           <span class="material-symbols-outlined text-[20px]" aria-hidden="true">warning</span>
           <span id="delete-confirm-text" data-design-text-token="label-lg" class="font-label text-label-lg">
@@ -270,16 +345,15 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           </button>
         </div>
       </div>
-      </div>
     </header>
 
     <!-- Main Dual-Pane Workspace (No Tree Sidebar) -->
     <main class="flex-1 p-gutter-lg grid grid-cols-1 lg:grid-cols-2 gap-gutter-lg items-stretch">
 
       <!-- LEFT PANE -->
-      <section id="pane-left" aria-label="왼쪽 파일 패널" class="flex flex-col rounded-md border-2 border-light-primary bg-light-surface-container-lowest overflow-hidden transition-colors duration-state-change">
+      <section id="pane-left" aria-label="왼쪽 파일 패널" class="relative flex flex-col rounded-md border-2 border-light-primary bg-light-surface-container-lowest transition-colors duration-state-change">
         <!-- Pane Header: Drive, Up-Level, Breadcrumb, Active Badge -->
-        <div class="flex flex-col gap-gutter-sm p-gutter-md bg-light-surface-container-low border-b border-light-outline-variant">
+        <div class="flex flex-col gap-gutter-sm p-gutter-md bg-light-surface-container-low border-b border-light-outline-variant rounded-t-md">
           <div class="flex items-center justify-between gap-gutter-sm">
             <div class="flex items-center gap-gutter-sm">
               <span class="material-symbols-outlined text-[18px] text-light-primary" aria-hidden="true">dock_to_right</span>
@@ -290,22 +364,29 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
             </div>
             <div class="flex items-center gap-gutter-xs">
               <label for="drive-left" class="sr-only">왼쪽 드라이브 선택</label>
-              <div class="relative flex items-center">
-                <span class="material-symbols-outlined text-[16px] text-light-primary absolute left-2.5 pointer-events-none" aria-hidden="true">hard_drive</span>
-                <select id="drive-left" class="max-w-[185px] pl-8 pr-gutter-lg py-1 rounded border border-light-outline-variant bg-light-surface-container-lowest font-mono text-mono-sm text-light-on-surface focus:border-light-primary focus:ring-light-primary">
-                  <option value="C" selected>로컬 디스크 (C:)</option>
-                  <option value="D">백업 드라이브 (D:)</option>
-                  <option value="E">외장 SSD (E:)</option>
-                  <optgroup label="빠른 폴더 및 클라우드">
-                    <option value="__QF__Desktop">바탕화면 (Desktop)</option>
-                    <option value="__QF__Downloads">다운로드 (Downloads)</option>
-                    <option value="__QF__Documents">문서 (Documents)</option>
-                    <option value="__QF__OneDrive">OneDrive (minjun@company.com)</option>
-                  </optgroup>
-                  <option value="NET">네트워크 (\\172.3.2.1)</option>
-                  <option value="__ADD_NEW__">+ 새 네트워크 경로 등록...</option>
-                  <option value="__MANAGE__">등록된 네트워크 경로 관리/삭제...</option>
-                </select>
+              <select id="drive-left" class="sr-only" tabindex="-1" aria-hidden="true">
+                <option value="C" selected>로컬 디스크 (C:)</option>
+                <option value="D">백업 드라이브 (D:)</option>
+                <option value="E">외장 SSD (E:)</option>
+                <optgroup label="빠른 폴더 및 클라우드">
+                  <option value="__QF__Desktop">바탕화면 (Desktop)</option>
+                  <option value="__QF__Downloads">다운로드 (Downloads)</option>
+                  <option value="__QF__Documents">문서 (Documents)</option>
+                  <option value="__QF__OneDrive">OneDrive (minjun@company.com)</option>
+                </optgroup>
+                <option value="NET">네트워크 (\\172.3.2.1)</option>
+                <option value="__ADD_NEW__">+ 새 네트워크 경로 등록...</option>
+                <option value="__MANAGE__">등록된 네트워크 경로 관리/삭제...</option>
+              </select>
+              <div class="relative">
+                <button id="drive-trigger-left" type="button" aria-expanded="false" aria-haspopup="listbox" class="inline-flex items-center justify-between gap-gutter-md min-w-[200px] px-gutter-sm py-1.5 rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface hover:bg-light-surface-container transition-colors duration-state-change">
+                  <span class="inline-flex items-center gap-gutter-xs min-w-0">
+                    <span id="drive-trigger-icon-left" class="material-symbols-outlined text-[16px] text-light-primary shrink-0" aria-hidden="true">hard_drive</span>
+                    <span id="drive-trigger-label-left" data-design-text-token="mono-sm" class="font-mono text-mono-sm truncate">로컬 디스크 (C:)</span>
+                  </span>
+                  <span id="drive-trigger-arrow-left" class="material-symbols-outlined text-[16px] text-light-on-surface-variant shrink-0" aria-hidden="true">expand_more</span>
+                </button>
+                <div id="drive-menu-left" hidden role="listbox" aria-label="드라이브 및 네트워크 경로 목록" class="absolute right-0 top-full mt-1.5 z-30 w-72 rounded-md border border-light-outline-variant bg-light-surface-container-lowest shadow-lg py-gutter-xs"></div>
               </div>
               <button id="unmount-left" data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" disabled aria-label="왼쪽 패널 ISO 마운트 해제" title="ISO 마운트 해제 (마운트된 ISO 가상 드라이브에서 활성화)" class="inline-flex items-center justify-center w-8 h-8 rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface-variant opacity-40 cursor-not-allowed transition-colors duration-state-change">
                 <span class="material-symbols-outlined text-[18px]" aria-hidden="true">eject</span>
@@ -382,19 +463,12 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           <span data-design-text-token="mono-sm" class="font-mono text-mono-sm tabular-nums">여유 공간 142.8 GB</span>
         </footer>
 
-    <!-- Custom Drag Ghost Card (Internal & External Handoff Visualization) -->
-    <div id="drag-ghost-card" hidden class="fixed z-50 pointer-events-none flex items-center gap-gutter-sm px-gutter-md py-gutter-xs rounded border border-light-outline-variant bg-light-surface-container-lowest shadow-lg max-w-xs">
-      <span id="drag-ghost-icon" class="w-5 h-5 shrink-0 inline-flex items-center justify-center"></span>
-      <span id="drag-ghost-name" data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface font-medium truncate max-w-[140px]"></span>
-      <span id="drag-ghost-count" hidden data-design-text-token="label-sm" class="font-label text-label-sm px-1.5 py-0.5 rounded-sm bg-light-surface-container text-light-on-surface-variant tabular-nums shrink-0"></span>
-      <span id="drag-ghost-badge" data-design-text-token="label-sm" class="font-label text-label-sm inline-flex items-center gap-1 px-1.5 py-0.5 rounded-sm bg-light-secondary-container/25 text-light-secondary shrink-0"></span>
-    </div>
       </section>
 
       <!-- RIGHT PANE -->
-      <section id="pane-right" aria-label="오른쪽 파일 패널" class="flex flex-col rounded-md border border-light-outline-variant bg-light-surface-container-low overflow-hidden transition-colors duration-state-change">
+      <section id="pane-right" aria-label="오른쪽 파일 패널" class="relative flex flex-col rounded-md border border-light-outline-variant bg-light-surface-container-low transition-colors duration-state-change">
         <!-- Pane Header: Drive, Up-Level, Breadcrumb, Target Badge -->
-        <div class="flex flex-col gap-gutter-sm p-gutter-md bg-light-surface-container-low border-b border-light-outline-variant">
+        <div class="flex flex-col gap-gutter-sm p-gutter-md bg-light-surface-container-low border-b border-light-outline-variant rounded-t-md">
           <div class="flex items-center justify-between gap-gutter-sm">
             <div class="flex items-center gap-gutter-sm">
               <span class="material-symbols-outlined text-[18px] text-light-on-surface-variant" aria-hidden="true">dock_to_left</span>
@@ -405,22 +479,29 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
             </div>
             <div class="flex items-center gap-gutter-xs">
               <label for="drive-right" class="sr-only">오른쪽 드라이브 선택</label>
-              <div class="relative flex items-center">
-                <span class="material-symbols-outlined text-[16px] text-light-primary absolute left-2.5 pointer-events-none" aria-hidden="true">hard_drive</span>
-                <select id="drive-right" class="max-w-[185px] pl-8 pr-gutter-lg py-1 rounded border border-light-outline-variant bg-light-surface-container-lowest font-mono text-mono-sm text-light-on-surface focus:border-light-primary focus:ring-light-primary">
-                  <option value="C" selected>로컬 디스크 (C:)</option>
-                  <option value="D">백업 드라이브 (D:)</option>
-                  <option value="E">외장 SSD (E:)</option>
-                  <optgroup label="빠른 폴더 및 클라우드">
-                    <option value="__QF__Desktop">바탕화면 (Desktop)</option>
-                    <option value="__QF__Downloads">다운로드 (Downloads)</option>
-                    <option value="__QF__Documents">문서 (Documents)</option>
-                    <option value="__QF__OneDrive">OneDrive (minjun@company.com)</option>
-                  </optgroup>
-                  <option value="NET">네트워크 (\\172.3.2.1)</option>
-                  <option value="__ADD_NEW__">+ 새 네트워크 경로 등록...</option>
-                  <option value="__MANAGE__">등록된 네트워크 경로 관리/삭제...</option>
-                </select>
+              <select id="drive-right" class="sr-only" tabindex="-1" aria-hidden="true">
+                <option value="C">로컬 디스크 (C:)</option>
+                <option value="D" selected>백업 드라이브 (D:)</option>
+                <option value="E">외장 SSD (E:)</option>
+                <optgroup label="빠른 폴더 및 클라우드">
+                  <option value="__QF__Desktop">바탕화면 (Desktop)</option>
+                  <option value="__QF__Downloads">다운로드 (Downloads)</option>
+                  <option value="__QF__Documents">문서 (Documents)</option>
+                  <option value="__QF__OneDrive">OneDrive (minjun@company.com)</option>
+                </optgroup>
+                <option value="NET">네트워크 (\\172.3.2.1)</option>
+                <option value="__ADD_NEW__">+ 새 네트워크 경로 등록...</option>
+                <option value="__MANAGE__">등록된 네트워크 경로 관리/삭제...</option>
+              </select>
+              <div class="relative">
+                <button id="drive-trigger-right" type="button" aria-expanded="false" aria-haspopup="listbox" class="inline-flex items-center justify-between gap-gutter-md min-w-[200px] px-gutter-sm py-1.5 rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface hover:bg-light-surface-container transition-colors duration-state-change">
+                  <span class="inline-flex items-center gap-gutter-xs min-w-0">
+                    <span id="drive-trigger-icon-right" class="material-symbols-outlined text-[16px] text-light-primary shrink-0" aria-hidden="true">storage</span>
+                    <span id="drive-trigger-label-right" data-design-text-token="mono-sm" class="font-mono text-mono-sm truncate">백업 드라이브 (D:)</span>
+                  </span>
+                  <span id="drive-trigger-arrow-right" class="material-symbols-outlined text-[16px] text-light-on-surface-variant shrink-0" aria-hidden="true">expand_more</span>
+                </button>
+                <div id="drive-menu-right" hidden role="listbox" aria-label="드라이브 및 네트워크 경로 목록" class="absolute right-0 top-full mt-1.5 z-30 w-72 rounded-md border border-light-outline-variant bg-light-surface-container-lowest shadow-lg py-gutter-xs"></div>
               </div>
               <button id="unmount-right" data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" disabled aria-label="오른쪽 패널 ISO 마운트 해제" title="ISO 마운트 해제 (마운트된 ISO 가상 드라이브에서 활성화)" class="inline-flex items-center justify-center w-8 h-8 rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface-variant opacity-40 cursor-not-allowed transition-colors duration-state-change">
                 <span class="material-symbols-outlined text-[18px]" aria-hidden="true">eject</span>
@@ -565,11 +646,27 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           준비됨 · 파일이나 폴더를 선택한 뒤 상단 버튼으로 복사, 이동 또는 삭제하세요.
         </span>
       </div>
-      <div class="flex items-center gap-gutter-md text-light-on-surface-variant">
-        <span data-design-text-token="mono-sm" class="font-mono text-mono-sm">더블클릭: 열기/실행 · 드래그: 이동 / Ctrl 복사 / 창 밖 내보내기</span>
-        <span id="window-mode-label" data-design-text-token="mono-sm" class="font-mono text-mono-sm">최대화 실행 · 듀얼 뷰</span>
+      <div class="flex flex-wrap items-center gap-gutter-sm text-light-on-surface-variant">
+        <span data-design-text-token="mono-sm" class="font-mono text-mono-sm">드래그: 이동 / Ctrl 복사 / 창 밖 내보내기 · 더블클릭: 열기/실행 · Ctrl+T: 새 탭 · Tab: 패널 전환 · F2: 이름 변경 · F7: 새 폴더</span>
+        <span id="window-mode-label" data-design-text-token="mono-sm" class="font-mono text-mono-sm shrink-0">· 최대화 실행 · 듀얼 뷰</span>
       </div>
     </footer>
+    <!-- Custom Drag Ghost Card (2-Line Internal & External Handoff) -->
+    <div id="drag-ghost" hidden class="fixed z-50 pointer-events-none flex flex-col gap-0.5 px-gutter-md py-gutter-xs rounded border border-light-outline-variant bg-light-surface-container-lowest shadow-lg min-w-[220px] max-w-xs">
+      <div class="flex items-center justify-between gap-gutter-sm">
+        <div class="flex items-center gap-gutter-xs min-w-0 flex-1">
+          <span id="drag-ghost-icon" class="w-[18px] h-[18px] shrink-0 inline-flex items-center justify-center [&amp;&gt;span]:w-[18px] [&amp;&gt;span]:h-[18px] [&amp;_svg]:w-[18px] [&amp;_svg]:h-[18px]"></span>
+          <span id="drag-ghost-name" data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface font-medium truncate"></span>
+        </div>
+        <div class="flex items-center gap-1 shrink-0">
+          <span id="drag-ghost-count" hidden data-design-text-token="label-sm" class="font-label text-label-sm px-1.5 py-0.5 rounded-sm bg-light-surface-container text-light-on-surface-variant tabular-nums"></span>
+          <span id="drag-ghost-ext-badge" hidden data-design-text-token="label-sm" class="font-label text-label-sm inline-flex items-center gap-1 px-1.5 py-0.5 rounded-sm bg-light-primary text-light-on-primary">
+            <span class="material-symbols-outlined text-[13px]" aria-hidden="true">open_in_new</span>외부로 내보내기
+          </span>
+        </div>
+      </div>
+      <div id="drag-ghost-sub" data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-on-surface-variant truncate">이동할 폴더·패널에 놓기 · Ctrl: 복사 · 창 밖: 외부 내보내기</div>
+    </div>
 
     <!-- New Network Path Registration Modal -->
     <div id="network-modal" hidden role="dialog" aria-modal="true" aria-labelledby="network-modal-title" class="fixed inset-0 z-30 flex items-center justify-center bg-light-on-surface/40 p-gutter-lg">
@@ -1027,13 +1124,14 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         });
       }
 
-      function updateDragGhost(payload, clientX, clientY, isCopy, isExternal) {
-        const ghost = document.getElementById('drag-ghost-card');
+      function updateDragGhost(payload, clientX, clientY, isCopy, isExternal, targetPath) {
+        const ghost = document.getElementById('drag-ghost');
         if (!ghost || !payload) return;
         const iconEl = document.getElementById('drag-ghost-icon');
         const nameEl = document.getElementById('drag-ghost-name');
         const countEl = document.getElementById('drag-ghost-count');
-        const badgeEl = document.getElementById('drag-ghost-badge');
+        const extBadge = document.getElementById('drag-ghost-ext-badge');
+        const subEl = document.getElementById('drag-ghost-sub');
 
         if (iconEl && payload.leadItem) {
           iconEl.innerHTML = getWindowsFileIconSvg(payload.leadItem);
@@ -1044,26 +1142,29 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         if (countEl) {
           if (payload.itemIds.length > 1) {
             countEl.hidden = false;
-            countEl.textContent = '+' + (payload.itemIds.length - 1);
+            countEl.textContent = payload.itemIds.length + '개';
           } else {
             countEl.hidden = true;
           }
         }
-        if (badgeEl) {
+        if (extBadge) {
+          extBadge.hidden = !isExternal;
+        }
+        if (subEl) {
           if (isExternal) {
-            badgeEl.className = 'font-label text-label-sm inline-flex items-center gap-1 px-1.5 py-0.5 rounded-sm bg-light-primary text-light-on-primary shrink-0';
-            badgeEl.innerHTML = '<span class="material-symbols-outlined text-[13px]" aria-hidden="true">open_in_new</span>외부로 내보내기';
-          } else if (isCopy) {
-            badgeEl.className = 'font-label text-label-sm inline-flex items-center gap-1 px-1.5 py-0.5 rounded-sm bg-light-surface-variant text-light-primary shrink-0';
-            badgeEl.innerHTML = '<span class="material-symbols-outlined text-[13px]" aria-hidden="true">content_copy</span>복사';
+            subEl.className = 'font-mono text-mono-sm text-light-primary truncate';
+            subEl.textContent = 'Windows OS 외부 앱으로 끌어 놓기 (OLE FileDrop)';
+          } else if (targetPath) {
+            subEl.className = 'font-mono text-mono-sm truncate ' + (isCopy ? 'text-light-primary' : 'text-light-secondary');
+            subEl.textContent = targetPath + (isCopy ? '(으)로 복사' : '(으)로 이동');
           } else {
-            badgeEl.className = 'font-label text-label-sm inline-flex items-center gap-1 px-1.5 py-0.5 rounded-sm bg-light-secondary-container/25 text-light-secondary shrink-0';
-            badgeEl.innerHTML = '<span class="material-symbols-outlined text-[13px]" aria-hidden="true">drive_file_move</span>이동';
+            subEl.className = 'font-mono text-mono-sm text-light-on-surface-variant truncate';
+            subEl.textContent = '이동할 폴더·패널에 놓기 · Ctrl: 복사 · 창 밖: 외부 내보내기';
           }
         }
         if (typeof clientX === 'number' && typeof clientY === 'number' && (clientX > 0 || clientY > 0)) {
-          const left = Math.min(Math.max(8, clientX + 14), window.innerWidth - 280);
-          const top = Math.min(Math.max(8, clientY + 14), window.innerHeight - 48);
+          const left = Math.min(Math.max(8, clientX + 14), window.innerWidth - 300);
+          const top = Math.min(Math.max(8, clientY + 14), window.innerHeight - 64);
           ghost.style.left = left + 'px';
           ghost.style.top = top + 'px';
         }
@@ -1071,7 +1172,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       }
 
       function hideDragGhost() {
-        const ghost = document.getElementById('drag-ghost-card');
+        const ghost = document.getElementById('drag-ghost');
         if (ghost) ghost.hidden = true;
       }
 
@@ -1949,10 +2050,299 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         });
       });
 
+
+      function getDriveTriggerMeta(pane) {
+        const d = pane.drive || 'C';
+        const mounted = findMountedIsoByDrive(d);
+        if (mounted) {
+          return { icon: 'album', label: '가상 드라이브 (' + mounted.letter + ':)' };
+        }
+        if (d.startsWith('\\')) {
+          return { icon: 'lan', label: '네트워크 (' + d + ')' };
+        }
+        if (d === 'C') return { icon: 'hard_drive', label: '로컬 디스크 (C:)' };
+        if (d === 'D') return { icon: 'storage', label: '백업 드라이브 (D:)' };
+        if (d === 'E') return { icon: 'usb', label: '외장 SSD (E:)' };
+        return { icon: 'hard_drive', label: d + ':' };
+      }
+
+      function setDriveMenuOpen(paneKey, isOpen) {
+        const menu = document.getElementById('drive-menu-' + paneKey);
+        const trigger = document.getElementById('drive-trigger-' + paneKey);
+        const arrow = document.getElementById('drive-trigger-arrow-' + paneKey);
+        if (!menu || !trigger) return;
+        menu.hidden = !isOpen;
+        trigger.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+        if (isOpen) {
+          trigger.className = 'inline-flex items-center justify-between gap-gutter-md min-w-[200px] px-gutter-sm py-1.5 rounded border-2 border-light-primary bg-light-surface-container-lowest text-light-on-surface shadow-sm transition-colors duration-state-change';
+          if (arrow) {
+            arrow.textContent = 'expand_less';
+            arrow.className = 'material-symbols-outlined text-[16px] text-light-primary shrink-0';
+          }
+          renderDriveDropdown(paneKey);
+        } else {
+          trigger.className = 'inline-flex items-center justify-between gap-gutter-md min-w-[200px] px-gutter-sm py-1.5 rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface hover:bg-light-surface-container transition-colors duration-state-change';
+          if (arrow) {
+            arrow.textContent = 'expand_more';
+            arrow.className = 'material-symbols-outlined text-[16px] text-light-on-surface-variant shrink-0';
+          }
+        }
+      }
+
+      function syncDriveTrigger(paneKey) {
+        const pane = state.panes[paneKey];
+        const iconEl = document.getElementById('drive-trigger-icon-' + paneKey);
+        const labelEl = document.getElementById('drive-trigger-label-' + paneKey);
+        if (!pane || !iconEl || !labelEl) return;
+        const meta = getDriveTriggerMeta(pane);
+        iconEl.textContent = meta.icon;
+        labelEl.textContent = meta.label;
+      }
+
+      function renderDriveDropdown(paneKey) {
+        const menu = document.getElementById('drive-menu-' + paneKey);
+        if (!menu) return;
+        const pane = state.panes[paneKey];
+        const mountedLetters = mountedIsos.map(function (m) { return m.letter; });
+        const localDrives = [
+          { letter: 'C', label: '로컬 디스크 (C:)', icon: 'hard_drive', free: '142.8 GB' },
+          { letter: 'D', label: '백업 드라이브 (D:)', icon: 'storage', free: '890.4 GB' },
+          { letter: 'E', label: '외장 SSD (E:)', icon: 'usb', free: '214.0 GB' }
+        ].filter(function (d) { return mountedLetters.indexOf(d.letter) === -1; });
+
+        const quickFolders = [
+          { key: 'Desktop', label: '바탕화면', sub: 'Desktop', icon: 'desktop_windows', color: 'text-light-primary' },
+          { key: 'Downloads', label: '다운로드', sub: 'Downloads', icon: 'download', color: 'text-light-secondary' },
+          { key: 'Documents', label: '문서', sub: 'Documents', icon: 'description', color: 'text-light-primary' },
+          { key: 'OneDrive', label: 'OneDrive', sub: 'minjun@company.com', icon: 'cloud', color: 'text-light-secondary' }
+        ];
+
+        const favList = Array.isArray(favoriteFolders) ? favoriteFolders : [];
+        const netList = Array.isArray(savedNetworks) ? savedNetworks : [];
+
+        let html = '';
+        // 1. 로컬 및 외장 드라이브
+        html += '<div class="px-gutter-md py-1"><span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant">로컬 및 외장 드라이브</span></div>';
+        localDrives.forEach(function (d) {
+          const active = pane.drive === d.letter;
+          html += '<button type="button" role="option" aria-selected="' + (active ? 'true' : 'false') + '" data-dd-drive="' + d.letter + '" class="w-full px-gutter-md py-gutter-xs flex items-center justify-between gap-gutter-sm transition-colors duration-state-change ' +
+            (active ? 'bg-light-surface-variant text-light-primary' : 'text-light-on-surface hover:bg-light-surface-container') + '">' +
+            '<span class="inline-flex items-center gap-gutter-sm min-w-0">' +
+            '<span class="material-symbols-outlined text-[16px] ' + (active ? 'text-light-primary' : 'text-light-on-surface-variant') + ' shrink-0" aria-hidden="true">' + d.icon + '</span>' +
+            '<span data-design-text-token="mono-sm" class="font-mono text-mono-sm truncate">' + d.label + '</span>' +
+            '</span>' +
+            '<span class="inline-flex items-center gap-gutter-xs shrink-0">' +
+            '<span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-on-surface-variant">' + d.free + '</span>' +
+            (active ? '<span class="material-symbols-outlined text-[16px]" aria-hidden="true">check</span>' : '') +
+            '</span></button>';
+        });
+
+        // 2. 마운트된 ISO 가상 드라이브
+        if (mountedIsos.length > 0) {
+          html += '<div class="my-gutter-xs border-t border-light-outline-variant"></div>';
+          html += '<div class="px-gutter-md py-1 flex items-center justify-between">' +
+            '<span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant">마운트된 ISO 가상 드라이브</span>' +
+            '<span data-design-text-token="mono-sm" class="font-mono text-mono-sm tabular-nums text-light-on-surface-variant">' + mountedIsos.length + '</span>' +
+            '</div>';
+          mountedIsos.forEach(function (m) {
+            const active = pane.drive === m.letter;
+            html += '<div role="option" aria-selected="' + (active ? 'true' : 'false') + '" data-dd-iso="' + m.letter + '" class="w-full px-gutter-md py-gutter-xs flex items-center justify-between gap-gutter-sm cursor-pointer transition-colors duration-state-change ' +
+              (active ? 'bg-light-surface-variant text-light-primary' : 'text-light-on-surface hover:bg-light-surface-container') + '">' +
+              '<div class="flex items-center gap-gutter-sm min-w-0 flex-1">' +
+              '<span class="material-symbols-outlined text-[16px] text-light-primary shrink-0" aria-hidden="true">album</span>' +
+              '<div class="min-w-0 flex flex-col">' +
+              '<span data-design-text-token="mono-sm" class="font-mono text-mono-sm truncate ' + (active ? 'text-light-primary font-semibold' : 'text-light-on-surface') + '">가상 드라이브 (' + m.letter + ':)</span>' +
+              '<span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant truncate">' + m.fileName + '</span>' +
+              '</div></div>' +
+              '<div class="inline-flex items-center gap-gutter-xs shrink-0">' +
+              (active ? '<span class="material-symbols-outlined text-[16px] text-light-primary shrink-0" aria-hidden="true">check</span>' : '') +
+              '<button type="button" data-dd-unmount="' + m.letter + '" aria-label="ISO 마운트 해제 (' + m.letter + ':)" title="ISO 마운트 해제 (' + m.letter + ':)" class="inline-flex items-center justify-center w-6 h-6 rounded-sm text-light-error hover:bg-light-error-container hover:text-light-on-error-container transition-colors duration-state-change shrink-0">' +
+              '<span class="material-symbols-outlined text-[15px]" aria-hidden="true">eject</span>' +
+              '</button></div></div>';
+          });
+        }
+
+        // 3. 빠른 폴더 및 클라우드
+        html += '<div class="my-gutter-xs border-t border-light-outline-variant"></div>';
+        html += '<div class="px-gutter-md py-1"><span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant">빠른 폴더 및 클라우드</span></div>';
+        quickFolders.forEach(function (q) {
+          html += '<button type="button" role="option" aria-selected="false" data-dd-qf="' + q.key + '" class="w-full px-gutter-md py-gutter-xs flex items-center justify-between gap-gutter-sm text-light-on-surface hover:bg-light-surface-container transition-colors duration-state-change">' +
+            '<span class="inline-flex items-center gap-gutter-sm min-w-0">' +
+            '<span class="material-symbols-outlined text-[16px] ' + q.color + ' shrink-0" aria-hidden="true">' + q.icon + '</span>' +
+            '<span data-design-text-token="body-sm" class="font-body text-body-sm truncate">' + q.label + '</span>' +
+            '</span>' +
+            '<span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-on-surface-variant truncate shrink-0">' + q.sub + '</span>' +
+            '</button>';
+        });
+
+        // 4. 즐겨찾기 폴더
+        html += '<div class="my-gutter-xs border-t border-light-outline-variant"></div>';
+        html += '<div class="px-gutter-md py-1 flex items-center justify-between">' +
+          '<span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant">즐겨찾기 폴더</span>' +
+          '<span data-design-text-token="mono-sm" class="font-mono text-mono-sm tabular-nums text-light-on-surface-variant">' + favList.length + '</span>' +
+          '</div>';
+        if (favList.length === 0) {
+          html += '<div class="px-gutter-md py-1.5 text-light-on-surface-variant"><span data-design-text-token="body-sm" class="font-body text-body-sm">즐겨찾기가 비어 있습니다.</span></div>';
+        } else {
+          favList.forEach(function (fav, idx) {
+            html += '<div role="option" aria-selected="false" data-dd-fav="' + idx + '" class="w-full px-gutter-md py-gutter-xs flex items-center justify-between gap-gutter-sm cursor-pointer text-light-on-surface hover:bg-light-surface-container transition-colors duration-state-change">' +
+              '<span class="inline-flex items-center gap-gutter-sm min-w-0 flex-1">' +
+              '<span class="material-symbols-outlined text-[16px] text-light-secondary shrink-0" aria-hidden="true">star</span>' +
+              '<span data-design-text-token="mono-sm" class="font-mono text-mono-sm truncate">' + fav.name + ' (' + fav.fullPath + ')</span>' +
+              '</span>' +
+              '<button type="button" data-dd-fav-del="' + idx + '" aria-label="즐겨찾기 해제" class="inline-flex items-center justify-center w-6 h-6 rounded-sm text-light-on-surface-variant hover:bg-light-error-container hover:text-light-error transition-colors duration-state-change shrink-0">' +
+              '<span class="material-symbols-outlined text-[15px]" aria-hidden="true">close</span>' +
+              '</button></div>';
+          });
+        }
+
+        // 5. 등록된 네트워크 경로
+        html += '<div class="my-gutter-xs border-t border-light-outline-variant"></div>';
+        html += '<div class="px-gutter-md py-1"><span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant">등록된 네트워크 경로</span></div>';
+        const netRows = netList.length > 0 ? netList : [{ unc: '\\172.3.2.1', label: '네트워크 (\\172.3.2.1)' }];
+        netRows.forEach(function (n, idx) {
+          const uncVal = n.unc || n.path || '\\172.3.2.1';
+          const dispLabel = n.label || ('네트워크 (' + uncVal + ')');
+          html += '<div role="option" aria-selected="false" data-dd-net="' + uncVal + '" class="w-full px-gutter-md py-gutter-xs flex items-center justify-between gap-gutter-sm cursor-pointer text-light-on-surface hover:bg-light-surface-container transition-colors duration-state-change">' +
+            '<span class="inline-flex items-center gap-gutter-sm min-w-0 flex-1">' +
+            '<span class="material-symbols-outlined text-[16px] text-light-secondary shrink-0" aria-hidden="true">lan</span>' +
+            '<span data-design-text-token="mono-sm" class="font-mono text-mono-sm truncate">' + dispLabel + '</span>' +
+            '</span>' +
+            '<button type="button" data-dd-net-del="' + idx + '" aria-label="네트워크 경로 삭제" class="inline-flex items-center justify-center w-6 h-6 rounded-sm text-light-error hover:bg-light-error-container transition-colors duration-state-change shrink-0">' +
+            '<span class="material-symbols-outlined text-[15px]" aria-hidden="true">delete</span>' +
+            '</button></div>';
+        });
+
+        // 6. 하단 액션
+        html += '<div class="my-gutter-xs border-t border-light-outline-variant"></div>';
+        html += '<button type="button" data-dd-manage="true" class="w-full px-gutter-md py-gutter-xs flex items-center gap-gutter-sm text-light-primary hover:bg-light-surface-container transition-colors duration-state-change">' +
+          '<span class="material-symbols-outlined text-[16px]" aria-hidden="true">add_link</span>' +
+          '<span data-design-text-token="label-md" class="font-label text-label-md">네트워크 경로 등록 및 관리...</span>' +
+          '</button>';
+
+        menu.innerHTML = html;
+
+        // Wire click handlers
+        menu.querySelectorAll('[data-dd-drive]').forEach(function (btn) {
+          btn.addEventListener('click', function (e) {
+            e.stopPropagation();
+            const val = btn.getAttribute('data-dd-drive');
+            const sel = document.getElementById('drive-' + paneKey);
+            if (sel) {
+              sel.value = val;
+              sel.dispatchEvent(new Event('change'));
+            }
+            setDriveMenuOpen(paneKey, false);
+          });
+        });
+
+        menu.querySelectorAll('[data-dd-iso]').forEach(function (row) {
+          row.addEventListener('click', function (e) {
+            e.stopPropagation();
+            const letter = row.getAttribute('data-dd-iso');
+            const m = findMountedIsoByDrive(letter);
+            if (m) {
+              openMountedIsoInPane(paneKey, m);
+              setStatus('마운트된 ISO 가상 드라이브 (' + m.letter + ': · ' + m.fileName + ')로 전환했습니다.');
+            }
+            setDriveMenuOpen(paneKey, false);
+          });
+        });
+
+        menu.querySelectorAll('[data-dd-unmount]').forEach(function (btn) {
+          btn.addEventListener('click', function (e) {
+            e.stopPropagation();
+            const letter = btn.getAttribute('data-dd-unmount');
+            unmountIso(letter);
+            renderDriveDropdown(paneKey);
+          });
+        });
+
+        menu.querySelectorAll('[data-dd-qf]').forEach(function (btn) {
+          btn.addEventListener('click', function (e) {
+            e.stopPropagation();
+            const key = btn.getAttribute('data-dd-qf');
+            const sel = document.getElementById('drive-' + paneKey);
+            if (sel) {
+              sel.value = '__QF__' + key;
+              sel.dispatchEvent(new Event('change'));
+            }
+            setDriveMenuOpen(paneKey, false);
+          });
+        });
+
+        menu.querySelectorAll('[data-dd-fav]').forEach(function (row) {
+          row.addEventListener('click', function (e) {
+            e.stopPropagation();
+            const idx = Number(row.getAttribute('data-dd-fav'));
+            const fav = favList[idx];
+            if (fav) {
+              if (typeof pushPaneHistory === 'function') pushPaneHistory(paneKey);
+              state.panes[paneKey].drive = fav.drive || 'C';
+              state.panes[paneKey].path = Array.isArray(fav.path) ? fav.path.slice() : [];
+              state.activePane = paneKey;
+              setStatus('즐겨찾기 "' + fav.name + '"(' + fav.fullPath + ')로 이동했습니다.');
+              renderAll();
+            }
+            setDriveMenuOpen(paneKey, false);
+          });
+        });
+
+        menu.querySelectorAll('[data-dd-fav-del]').forEach(function (btn) {
+          btn.addEventListener('click', function (e) {
+            e.stopPropagation();
+            const idx = Number(btn.getAttribute('data-dd-fav-del'));
+            if (Array.isArray(favoriteFolders) && favoriteFolders[idx]) {
+              const removed = favoriteFolders.splice(idx, 1)[0];
+              setStatus('"' + removed.name + '" 즐겨찾기를 해제했습니다.');
+              renderDriveDropdown(paneKey);
+            }
+          });
+        });
+
+        menu.querySelectorAll('[data-dd-net]').forEach(function (row) {
+          row.addEventListener('click', function (e) {
+            e.stopPropagation();
+            const unc = row.getAttribute('data-dd-net');
+            if (typeof pushPaneHistory === 'function') pushPaneHistory(paneKey);
+            state.panes[paneKey].drive = unc;
+            state.panes[paneKey].path = [];
+            state.activePane = paneKey;
+            setStatus('네트워크 경로(' + unc + ')로 이동했습니다.');
+            renderAll();
+            setDriveMenuOpen(paneKey, false);
+          });
+        });
+
+        menu.querySelectorAll('[data-dd-net-del]').forEach(function (btn) {
+          btn.addEventListener('click', function (e) {
+            e.stopPropagation();
+            const idx = Number(btn.getAttribute('data-dd-net-del'));
+            if (Array.isArray(savedNetworks) && savedNetworks[idx]) {
+              savedNetworks.splice(idx, 1);
+              setStatus('등록된 네트워크 경로를 삭제했습니다.');
+              renderDriveDropdown(paneKey);
+            }
+          });
+        });
+
+        const manageBtn = menu.querySelector('[data-dd-manage]');
+        if (manageBtn) {
+          manageBtn.addEventListener('click', function (e) {
+            e.stopPropagation();
+            setDriveMenuOpen(paneKey, false);
+            const modal = document.getElementById('network-modal');
+            if (modal) modal.hidden = false;
+          });
+        }
+      }
+
       function renderAll() {
         renderTabs();
         renderBreadcrumb('left');
         renderBreadcrumb('right');
+        syncDriveTrigger('left');
+        syncDriveTrigger('right');
         renderPaneTable('left');
         renderPaneTable('right');
         updateQuickFolderButtons();
@@ -2008,7 +2398,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         if (payload.isExternal && e.clientX > 4 && e.clientY > 4 && e.clientX < window.innerWidth - 4 && e.clientY < window.innerHeight - 4) {
           payload.isExternal = false;
         }
-        updateDragGhost(payload, e.clientX, e.clientY, payload.isCopy, payload.isExternal);
+        updateDragGhost(payload, e.clientX, e.clientY, payload.isCopy, payload.isExternal, payload.hoverTargetPath);
       });
 
       document.addEventListener('dragleave', function (e) {
@@ -2026,6 +2416,89 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           }
           updateDragGhost(payload, e.clientX, e.clientY, payload.isCopy, true);
         }
+      });
+
+
+      const btnTheme = document.getElementById('btn-theme');
+      const iconTheme = document.getElementById('icon-theme');
+      if (btnTheme) {
+        btnTheme.addEventListener('click', function () {
+          const isDark = document.documentElement.classList.toggle('dark');
+          if (iconTheme) iconTheme.textContent = isDark ? 'light_mode' : 'dark_mode';
+          setStatus(isDark ? '다크 테마로 전환했습니다.' : '라이트 테마로 전환했습니다.');
+        });
+      }
+
+      // Interactive Tree Menu (In front of Workspace Tabs)
+      (function () {
+        const menuBtn = document.getElementById('btn-app-menu');
+        const menuArrow = document.getElementById('app-menu-arrow');
+        const treeMenu = document.getElementById('app-tree-menu');
+        if (!menuBtn || !treeMenu) return;
+
+        function setTreeMenuOpen(isOpen) {
+          treeMenu.hidden = !isOpen;
+          menuBtn.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+          if (isOpen) {
+            menuBtn.classList.add('bg-light-surface-variant', 'text-light-primary', 'border-light-primary');
+            if (menuArrow) menuArrow.textContent = 'expand_less';
+          } else {
+            menuBtn.classList.remove('bg-light-surface-variant', 'text-light-primary', 'border-light-primary');
+            if (menuArrow) menuArrow.textContent = 'expand_more';
+          }
+        }
+
+        menuBtn.addEventListener('click', function (e) {
+          e.stopPropagation();
+          setTreeMenuOpen(treeMenu.hidden);
+        });
+
+        treeMenu.querySelectorAll('[data-tree-toggle]').forEach(function (btn) {
+          btn.addEventListener('click', function (e) {
+            e.stopPropagation();
+            const key = btn.getAttribute('data-tree-toggle');
+            const children = treeMenu.querySelector('[data-tree-children="' + key + '"]');
+            const chevron = btn.querySelector('[data-tree-chevron]');
+            if (!children) return;
+            const willExpand = children.hidden;
+            children.hidden = !willExpand;
+            btn.setAttribute('aria-expanded', willExpand ? 'true' : 'false');
+            if (chevron) chevron.textContent = willExpand ? 'expand_more' : 'chevron_right';
+          });
+        });
+
+        treeMenu.addEventListener('click', function (e) {
+          if (e.target.closest('button[role="menuitem"]')) {
+            setTreeMenuOpen(false);
+          } else {
+            e.stopPropagation();
+          }
+        });
+
+        document.addEventListener('click', function () {
+          setTreeMenuOpen(false);
+        });
+        document.addEventListener('keydown', function (e) {
+          if (e.key === 'Escape') setTreeMenuOpen(false);
+        });
+      })();
+
+
+      ['left', 'right'].forEach(function (k) {
+        const trig = document.getElementById('drive-trigger-' + k);
+        if (trig) {
+          trig.addEventListener('click', function (e) {
+            e.stopPropagation();
+            const menu = document.getElementById('drive-menu-' + k);
+            const willOpen = menu ? menu.hidden : true;
+            setDriveMenuOpen(k === 'left' ? 'right' : 'left', false);
+            setDriveMenuOpen(k, willOpen);
+          });
+        }
+      });
+      document.addEventListener('click', function () {
+        setDriveMenuOpen('left', false);
+        setDriveMenuOpen('right', false);
       });
 
       // Wire pane focus clicks & drag-and-drop move targets
@@ -2046,12 +2519,15 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           payload.isCopy = isCopy;
           payload.isExternal = false;
           if (e.dataTransfer) e.dataTransfer.dropEffect = isCopy ? 'copy' : 'move';
+          payload.hoverTargetPath = getFullPath(state.panes[paneKey]);
           paneEl.classList.remove('ring-light-primary', 'ring-light-secondary');
           paneEl.classList.add('ring-2', isCopy ? 'ring-light-primary' : 'ring-light-secondary', 'bg-light-surface-variant/30');
+          updateDragGhost(payload, e.clientX, e.clientY, isCopy, false, payload.hoverTargetPath);
         });
 
         paneEl.addEventListener('dragleave', function (e) {
           if (!paneEl.contains(e.relatedTarget)) {
+            if (window.__dragPayload) window.__dragPayload.hoverTargetPath = '';
             paneEl.classList.remove('ring-2', 'ring-light-primary', 'ring-light-secondary', 'bg-light-surface-variant/30');
           }
         });
