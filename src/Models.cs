@@ -11,6 +11,14 @@ namespace DualPaneFinder
         public string freeSpace { get; set; }
     }
 
+    public class MountedIsoEntry
+    {
+        public string letter { get; set; }
+        public string drivePath { get; set; }
+        public string isoPath { get; set; }
+        public string fileName { get; set; }
+    }
+
     public class QuickFolderEntry
     {
         public string key { get; set; }
@@ -50,6 +58,7 @@ namespace DualPaneFinder
         public string date { get; set; }
         public bool hidden { get; set; }
         public bool isEmpty { get; set; }
+        public string iconUrl { get; set; }
     }
 
     public class DirectoryListingResult
@@ -71,6 +80,7 @@ namespace DualPaneFinder
     {
         public int processed { get; set; }
         public bool cancelled { get; set; }
+        public string folderMode { get; set; }
         public List<string> errors { get; set; }
         public List<string> destinations { get; set; }
 
@@ -113,6 +123,7 @@ namespace DualPaneFinder
         public List<NetworkPathEntry> networkPaths { get; set; }
         public List<FavoriteFolderEntry> favoriteFolders { get; set; }
         public List<string> backupPaths { get; set; }
+        public string backupFolderMode { get; set; }
 
         public AppSettings()
         {
@@ -122,6 +133,7 @@ namespace DualPaneFinder
             networkPaths = new List<NetworkPathEntry>();
             favoriteFolders = new List<FavoriteFolderEntry>();
             backupPaths = new List<string>();
+            backupFolderMode = "iso";
         }
     }
 }

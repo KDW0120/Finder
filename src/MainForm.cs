@@ -322,6 +322,51 @@ namespace DualPaneFinder
                     }, null);
                     return;
                 }
+                if (action == "startExternalDrag")
+                {
+                    List<string> rawPaths = GetStringList(payload, "paths");
+                    StringCollection sc = new StringCollection();
+                    for (int i = 0; i < rawPaths.Count; i++)
+                    {
+                        string p = rawPaths[i];
+                        if (!string.IsNullOrWhiteSpace(p) && (File.Exists(p) || Directory.Exists(p)))
+                        {
+                            sc.Add(p);
+                        }
+                    }
+
+                    if (sc.Count == 0)
+                    {
+                        SendResponse(id, true, new Dictionary<string, object> { { "effect", "none" }, { "count", 0 } }, null);
+                        return;
+                    }
+
+                    string reqId = id;
+                    BeginInvoke(new Action(delegate()
+                    {
+                        string effectStr = "none";
+                        try
+                        {
+                            ReleaseCapture();
+                            DataObject dataObj = new DataObject();
+                            dataObj.SetFileDropList(sc);
+                            DragDropEffects eff = DoDragDrop(dataObj, DragDropEffects.Copy | DragDropEffects.Move | DragDropEffects.Link);
+                            if ((eff & DragDropEffects.Move) == DragDropEffects.Move) effectStr = "move";
+                            else if ((eff & DragDropEffects.Copy) == DragDropEffects.Copy) effectStr = "copy";
+                            else if ((eff & DragDropEffects.Link) == DragDropEffects.Link) effectStr = "link";
+                        }
+                        catch
+                        {
+                            effectStr = "none";
+                        }
+                        SendResponse(reqId, true, new Dictionary<string, object>
+                        {
+                            { "effect", effectStr },
+                            { "count", sc.Count }
+                        }, null);
+                    }));
+                    return;
+                }
 
                 // Async RPC operations
                 HandleRpcAsync(id, action, payload);
@@ -355,11 +400,13 @@ namespace DualPaneFinder
                 return new Dictionary<string, object>
                 {
                     { "drives", _fileService.GetDrives() },
+                    { "mountedIsos", _fileService.GetMountedIsos() },
                     { "quickFolders", _fileService.GetQuickFolders() },
                     { "networkPaths", _fileService.Settings.networkPaths },
                     { "favoriteFolders", _fileService.Settings.favoriteFolders },
                     { "homePaths", _fileService.GetHomePaths() },
                     { "backupPaths", _fileService.GetBackupPaths() },
+                    { "backupFolderMode", _fileService.GetBackupFolderMode() },
                     { "theme", _fileService.Settings.theme },
                     { "maximized", _isMaximized },
                     { "tabs", initialTabs },
@@ -374,8 +421,35 @@ namespace DualPaneFinder
                 return new Dictionary<string, object>
                 {
                     { "drives", _fileService.GetDrives() },
+                    { "mountedIsos", _fileService.GetMountedIsos() },
                     { "quickFolders", _fileService.GetQuickFolders() },
                     { "networkPaths", _fileService.Settings.networkPaths }
+                };
+            }
+
+            if (action == "mountIso")
+            {
+                string path = GetString(payload, "path");
+                bool alreadyMounted;
+                MountedIsoEntry mounted = _fileService.MountIso(path, out alreadyMounted);
+                return new Dictionary<string, object>
+                {
+                    { "mounted", mounted },
+                    { "alreadyMounted", alreadyMounted },
+                    { "drives", _fileService.GetDrives() },
+                    { "mountedIsos", _fileService.GetMountedIsos() }
+                };
+            }
+
+            if (action == "unmountIso")
+            {
+                string target = GetString(payload, "target");
+                MountedIsoEntry removed = _fileService.UnmountIso(target);
+                return new Dictionary<string, object>
+                {
+                    { "removed", removed },
+                    { "drives", _fileService.GetDrives() },
+                    { "mountedIsos", _fileService.GetMountedIsos() }
                 };
             }
 
@@ -431,7 +505,13 @@ namespace DualPaneFinder
             if (action == "saveBackupPaths")
             {
                 List<string> paths = GetStringList(payload, "paths");
-                return new Dictionary<string, object> { { "backupPaths", _fileService.SaveBackupPaths(paths) } };
+                string folderMode = GetString(payload, "folderMode");
+                List<string> saved = _fileService.SaveBackupSettings(paths, folderMode);
+                return new Dictionary<string, object>
+                {
+                    { "backupPaths", saved },
+                    { "backupFolderMode", _fileService.GetBackupFolderMode() }
+                };
             }
 
             if (action == "timestampBackup")
@@ -440,6 +520,7 @@ namespace DualPaneFinder
                 if (string.IsNullOrEmpty(jobId)) jobId = "job_" + Guid.NewGuid().ToString("N");
                 List<string> sources = GetStringList(payload, "sources");
                 List<string> targetPaths = GetStringList(payload, "targetPaths");
+                string folderMode = GetString(payload, "folderMode");
 
                 CancellationToken token = BeginJob(jobId);
                 try
@@ -447,6 +528,7 @@ namespace DualPaneFinder
                     return _fileService.TimestampBackup(
                         sources,
                         targetPaths,
+                        folderMode,
                         token,
                         delegate(ProgressPayload p)
                         {

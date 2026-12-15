@@ -884,6 +884,73 @@
 
     .drive-net-del:hover {
       background: var(--error-container);
+      color: var(--on-error-container);
+    }
+
+    .drive-iso-texts {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      gap: 1px;
+    }
+
+    .drive-iso-sub {
+      font-family: var(--font-body);
+      font-size: 11px;
+      color: var(--on-surface-variant);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .icon-btn.eject-btn {
+      border-color: color-mix(in srgb, var(--error) 50%, transparent);
+      color: var(--error);
+    }
+
+    .icon-btn.eject-btn:disabled {
+      border-color: var(--outline-variant);
+      color: var(--on-surface-variant);
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
+    .icon-btn.eject-btn:hover:not(:disabled) {
+      background: var(--error-container);
+      color: var(--on-error-container);
+    }
+
+    .os-file-icon-wrap {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 20px;
+      height: 20px;
+      flex-shrink: 0;
+    }
+
+    .os-file-icon {
+      width: 20px;
+      height: 20px;
+      object-fit: contain;
+      display: block;
+      user-select: none;
+      -webkit-user-drag: none;
+    }
+
+    tr.is-hidden .os-file-icon {
+      opacity: 0.5;
+    }
+
+    .iso-mounted-badge {
+      padding: 1px 6px;
+      border-radius: var(--radius-sm);
+      background: var(--surface-variant);
+      color: var(--primary);
+      font-size: 11px;
+      font-weight: 600;
+      line-height: 1.4;
+      flex-shrink: 0;
     }
 
     .drive-popover-action {
@@ -917,6 +984,7 @@
       justify-content: center;
       width: 32px;
       height: 32px;
+      flex-shrink: 0;
       border-radius: var(--radius-default);
       border: 1px solid var(--outline-variant);
       background: var(--surface-container-lowest);
@@ -2156,7 +2224,7 @@
     }
 
     .modal-card.backup-card {
-      max-width: 512px;
+      max-width: 528px;
     }
 
     .backup-modal-badge {
@@ -2243,6 +2311,103 @@
 
     .backup-browse-btn:hover {
       background: var(--surface-container);
+    }
+
+    .backup-mode-fieldset {
+      border: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .backup-mode-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .backup-mode-legend {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--on-surface);
+      padding: 0;
+    }
+
+    .backup-mode-note {
+      font-size: 11.5px;
+      color: var(--on-surface-variant);
+    }
+
+    .backup-mode-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .backup-mode-card {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      padding: 10px 12px;
+      border-radius: var(--radius-default);
+      border: 1px solid var(--outline-variant);
+      background: var(--surface-container-lowest);
+      cursor: pointer;
+      transition: background-color var(--t-state), border-color var(--t-state);
+    }
+
+    .backup-mode-card:hover {
+      background: var(--surface-container-low);
+    }
+
+    .backup-mode-card.is-selected {
+      padding: 9px 11px;
+      border: 2px solid var(--primary);
+      background: color-mix(in srgb, var(--surface-variant) 65%, transparent);
+    }
+
+    .backup-mode-card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .backup-mode-card-title {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      min-width: 0;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--on-surface);
+      white-space: nowrap;
+    }
+
+    .backup-mode-card-title input[type="radio"] {
+      accent-color: var(--primary);
+      margin: 0;
+      flex-shrink: 0;
+    }
+
+    .backup-mode-badge {
+      padding: 2px 6px;
+      border-radius: var(--radius-sm);
+      background: var(--surface-variant);
+      color: var(--primary);
+      font-size: 11px;
+      font-weight: 600;
+      line-height: 1.2;
+      flex-shrink: 0;
+    }
+
+    .backup-mode-card-desc {
+      font-size: 11.5px;
+      line-height: 1.38;
+      color: var(--on-surface-variant);
     }
 
     .backup-rules-box {
@@ -2579,8 +2744,8 @@
                 </button>
                 <div id="drive-menu-left" class="drive-popover" role="listbox" aria-label="왼쪽 드라이브 및 네트워크 경로 목록" hidden></div>
               </div>
-              <button id="home-left" type="button" class="icon-btn" title="홈으로 이동 (C:\)" aria-label="왼쪽 패널 홈 위치로 이동 (C:\)">
-                <span class="icon" style="width:17px;height:17px;" data-icon="home"></span>
+              <button id="unmount-left" type="button" class="icon-btn eject-btn" disabled title="ISO 마운트 해제 (마운트된 ISO 가상 드라이브에서 활성화)" aria-label="왼쪽 패널 ISO 마운트 해제">
+                <span class="icon" style="width:17px;height:17px;" data-icon="eject"></span>
               </button>
               <button id="newfolder-left" type="button" class="icon-btn" title="새 폴더 (F7)" aria-label="왼쪽 패널 새 폴더">
                 <span class="icon" style="width:17px;height:17px;" data-icon="new_folder"></span>
@@ -2595,6 +2760,12 @@
           </div>
 
           <div class="pane-header-bottom">
+            <button id="home-left" type="button" class="icon-btn" title="홈으로 이동 (C:\)" aria-label="왼쪽 패널 홈 위치로 이동 (C:\)">
+              <span class="icon" style="width:17px;height:17px;" data-icon="home"></span>
+            </button>
+            <button id="back-left" type="button" class="icon-btn" disabled title="뒤로 가기 (Alt+←)" aria-label="왼쪽 패널 뒤로 가기">
+              <span class="icon" style="width:17px;height:17px;" data-icon="arrow_back"></span>
+            </button>
             <div id="breadcrumb-wrap-left" class="breadcrumb-wrap">
               <ol id="breadcrumb-left" class="breadcrumb-list" aria-label="왼쪽 패널 경로"></ol>
               <input id="address-left" type="text" class="address-input" hidden aria-label="왼쪽 패널 경로 직접 입력">
@@ -2666,8 +2837,8 @@
                 </button>
                 <div id="drive-menu-right" class="drive-popover" role="listbox" aria-label="오른쪽 드라이브 및 네트워크 경로 목록" hidden></div>
               </div>
-              <button id="home-right" type="button" class="icon-btn" title="홈으로 이동 (C:\)" aria-label="오른쪽 패널 홈 위치로 이동 (C:\)">
-                <span class="icon" style="width:17px;height:17px;" data-icon="home"></span>
+              <button id="unmount-right" type="button" class="icon-btn eject-btn" disabled title="ISO 마운트 해제 (마운트된 ISO 가상 드라이브에서 활성화)" aria-label="오른쪽 패널 ISO 마운트 해제">
+                <span class="icon" style="width:17px;height:17px;" data-icon="eject"></span>
               </button>
               <button id="newfolder-right" type="button" class="icon-btn" title="새 폴더 (F7)" aria-label="오른쪽 패널 새 폴더">
                 <span class="icon" style="width:17px;height:17px;" data-icon="new_folder"></span>
@@ -2682,6 +2853,12 @@
           </div>
 
           <div class="pane-header-bottom">
+            <button id="home-right" type="button" class="icon-btn" title="홈으로 이동 (C:\)" aria-label="오른쪽 패널 홈 위치로 이동 (C:\)">
+              <span class="icon" style="width:17px;height:17px;" data-icon="home"></span>
+            </button>
+            <button id="back-right" type="button" class="icon-btn" disabled title="뒤로 가기 (Alt+←)" aria-label="오른쪽 패널 뒤로 가기">
+              <span class="icon" style="width:17px;height:17px;" data-icon="arrow_back"></span>
+            </button>
             <div id="breadcrumb-wrap-right" class="breadcrumb-wrap">
               <ol id="breadcrumb-right" class="breadcrumb-list" aria-label="오른쪽 패널 경로"></ol>
               <input id="address-right" type="text" class="address-input" hidden aria-label="오른쪽 패널 경로 직접 입력">
@@ -2763,7 +2940,7 @@
         <span class="status-toast-text">준비됨 · 파일이나 폴더를 끌어서 이동하거나 상단 버튼으로 복사, 이동, 삭제하세요.</span>
       </div>
       <div class="status-hints">
-        <span>드래그: 이동 (Ctrl: 복사)</span>
+        <span>드래그: 이동 / Ctrl 복사 / 창 밖 내보내기</span>
         <span>더블클릭: 열기/실행</span>
         <span>Ctrl+T: 새 탭</span>
         <span>Tab: 패널 전환</span>
@@ -3004,21 +3181,52 @@
           </div>
         </div>
 
+        <!-- Folder Backup Mode (2-Column Radio Cards) -->
+        <fieldset class="backup-mode-fieldset">
+          <div class="backup-mode-head">
+            <legend class="backup-mode-legend">폴더 백업 방식</legend>
+            <span class="backup-mode-note">개별 파일은 기존과 동일하게 복사</span>
+          </div>
+          <div class="backup-mode-grid">
+            <label data-backup-mode-card="iso" class="backup-mode-card is-selected">
+              <span class="backup-mode-card-top">
+                <span class="backup-mode-card-title">
+                  <input type="radio" name="backup-folder-mode" value="iso" checked>
+                  <span class="icon color-primary" style="width:16px;height:16px;flex-shrink:0;" data-icon="album"></span>
+                  <span>ISO 무압축 파일 (.iso)</span>
+                </span>
+                <span class="backup-mode-badge">권장</span>
+              </span>
+              <span class="backup-mode-card-desc">단일 .iso 이미지로 고속 저장 (다수 파일 백업에 유리)</span>
+            </label>
+            <label data-backup-mode-card="folder" class="backup-mode-card">
+              <span class="backup-mode-card-top">
+                <span class="backup-mode-card-title">
+                  <input type="radio" name="backup-folder-mode" value="folder">
+                  <span class="icon color-secondary" style="width:16px;height:16px;flex-shrink:0;" data-icon="folder_copy"></span>
+                  <span>폴더째 복사</span>
+                </span>
+              </span>
+              <span class="backup-mode-card-desc">원본 하위 폴더·파일 구조를 그대로 복사</span>
+            </label>
+          </div>
+        </fieldset>
+
         <!-- Backup Rules Guide -->
         <div class="backup-rules-box">
-          <div class="backup-rules-title">백업 규칙 안내 (접미어: _YYYYMMDD_HHmm)</div>
+          <div class="backup-rules-title">백업 규칙 안내 (접미어: _YYYYMMDD_HHmmss)</div>
           <div class="backup-rule-row">
-            <span class="icon color-secondary" style="width:16px;height:16px;margin-top:2px;flex-shrink:0;" data-icon="folder"></span>
+            <span id="backup-rule-folder-icon" class="icon color-primary" style="width:16px;height:16px;margin-top:2px;flex-shrink:0;" data-icon="album"></span>
             <div>
-              <strong>폴더 선택 시:</strong> 폴더명 뒤에 타임스탬프를 붙여 하위 폴더·파일 전체를 각 백업 위치에 복사
-              <span class="backup-rule-example">예) D:\Backup\계약서_스캔본_20261213_1117\...</span>
+              <span id="backup-rule-folder-text"><strong>폴더 선택 시:</strong> 폴더명 뒤에 타임스탬프를 붙여 무압축 단일 ISO 이미지로 각 백업 위치에 저장</span>
+              <span id="backup-rule-folder-example" class="backup-rule-example">예) D:\Backup\계약서_스캔본_20261213_111735.iso</span>
             </div>
           </div>
           <div class="backup-rule-row">
             <span class="icon color-primary" style="width:16px;height:16px;margin-top:2px;flex-shrink:0;" data-icon="description"></span>
             <div>
               <strong>파일 선택 시:</strong> 각 백업 위치에 상위 폴더를 생성하고 파일명 뒤에 타임스탬프를 붙여 복사
-              <span class="backup-rule-example">예) D:\Backup\상위폴더\디자인_시안_최종_20261213_1117.fig</span>
+              <span class="backup-rule-example">예) D:\Backup\상위폴더\디자인_시안_최종_20261213_111735.fig</span>
             </div>
           </div>
         </div>
@@ -3201,7 +3409,10 @@
         swap_vert: '<svg viewBox="0 0 24 24"><path d="M16 17.01V10h-2v7.01h-3L15 21l4-3.99h-3zM9 3 5 6.99h3V14h2V6.99h3L9 3z"/></svg>',
         backup: '<svg viewBox="0 0 24 24"><path d="M19.35 10.04A7.49 7.49 0 0 0 12 4C9.11 4 6.6 5.64 5.35 8.04A5.994 5.994 0 0 0 0 14c0 3.31 2.69 6 6 6h13c2.76 0 5-2.24 5-5 0-2.64-2.05-4.78-4.65-4.96zM19 18H6c-2.21 0-4-1.79-4-4 0-2.05 1.53-3.76 3.56-3.97l1.07-.11.5-.95A5.469 5.469 0 0 1 12 6c2.62 0 4.88 1.86 5.39 4.43l.3 1.5 1.53.11A2.98 2.98 0 0 1 22 15c0 1.65-1.35 3-3 3zM8 13h2.55v3h2.9v-3H16l-4-4z"/></svg>',
         folder_zip: '<svg viewBox="0 0 24 24"><path d="M20 6h-8l-2-2H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2zm-2 6h-2v2h2v2h-2v2h-2v-2h2v-2h-2v-2h2v-2h-2V8h2v2h2v2z"/></svg>',
-        unarchive: '<svg viewBox="0 0 24 24"><path d="M20.54 5.23l-1.39-1.68C18.88 3.21 18.47 3 18 3H6c-.47 0-.88.21-1.16.55L3.46 5.23C3.17 5.57 3 6.02 3 6.5V19c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V6.5c0-.48-.17-.93-.46-1.27zM12 9.5l5.5 5.5H14v2h-4v-2H6.5L12 9.5zM5.12 5l.81-1h12l.94 1H5.12z"/></svg>'
+        unarchive: '<svg viewBox="0 0 24 24"><path d="M20.54 5.23l-1.39-1.68C18.88 3.21 18.47 3 18 3H6c-.47 0-.88.21-1.16.55L3.46 5.23C3.17 5.57 3 6.02 3 6.5V19c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V6.5c0-.48-.17-.93-.46-1.27zM12 9.5l5.5 5.5H14v2h-4v-2H6.5L12 9.5zM5.12 5l.81-1h12l.94 1H5.12z"/></svg>',
+        album: '<svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 14.5c-2.49 0-4.5-2.01-4.5-4.5S9.51 7.5 12 7.5s4.5 2.01 4.5 4.5-2.01 4.5-4.5 4.5zm0-5.5c-.55 0-1 .45-1 1s.45 1 1 1 1-.45 1-1-.45-1-1-1z"/></svg>',
+        folder_copy: '<svg viewBox="0 0 24 24"><path d="M3 6H1v13c0 1.1.9 2 2 2h17v-2H3V6zm18-2h-7l-2-2H7c-1.1 0-1.99.9-1.99 2L5 15c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 11H7V4h4.17l2 2H21v9z"/></svg>',
+        eject: '<svg viewBox="0 0 24 24"><path d="M5 17h14v2H5zm7-12L5.33 15h13.34z"/></svg>'
       };
 
       function svg(name) {
@@ -3266,6 +3477,7 @@
           segments: [],
           freeSpace: '-',
           items: [],
+          history: [],
           search: '',
           sortBy: 'name',
           sortAsc: true,
@@ -3300,11 +3512,13 @@
 
       const state = {
         drives: [],
+        mountedIsos: [],
         quickFolders: [],
         networkPaths: [],
         favoriteFolders: [],
         homePaths: { left: '', right: '' },
         backupPaths: [],
+        backupFolderMode: 'iso',
         theme: 'light',
         isMaximized: true,
         showHiddenFiles: false,
@@ -3480,6 +3694,7 @@
         if (ext === '.pdf') return { icon: 'pdf', cls: 'file-icon-pdf' };
         if (['.xls', '.xlsx', '.csv', '.tsv'].includes(ext)) return { icon: 'table', cls: 'file-icon-default' };
         if (['.png', '.jpg', '.jpeg', '.gif', '.webp', '.svg', '.bmp', '.ico'].includes(ext)) return { icon: 'image', cls: 'file-icon-media' };
+        if (ext === '.iso') return { icon: 'album', cls: 'color-primary' };
         if (['.zip', '.7z', '.rar', '.tar', '.gz', '.cab'].includes(ext)) return { icon: 'zip', cls: 'file-icon-zip' };
         if (['.mp4', '.mkv', '.avi', '.mov', '.wmv', '.webm'].includes(ext)) return { icon: 'movie', cls: 'file-icon-media' };
         if (['.mp3', '.wav', '.flac', '.m4a', '.ogg'].includes(ext)) return { icon: 'audio', cls: 'file-icon-media' };
@@ -3597,14 +3812,154 @@
         return normalizePathKey(home) === normalizePathKey(folderPath);
       }
 
+      function getPaneHomePath(paneKey) {
+        return (state.homePaths && state.homePaths[paneKey]) ||
+          (paneKey === 'left' ? defaultLeftPath : defaultRightPath) ||
+          'C:\\';
+      }
+
       function updateHomeButtons() {
         ['left', 'right'].forEach(function (k) {
           const btn = document.getElementById('home-' + k);
           if (!btn) return;
-          const full = (state.homePaths && state.homePaths[k]) || (k === 'left' ? defaultLeftPath : defaultRightPath) || 'C:\\';
+          const full = getPaneHomePath(k);
           btn.title = '홈으로 이동 (' + full + ')';
           btn.setAttribute('aria-label', (k === 'left' ? '왼쪽' : '오른쪽') + ' 패널 홈 위치로 이동 (' + full + ')');
         });
+      }
+
+      function isIsoFile(item) {
+        return Boolean(item && item.type === 'file' && /\.iso$/i.test(item.name || ''));
+      }
+
+      function findMountedIsoByItem(item) {
+        if (!item || !item.path) return null;
+        const key = normalizePathKey(item.path);
+        const list = state.mountedIsos || [];
+        for (let i = 0; i < list.length; i++) {
+          if (list[i].isoPath && normalizePathKey(list[i].isoPath) === key) {
+            return list[i];
+          }
+        }
+        return null;
+      }
+
+      function findMountedIsoByPath(pathStr) {
+        if (!pathStr) return null;
+        const m = String(pathStr).trim().match(/^([A-Za-z]):/);
+        if (!m) return null;
+        const letter = m[1].toUpperCase();
+        const list = state.mountedIsos || [];
+        for (let i = 0; i < list.length; i++) {
+          if ((list[i].letter || '').toUpperCase() === letter) {
+            return list[i];
+          }
+        }
+        return null;
+      }
+
+      function updatePaneNavChrome(paneKey) {
+        const pane = state.panes[paneKey];
+        if (!pane) return;
+        const backBtn = document.getElementById('back-' + paneKey);
+        if (backBtn) {
+          backBtn.disabled = !Array.isArray(pane.history) || pane.history.length === 0;
+        }
+        const unmountBtn = document.getElementById('unmount-' + paneKey);
+        if (unmountBtn) {
+          const mounted = findMountedIsoByPath(pane.currentPath || pane.root);
+          unmountBtn.disabled = !mounted;
+          if (mounted) {
+            unmountBtn.title = 'ISO 마운트 해제 (' + mounted.letter + ': · ' + mounted.fileName + ')';
+            unmountBtn.setAttribute('aria-label', (paneKey === 'left' ? '왼쪽' : '오른쪽') + ' 패널 ISO 마운트 해제 (' + mounted.letter + ':)');
+          } else {
+            unmountBtn.title = 'ISO 마운트 해제 (마운트된 ISO 가상 드라이브에서 활성화)';
+            unmountBtn.setAttribute('aria-label', (paneKey === 'left' ? '왼쪽' : '오른쪽') + ' 패널 ISO 마운트 해제');
+          }
+        }
+      }
+
+      async function goBackPane(paneKey) {
+        const pane = state.panes[paneKey];
+        if (!pane || !Array.isArray(pane.history) || pane.history.length === 0) return;
+        const prevPath = pane.history.pop();
+        state.activePane = paneKey;
+        await loadDirectory(paneKey, prevPath, true, null, true);
+        setStatus((paneKey === 'left' ? '왼쪽' : '오른쪽') + ' 패널 이전 경로(' + prevPath + ')로 이동했습니다.');
+      }
+
+      async function mountIsoItem(paneKey, item) {
+        if (!item || !item.path) return;
+        try {
+          setStatus('"' + item.name + '" 이미지를 마운트하는 중...');
+          const res = await callHost('mountIso', { path: item.path });
+          state.drives = (res && res.drives) ? res.drives : state.drives;
+          state.mountedIsos = (res && res.mountedIsos) ? res.mountedIsos : state.mountedIsos;
+          const mounted = res && res.mounted;
+          renderDriveSelectors();
+          if (openDriveDropdownPane) renderDrivePopover(openDriveDropdownPane);
+          if (mounted && mounted.drivePath) {
+            state.activePane = paneKey;
+            await loadDirectory(paneKey, mounted.drivePath, true);
+            if (res.alreadyMounted) {
+              setStatus('"' + item.name + '" 이미지가 마운트된 가상 드라이브 (' + mounted.letter + ':)를 열었습니다.');
+            } else {
+              setStatus('"' + item.name + '" 이미지를 가상 드라이브 (' + mounted.letter + ':)에 마운트하고 열었습니다.');
+            }
+          } else {
+            renderAll();
+          }
+        } catch (err) {
+          setStatus('ISO 마운트 실패: ' + err.message, 'error');
+        }
+      }
+
+      async function unmountIsoTarget(target) {
+        if (!target) return;
+        try {
+          const res = await callHost('unmountIso', { target: target });
+          state.drives = (res && res.drives) ? res.drives : state.drives;
+          state.mountedIsos = (res && res.mountedIsos) ? res.mountedIsos : state.mountedIsos;
+          const removed = res && res.removed;
+          const removedLetter = removed && removed.letter ? removed.letter.toUpperCase() : String(target).trim().replace(/[:\\]+$/, '').toUpperCase();
+          const removedName = (removed && removed.fileName) ? removed.fileName : (removedLetter + ':');
+
+          const reloadTasks = [];
+          const returnedHomes = [];
+          tabs.forEach(function (tab) {
+            ['left', 'right'].forEach(function (k) {
+              const p = (tab.panes[k].currentPath || tab.panes[k].root || '').trim();
+              const m = p.match(/^([A-Za-z]):/);
+              if (m && m[1].toUpperCase() === removedLetter) {
+                const homeTarget = getPaneHomePath(k);
+                if (tab.id === activeTabId) {
+                  returnedHomes.push(homeTarget);
+                  reloadTasks.push(loadDirectory(k, homeTarget, true, tab, true));
+                } else {
+                  tab.panes[k].currentPath = homeTarget;
+                  tab.panes[k].history = [];
+                  tab.loaded = false;
+                }
+              }
+            });
+          });
+
+          renderDriveSelectors();
+          if (openDriveDropdownPane) renderDrivePopover(openDriveDropdownPane);
+          if (reloadTasks.length > 0) {
+            await Promise.all(reloadTasks);
+          } else {
+            renderAll();
+          }
+
+          if (returnedHomes.length > 0) {
+            setStatus('가상 드라이브 (' + removedLetter + ': · ' + removedName + ')의 마운트를 해제하고 홈 위치(' + returnedHomes[0] + ')로 복귀했습니다.', 'warn');
+          } else {
+            setStatus('가상 드라이브 (' + removedLetter + ': · ' + removedName + ')의 마운트를 해제했습니다.', 'warn');
+          }
+        } catch (err) {
+          setStatus('ISO 마운트 해제 실패: ' + err.message, 'error');
+        }
       }
 
       async function setPaneHomeFolder(paneKey, item) {
@@ -3729,6 +4084,15 @@
             iconCls: 'color-secondary'
           };
         }
+        const matchedIso = findMountedIsoByPath(pane.currentPath || pane.root);
+        if (matchedIso) {
+          return {
+            path: matchedIso.drivePath,
+            label: '가상 드라이브 (' + matchedIso.letter + ':)',
+            icon: 'album',
+            iconCls: 'color-primary'
+          };
+        }
         if (pane.root) {
           for (let i = 0; i < state.drives.length; i++) {
             const drv = state.drives[i];
@@ -3806,13 +4170,19 @@
         const matched = findMatchedDriveTarget(pane);
         menu.innerHTML = '';
 
-        // Section 1: Local & External Drives
+        // Section 1: Local & External Drives (exclude drives shown in Mounted ISO section)
+        const mountedLetters = new Set((state.mountedIsos || []).map(function (m) {
+          return (m.letter || '').toUpperCase();
+        }));
+
         const sec1 = document.createElement('div');
         sec1.className = 'drive-popover-section';
         sec1.textContent = '로컬 및 외장 드라이브';
         menu.appendChild(sec1);
 
         state.drives.forEach(function (drv) {
+          const drvMatch = (drv.path || '').match(/^([A-Za-z]):/);
+          if (drvMatch && mountedLetters.has(drvMatch[1].toUpperCase())) return;
           const isSelected = matched.path.toLowerCase() === drv.path.toLowerCase();
           const btn = document.createElement('button');
           btn.type = 'button';
@@ -3842,6 +4212,74 @@
           });
           menu.appendChild(btn);
         });
+
+        // Section 1.5: Mounted ISO Virtual Drives (with inline unmount button)
+        const isoList = state.mountedIsos || [];
+        if (isoList.length > 0) {
+          const sepIso = document.createElement('div');
+          sepIso.className = 'drive-popover-sep';
+          menu.appendChild(sepIso);
+
+          const secIso = document.createElement('div');
+          secIso.className = 'drive-popover-section-row';
+          secIso.innerHTML = '<span>마운트된 ISO 가상 드라이브</span><span class="drive-popover-count tabular-nums">' + isoList.length + '</span>';
+          menu.appendChild(secIso);
+
+          isoList.forEach(function (iso) {
+            const isSelected = matched.path.toLowerCase() === (iso.drivePath || '').toLowerCase();
+            const row = document.createElement('div');
+            row.className = 'drive-net-row' + (isSelected ? ' selected' : '');
+            row.setAttribute('role', 'option');
+            row.setAttribute('aria-selected', isSelected ? 'true' : 'false');
+            row.title = iso.isoPath || iso.fileName;
+
+            const left = document.createElement('span');
+            left.className = 'drive-opt-left';
+            left.innerHTML =
+              '<span class="icon color-primary" style="width:16px;height:16px;flex-shrink:0;">' + svg('album') + '</span>' +
+              '<span class="drive-iso-texts">' +
+                '<span class="drive-opt-label"></span>' +
+                '<span class="drive-iso-sub"></span>' +
+              '</span>';
+            left.querySelector('.drive-opt-label').textContent = '가상 드라이브 (' + iso.letter + ':)';
+            left.querySelector('.drive-iso-sub').textContent = iso.fileName || '';
+
+            const right = document.createElement('span');
+            right.className = 'drive-opt-right';
+            if (isSelected) {
+              const chkIcon = document.createElement('span');
+              chkIcon.className = 'icon color-primary';
+              chkIcon.style.width = '15px';
+              chkIcon.style.height = '15px';
+              chkIcon.innerHTML = svg('check');
+              right.appendChild(chkIcon);
+            }
+
+            const ejectBtn = document.createElement('button');
+            ejectBtn.type = 'button';
+            ejectBtn.className = 'drive-net-del';
+            ejectBtn.title = 'ISO 마운트 해제 (' + iso.letter + ':)';
+            ejectBtn.setAttribute('aria-label', 'ISO 마운트 해제 (' + iso.letter + ':)');
+            ejectBtn.innerHTML = '<span class="icon" style="width:15px;height:15px;">' + svg('eject') + '</span>';
+            ejectBtn.addEventListener('click', function (e) {
+              e.stopPropagation();
+              unmountIsoTarget(iso.letter || iso.isoPath);
+            });
+            right.appendChild(ejectBtn);
+
+            row.appendChild(left);
+            row.appendChild(right);
+            row.addEventListener('click', function (e) {
+              e.stopPropagation();
+              closeDriveMenus();
+              state.activePane = paneKey;
+              loadDirectory(paneKey, iso.drivePath).then(function () {
+                setStatus('마운트된 ISO 가상 드라이브 (' + iso.letter + ': · ' + iso.fileName + ')로 전환했습니다.');
+              });
+            });
+            menu.appendChild(row);
+          });
+        }
 
         const sep1 = document.createElement('div');
         sep1.className = 'drive-popover-sep';
@@ -4059,6 +4497,7 @@
         ol.innerHTML = '';
 
         const isUnc = (pane.root || '').startsWith('\\\\');
+        const mountedIsoRoot = findMountedIsoByPath(pane.currentPath || pane.root);
         const rootLi = document.createElement('li');
         rootLi.className = 'breadcrumb-item';
 
@@ -4070,8 +4509,9 @@
           rootBtn.dataset.dropLabel = pane.root;
           rootBtn.dataset.dropPane = paneKey;
         }
+        const rootIconName = isUnc ? 'lan' : (mountedIsoRoot ? 'album' : 'hard_drive');
         rootBtn.innerHTML =
-          '<span class="icon color-primary" style="width:15px;height:15px;">' + svg(isUnc ? 'lan' : 'hard_drive') + '</span>' +
+          '<span class="icon color-primary" style="width:15px;height:15px;">' + svg(rootIconName) + '</span>' +
           '<span></span>';
         rootBtn.querySelector('span:last-child').textContent = pane.root || '';
         rootBtn.addEventListener('click', function (e) {
@@ -4296,10 +4736,20 @@
               const nameWrap = document.createElement('div');
               nameWrap.className = 'row-name-cell';
               const iconSpan = document.createElement('span');
-              iconSpan.className = 'icon ' + iconInfo.cls;
-              iconSpan.style.width = '19px';
-              iconSpan.style.height = '19px';
-              iconSpan.innerHTML = svg(iconInfo.icon);
+              if (item.iconUrl) {
+                iconSpan.className = 'os-file-icon-wrap';
+                const img = document.createElement('img');
+                img.className = 'os-file-icon';
+                img.src = item.iconUrl;
+                img.alt = '';
+                img.draggable = false;
+                iconSpan.appendChild(img);
+              } else {
+                iconSpan.className = 'icon ' + iconInfo.cls;
+                iconSpan.style.width = '20px';
+                iconSpan.style.height = '20px';
+                iconSpan.innerHTML = svg(iconInfo.icon);
+              }
               const nameText = document.createElement('span');
               nameText.className = 'row-name-text';
               nameText.textContent = item.name;
@@ -4311,6 +4761,13 @@
                 hBadge.className = 'hidden-badge';
                 hBadge.textContent = '숨김';
                 nameWrap.appendChild(hBadge);
+              }
+              const mountedIsoForRow = isIsoFile(item) ? findMountedIsoByItem(item) : null;
+              if (mountedIsoForRow) {
+                const mBadge = document.createElement('span');
+                mBadge.className = 'iso-mounted-badge';
+                mBadge.textContent = '마운트됨 (' + mountedIsoForRow.letter + ':)';
+                nameWrap.appendChild(mBadge);
               }
               tdName.appendChild(nameWrap);
 
@@ -4402,8 +4859,9 @@
           }
         }
 
-        // Up button enabled state
+        // Up, Back, Unmount button states
         document.getElementById('up-' + paneKey).disabled = !pane.segments || pane.segments.length === 0;
+        updatePaneNavChrome(paneKey);
 
         updatePaneSelectionChrome(paneKey);
       }
@@ -4497,11 +4955,20 @@
       }
 
       // Directory Loading
-      async function loadDirectory(paneKey, targetPath, silent, tabObj) {
+      async function loadDirectory(paneKey, targetPath, silent, tabObj, skipHistory) {
         const targetTab = tabObj || getActiveTab();
         const pane = targetTab.panes[paneKey];
+        const prevPath = pane.currentPath || '';
         try {
           const data = await callHost('listDirectory', { path: targetPath, pane: paneKey });
+          if (!skipHistory && prevPath && data.path && normalizePathKey(prevPath) !== normalizePathKey(data.path)) {
+            if (!Array.isArray(pane.history)) pane.history = [];
+            const lastHist = pane.history.length > 0 ? pane.history[pane.history.length - 1] : '';
+            if (!lastHist || normalizePathKey(lastHist) !== normalizePathKey(prevPath)) {
+              pane.history.push(prevPath);
+              if (pane.history.length > 100) pane.history.shift();
+            }
+          }
           pane.currentPath = data.path;
           pane.root = data.root;
           pane.segments = data.segments || [];
@@ -4536,11 +5003,12 @@
         try {
           const drvData = await callHost('getDrives', {});
           state.drives = drvData.drives || [];
+          state.mountedIsos = drvData.mountedIsos || [];
           state.networkPaths = drvData.networkPaths || [];
         } catch (_) {}
         const tasks = [];
-        if (state.panes.left.currentPath) tasks.push(loadDirectory('left', state.panes.left.currentPath, true));
-        if (state.panes.right.currentPath) tasks.push(loadDirectory('right', state.panes.right.currentPath, true));
+        if (state.panes.left.currentPath) tasks.push(loadDirectory('left', state.panes.left.currentPath, true, null, true));
+        if (state.panes.right.currentPath) tasks.push(loadDirectory('right', state.panes.right.currentPath, true, null, true));
         await Promise.all(tasks);
         if (!silent) setStatus('양쪽 패널을 새로고침했습니다.');
       }
@@ -5266,8 +5734,25 @@
         ghost.classList.toggle('copy-mode', dragState.copyMode);
         document.body.classList.toggle('drag-mode-copy', dragState.copyMode);
 
-        iconEl.className = 'icon ' + iconInfo.cls;
-        iconEl.innerHTML = svg(iconInfo.icon);
+        if (first.iconUrl) {
+          iconEl.className = 'os-file-icon-wrap';
+          iconEl.style.width = '18px';
+          iconEl.style.height = '18px';
+          iconEl.innerHTML = '';
+          const gImg = document.createElement('img');
+          gImg.className = 'os-file-icon';
+          gImg.style.width = '18px';
+          gImg.style.height = '18px';
+          gImg.src = first.iconUrl;
+          gImg.alt = '';
+          gImg.draggable = false;
+          iconEl.appendChild(gImg);
+        } else {
+          iconEl.className = 'icon ' + iconInfo.cls;
+          iconEl.style.width = '17px';
+          iconEl.style.height = '17px';
+          iconEl.innerHTML = svg(iconInfo.icon);
+        }
         titleEl.textContent = first.name;
 
         if (count > 1) {
@@ -5289,8 +5774,8 @@
         } else {
           subEl.className = 'drag-ghost-sub';
           subEl.textContent = dragState.copyMode
-            ? '복사할 폴더나 패널에 놓으세요 · Esc: 취소'
-            : '이동할 폴더나 패널에 놓으세요 · Ctrl: 복사';
+            ? '복사할 폴더·패널에 놓기 · 창 밖: 외부 내보내기'
+            : '이동할 폴더·패널에 놓기 · Ctrl: 복사 · 창 밖: 외부 내보내기';
         }
       }
 
@@ -5505,6 +5990,39 @@
         cleanupDrag(true);
         if (wasActive) {
           setStatus('드래그 이동을 취소했습니다.');
+        }
+      }
+
+      async function handoffExternalDrag() {
+        if (!dragState.active || dragState.externalRunning || dragState.items.length === 0) return;
+        const itemsToExport = dragState.items.slice();
+        const paths = itemsToExport.map(function (i) { return i.path; }).filter(Boolean);
+        if (paths.length === 0) return;
+
+        dragState.externalRunning = true;
+        cleanupDrag(true);
+
+        const leadName = itemsToExport[0].name + (itemsToExport.length > 1 ? ' 외 ' + (itemsToExport.length - 1) + '건' : '');
+        setStatus('"' + leadName + '"을(를) 외부 앱으로 끌어 놓는 중...');
+
+        try {
+          const res = await callHost('startExternalDrag', { paths: paths });
+          const eff = (res && res.effect) ? res.effect : 'none';
+          const cnt = (res && res.count) ? res.count : paths.length;
+          if (eff === 'move') {
+            setStatus(cnt + '개 항목을 외부 위치로 이동했습니다.');
+          } else if (eff === 'copy') {
+            setStatus(cnt + '개 항목을 외부 위치로 복사했습니다.');
+          } else if (eff === 'link') {
+            setStatus(cnt + '개 항목의 바로가기를 외부 위치에 만들었습니다.');
+          } else {
+            setStatus('외부 끌어 놓기가 완료 또는 취소되었습니다.', 'warn');
+          }
+          await refreshBoth(true);
+        } catch (err) {
+          setStatus('외부 끌어 놓기 오류: ' + err.message, 'error');
+        } finally {
+          dragState.externalRunning = false;
         }
       }
 
@@ -5754,6 +6272,49 @@
         return getConfiguredBackupPaths().length > 0;
       }
 
+      function getConfiguredBackupFolderMode() {
+        return state.backupFolderMode === 'folder' ? 'folder' : 'iso';
+      }
+
+      function getSelectedBackupFolderMode() {
+        const checked = document.querySelector('input[name="backup-folder-mode"]:checked');
+        return checked ? (checked.value === 'folder' ? 'folder' : 'iso') : getConfiguredBackupFolderMode();
+      }
+
+      function syncBackupFolderModeUI() {
+        const mode = getSelectedBackupFolderMode();
+        document.querySelectorAll('[data-backup-mode-card]').forEach(function (card) {
+          card.classList.toggle('is-selected', card.getAttribute('data-backup-mode-card') === mode);
+        });
+
+        const ruleIcon = document.getElementById('backup-rule-folder-icon');
+        const ruleText = document.getElementById('backup-rule-folder-text');
+        const ruleExample = document.getElementById('backup-rule-folder-example');
+        if (mode === 'iso') {
+          if (ruleIcon) {
+            ruleIcon.className = 'icon color-primary';
+            ruleIcon.innerHTML = svg('album');
+          }
+          if (ruleText) {
+            ruleText.innerHTML = '<strong>폴더 선택 시:</strong> 폴더명 뒤에 타임스탬프를 붙여 무압축 단일 ISO 이미지로 각 백업 위치에 저장';
+          }
+          if (ruleExample) {
+            ruleExample.textContent = '예) D:\\Backup\\계약서_스캔본_20261213_111735.iso';
+          }
+        } else {
+          if (ruleIcon) {
+            ruleIcon.className = 'icon color-secondary';
+            ruleIcon.innerHTML = svg('folder');
+          }
+          if (ruleText) {
+            ruleText.innerHTML = '<strong>폴더 선택 시:</strong> 폴더명 뒤에 타임스탬프를 붙여 하위 폴더·파일 전체를 각 백업 위치에 복사';
+          }
+          if (ruleExample) {
+            ruleExample.textContent = '예) D:\\Backup\\계약서_스캔본_20261213_111735\\...';
+          }
+        }
+      }
+
       function openBackupSettingsModal() {
         const modal = document.getElementById('backup-settings-modal');
         const btn = document.getElementById('btn-backup-settings');
@@ -5763,6 +6324,10 @@
         const paths = getConfiguredBackupPaths();
         if (input1) input1.value = paths[0] || '';
         if (input2) input2.value = paths[1] || '';
+        const savedMode = getConfiguredBackupFolderMode();
+        const modeRadio = document.querySelector('input[name="backup-folder-mode"][value="' + savedMode + '"]');
+        if (modeRadio) modeRadio.checked = true;
+        syncBackupFolderModeUI();
         modal.hidden = false;
         if (btn) btn.setAttribute('aria-pressed', 'true');
         if (input1) input1.focus();
@@ -5800,15 +6365,18 @@
         const rawList = [];
         if (path1) rawList.push(path1);
         if (path2) rawList.push(path2);
+        const folderMode = getSelectedBackupFolderMode();
         try {
-          const res = await callHost('saveBackupPaths', { paths: rawList });
+          const res = await callHost('saveBackupPaths', { paths: rawList, folderMode: folderMode });
           state.backupPaths = (res && Array.isArray(res.backupPaths)) ? res.backupPaths : rawList;
+          state.backupFolderMode = (res && res.backupFolderMode === 'folder') ? 'folder' : (res && res.backupFolderMode === 'iso' ? 'iso' : folderMode);
           const configured = getConfiguredBackupPaths();
           closeBackupSettingsModal();
           if (configured.length === 0) {
             setStatus('백업 저장 위치가 지정되지 않아 타임스탬프 백업 메뉴가 비활성화되었습니다.', 'warn');
           } else {
-            setStatus('타임스탬프 백업 위치(' + configured.length + '곳: ' + configured.join(', ') + ')가 저장되었습니다.');
+            const modeLabel = getConfiguredBackupFolderMode() === 'iso' ? 'ISO 무압축 파일 (.iso)' : '폴더째 복사';
+            setStatus('타임스탬프 백업 설정(' + configured.length + '곳 · ' + modeLabel + ')이 저장되었습니다.');
           }
         } catch (err) {
           setStatus('백업 설정 저장 실패: ' + err.message, 'error');
@@ -5844,11 +6412,13 @@
         jobs.unshift(job);
         renderJobQueue();
 
+        const folderMode = getConfiguredBackupFolderMode();
         try {
           const res = await callHost('timestampBackup', {
             jobId: jobId,
             sources: sources,
-            targetPaths: activeTargets
+            targetPaths: activeTargets,
+            folderMode: folderMode
           });
           job.status = res.cancelled ? 'cancelled' : 'done';
           if (!res.cancelled) {
@@ -5863,15 +6433,23 @@
             setStatus('백업 ' + res.processed + '개 완료, ' + res.errors.length + '개 실패: ' + res.errors[0], 'error');
           } else {
             const destList = (res.destinations && res.destinations.length > 0) ? res.destinations : activeTargets;
+            const usedIso = (res.folderMode || folderMode) === 'iso';
             if (targetItems.length === 1) {
               const single = targetItems[0];
               if (single.type === 'folder') {
-                setStatus('"' + single.name + '" 폴더(하위 폴더·파일 전체)를 ' + activeTargets.length + '개 위치(' + destList.join(', ') + ')에 동일하게 타임스탬프 백업했습니다.');
+                if (usedIso) {
+                  const firstDest = destList[0] || '';
+                  const isoFileName = firstDest ? firstDest.split('\\').pop() : (single.name + '.iso');
+                  setStatus('"' + single.name + '" 폴더를 무압축 단일 ISO 이미지("' + isoFileName + '")로 ' + activeTargets.length + '개 위치(' + destList.join(', ') + ')에 저장했습니다.');
+                } else {
+                  setStatus('"' + single.name + '" 폴더(하위 폴더·파일 전체)를 ' + activeTargets.length + '개 위치(' + destList.join(', ') + ')에 동일하게 타임스탬프 백업했습니다.');
+                }
               } else {
                 setStatus('"' + single.name + '" 파일을 상위 폴더와 함께 ' + activeTargets.length + '개 위치(' + destList.join(', ') + ')에 동일하게 타임스탬프 백업했습니다.');
               }
             } else {
-              setStatus(targetItems.length + '개 항목을 ' + activeTargets.length + '개 위치(' + activeTargets.join(', ') + ')에 타임스탬프 백업했습니다.');
+              const suffix = usedIso ? ' (폴더는 무압축 ISO 저장)' : '';
+              setStatus(targetItems.length + '개 항목을 ' + activeTargets.length + '개 위치(' + activeTargets.join(', ') + ')에 타임스탬프 백업했습니다.' + suffix);
             }
             await checkAllJobsCompleteForShutdown();
           }
@@ -6045,6 +6623,34 @@
               iconCls: 'color-primary',
               label: '압축풀기',
               onClick: function () { extractArchive(paneKey, item); }
+            });
+          }
+          if (isIsoFile(item)) {
+            const mountedIso = findMountedIsoByItem(item);
+            if (mountedIso) {
+              entries.push({
+                icon: 'eject',
+                danger: true,
+                label: 'ISO 마운트 해제',
+                badge: mountedIso.letter + ':',
+                onClick: function () { unmountIsoTarget(mountedIso.letter || mountedIso.isoPath); }
+              });
+            } else {
+              entries.push({
+                icon: 'album',
+                iconCls: 'color-primary',
+                label: 'ISO 마운트',
+                badge: '가상 드라이브',
+                onClick: function () { mountIsoItem(paneKey, item); }
+              });
+            }
+          } else {
+            entries.push({
+              icon: 'album',
+              label: 'ISO 마운트',
+              badge: 'ISO 전용',
+              disabled: true,
+              title: 'ISO 파일(.iso)을 선택했을 때만 사용할 수 있습니다'
             });
           }
           if (hasBackupTarget()) {
@@ -6305,16 +6911,36 @@
             toggleDriveMenu(paneKey);
           });
 
-          // Home, Up, Refresh, New Folder buttons
+          // Home, Back, Unmount, Up, Refresh, New Folder buttons
           document.getElementById('home-' + paneKey).addEventListener('click', function (e) {
             e.stopPropagation();
-            const target = (state.homePaths && state.homePaths[paneKey]) || (paneKey === 'left' ? defaultLeftPath : defaultRightPath);
+            const target = getPaneHomePath(paneKey);
             if (!target) return;
             state.activePane = paneKey;
             loadDirectory(paneKey, target, true).then(function () {
               setStatus((paneKey === 'left' ? '왼쪽' : '오른쪽') + ' 패널 홈 위치(' + target + ')로 이동했습니다.');
             });
           });
+
+          const backBtn = document.getElementById('back-' + paneKey);
+          if (backBtn) {
+            backBtn.addEventListener('click', function (e) {
+              e.stopPropagation();
+              goBackPane(paneKey);
+            });
+          }
+
+          const unmountBtn = document.getElementById('unmount-' + paneKey);
+          if (unmountBtn) {
+            unmountBtn.addEventListener('click', function (e) {
+              e.stopPropagation();
+              const pane = state.panes[paneKey];
+              const mounted = findMountedIsoByPath(pane.currentPath || pane.root);
+              if (mounted) {
+                unmountIsoTarget(mounted.letter || mounted.isoPath);
+              }
+            });
+          }
 
           document.getElementById('up-' + paneKey).addEventListener('click', function (e) {
             e.stopPropagation();
@@ -6419,6 +7045,9 @@
           if (inp) { inp.value = ''; inp.focus(); }
         });
         document.getElementById('backup-settings-form').addEventListener('submit', saveBackupSettingsForm);
+        document.querySelectorAll('input[name="backup-folder-mode"]').forEach(function (radio) {
+          radio.addEventListener('change', syncBackupFolderModeUI);
+        });
 
         document.getElementById('btn-delete-empty').addEventListener('click', openDeleteEmptyConfirm);
         document.getElementById('btn-delete').addEventListener('click', openDeleteConfirm);
@@ -6580,10 +7209,20 @@
             finishDrag(e);
             return;
           }
+          if (e.clientX <= 0 || e.clientY <= 0 || e.clientX >= window.innerWidth - 1 || e.clientY >= window.innerHeight - 1) {
+            handoffExternalDrag();
+            return;
+          }
           dragState.lastX = e.clientX;
           dragState.lastY = e.clientY;
           dragState.copyMode = !!e.ctrlKey;
           updateDragTarget(e.clientX, e.clientY);
+        });
+
+        document.documentElement.addEventListener('mouseleave', function (e) {
+          if (dragState.active && !dragState.externalRunning && (e.buttons & 1) === 1) {
+            handoffExternalDrag();
+          }
         });
 
         document.addEventListener('mouseup', function (e) {
@@ -6703,6 +7342,9 @@
           } else if (e.key === 'Delete') {
             e.preventDefault();
             openDeleteConfirm();
+          } else if (e.altKey && e.key === 'ArrowLeft') {
+            e.preventDefault();
+            goBackPane(state.activePane);
           } else if (e.key === 'Backspace') {
             e.preventDefault();
             document.getElementById('up-' + state.activePane).click();
@@ -6731,6 +7373,7 @@
         try {
           const boot = await callHost('init', {});
           state.drives = boot.drives || [];
+          state.mountedIsos = boot.mountedIsos || [];
           state.quickFolders = boot.quickFolders || [];
           state.networkPaths = boot.networkPaths || [];
           state.favoriteFolders = boot.favoriteFolders || [];
@@ -6738,6 +7381,7 @@
           defaultRightPath = boot.defaultRightPath || '';
           state.homePaths = boot.homePaths || { left: defaultLeftPath, right: defaultRightPath };
           state.backupPaths = Array.isArray(boot.backupPaths) ? boot.backupPaths : [];
+          state.backupFolderMode = boot.backupFolderMode === 'folder' ? 'folder' : 'iso';
           updateHomeButtons();
           applyTheme(boot.theme || 'light');
           updateMaximizeIcon(boot.maximized !== false);
@@ -6760,8 +7404,8 @@
           renderDriveSelectors();
 
           await Promise.all([
-            loadDirectory('left', active.panes.left.currentPath, true, active),
-            loadDirectory('right', active.panes.right.currentPath, true, active)
+            loadDirectory('left', active.panes.left.currentPath, true, active, true),
+            loadDirectory('right', active.panes.right.currentPath, true, active, true)
           ]);
           setStatus('준비됨 · 파일이나 폴더를 끌어서 이동하거나 상단 버튼으로 복사, 이동, 삭제하세요.');
         } catch (err) {

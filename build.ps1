@@ -134,6 +134,7 @@ $cscArgs = @(
     "/resource:$wvWinForms,DualPaneFinder.lib.Microsoft.Web.WebView2.WinForms.dll"
     "/resource:$wvLoader,DualPaneFinder.native.WebView2Loader.dll"
     (Join-Path $srcDir "Models.cs")
+    (Join-Path $srcDir "IsoWriter.cs")
     (Join-Path $srcDir "FileService.cs")
     (Join-Path $srcDir "MainForm.cs")
     (Join-Path $srcDir "Program.cs")

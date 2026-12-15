@@ -1,6 +1,8 @@
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
+using System.Drawing;
+using System.Drawing.Imaging;
 using System.IO;
 using System.IO.Compression;
 using System.Runtime.InteropServices;
@@ -16,6 +18,10 @@ namespace DualPaneFinder
     {
         private readonly string _settingsPath;
         private readonly JavaScriptSerializer _json;
+        private readonly object _isoLock = new object();
+        private readonly Dictionary<string, MountedIsoEntry> _trackedMountedIsos = new Dictionary<string, MountedIsoEntry>(StringComparer.OrdinalIgnoreCase);
+        private readonly object _iconLock = new object();
+        private readonly Dictionary<string, string> _iconCache = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
         private AppSettings _settings;
 
         public FileService()
@@ -75,6 +81,120 @@ namespace DualPaneFinder
         private const uint MAX_PREFERRED_LENGTH = 0xFFFFFFFF;
         private const uint STYPE_DISKTREE = 0;
 
+        [StructLayout(LayoutKind.Sequential, CharSet = CharSet.Unicode)]
+        private struct SHFILEINFO
+        {
+            public IntPtr hIcon;
+            public int iIcon;
+            public uint dwAttributes;
+            [MarshalAs(UnmanagedType.ByValTStr, SizeConst = 260)]
+            public string szDisplayName;
+            [MarshalAs(UnmanagedType.ByValTStr, SizeConst = 80)]
+            public string szTypeName;
+        }
+
+        [DllImport("shell32.dll", CharSet = CharSet.Unicode)]
+        private static extern IntPtr SHGetFileInfo(
+            string pszPath,
+            uint dwFileAttributes,
+            ref SHFILEINFO psfi,
+            uint cbSizeFileInfo,
+            uint uFlags);
+
+        [DllImport("user32.dll", SetLastError = true)]
+        [return: MarshalAs(UnmanagedType.Bool)]
+        private static extern bool DestroyIcon(IntPtr hIcon);
+
+        private const uint SHGFI_ICON = 0x000000100;
+        private const uint SHGFI_LARGEICON = 0x000000000;
+        private const uint SHGFI_USEFILEATTRIBUTES = 0x000000010;
+        private const uint FILE_ATTRIBUTE_DIRECTORY = 0x00000010;
+        private const uint FILE_ATTRIBUTE_NORMAL = 0x00000080;
+
+        public string GetShellIconDataUrl(string fullPath, bool isDirectory, string ext)
+        {
+            string normalizedExt = string.IsNullOrEmpty(ext) ? "" : ext.ToLowerInvariant();
+            bool isPerFileIcon = !isDirectory &&
+                !string.IsNullOrEmpty(fullPath) &&
+                !fullPath.StartsWith("\\\\") &&
+                (normalizedExt == ".exe" || normalizedExt == ".ico" || normalizedExt == ".lnk" || normalizedExt == ".cur" || normalizedExt == ".scr");
+
+            string cacheKey;
+            if (isDirectory)
+            {
+                cacheKey = "__FOLDER__";
+            }
+            else if (isPerFileIcon)
+            {
+                cacheKey = "FILE:" + fullPath.ToLowerInvariant();
+            }
+            else
+            {
+                cacheKey = "EXT:" + (string.IsNullOrEmpty(normalizedExt) ? "__NONE__" : normalizedExt);
+            }
+
+            lock (_iconLock)
+            {
+                string cached;
+                if (_iconCache.TryGetValue(cacheKey, out cached))
+                {
+                    return cached;
+                }
+            }
+
+            string dataUrl = "";
+            SHFILEINFO shinfo = new SHFILEINFO();
+            uint flags = SHGFI_ICON | SHGFI_LARGEICON;
+            uint attrs = isDirectory ? FILE_ATTRIBUTE_DIRECTORY : FILE_ATTRIBUTE_NORMAL;
+            string queryTarget;
+
+            if (isPerFileIcon)
+            {
+                queryTarget = fullPath;
+            }
+            else
+            {
+                flags |= SHGFI_USEFILEATTRIBUTES;
+                queryTarget = isDirectory ? "folder" : ("file" + normalizedExt);
+            }
+
+            try
+            {
+                IntPtr res = SHGetFileInfo(queryTarget, attrs, ref shinfo, (uint)Marshal.SizeOf(typeof(SHFILEINFO)), flags);
+                if (res != IntPtr.Zero && shinfo.hIcon != IntPtr.Zero)
+                {
+                    try
+                    {
+                        using (Icon icon = Icon.FromHandle(shinfo.hIcon))
+                        using (Bitmap bmp = icon.ToBitmap())
+                        using (MemoryStream ms = new MemoryStream())
+                        {
+                            bmp.Save(ms, ImageFormat.Png);
+                            dataUrl = "data:image/png;base64," + Convert.ToBase64String(ms.ToArray());
+                        }
+                    }
+                    finally
+                    {
+                        DestroyIcon(shinfo.hIcon);
+                    }
+                }
+            }
+            catch
+            {
+                dataUrl = "";
+            }
+
+            lock (_iconLock)
+            {
+                if (_iconCache.Count > 2000)
+                {
+                    _iconCache.Clear();
+                }
+                _iconCache[cacheKey] = dataUrl;
+            }
+            return dataUrl;
+        }
+
         #endregion
 
         #region Settings
@@ -94,6 +214,7 @@ namespace DualPaneFinder
                         if (loaded.networkPaths == null) loaded.networkPaths = new List<NetworkPathEntry>();
                         if (loaded.favoriteFolders == null) loaded.favoriteFolders = new List<FavoriteFolderEntry>();
                         if (loaded.backupPaths == null) loaded.backupPaths = new List<string>();
+                        loaded.backupFolderMode = NormalizeBackupFolderMode(loaded.backupFolderMode);
                         if (loaded.tabs == null) loaded.tabs = new List<SavedTabState>();
                         if (string.IsNullOrEmpty(loaded.theme)) loaded.theme = "light";
                         return loaded;
@@ -302,7 +423,26 @@ namespace DualPaneFinder
             return result;
         }
 
+        public string GetBackupFolderMode()
+        {
+            return NormalizeBackupFolderMode(_settings.backupFolderMode);
+        }
+
+        public static string NormalizeBackupFolderMode(string raw)
+        {
+            if (string.Equals(raw, "folder", StringComparison.OrdinalIgnoreCase))
+            {
+                return "folder";
+            }
+            return "iso";
+        }
+
         public List<string> SaveBackupPaths(List<string> paths)
+        {
+            return SaveBackupSettings(paths, null);
+        }
+
+        public List<string> SaveBackupSettings(List<string> paths, string folderMode)
         {
             List<string> cleaned = new List<string>();
             if (paths != null)
@@ -328,6 +468,10 @@ namespace DualPaneFinder
                 }
             }
             _settings.backupPaths = cleaned;
+            if (!string.IsNullOrWhiteSpace(folderMode))
+            {
+                _settings.backupFolderMode = NormalizeBackupFolderMode(folderMode);
+            }
             SaveSettings();
             return cleaned;
         }
@@ -378,6 +522,340 @@ namespace DualPaneFinder
         #endregion
 
         #region Drives & Directory Listing
+
+        public List<MountedIsoEntry> GetMountedIsos()
+        {
+            HashSet<string> readyCdLetters = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            try
+            {
+                DriveInfo[] drives = DriveInfo.GetDrives();
+                for (int i = 0; i < drives.Length; i++)
+                {
+                    try
+                    {
+                        if (drives[i].DriveType == DriveType.CDRom && drives[i].IsReady)
+                        {
+                            string root = drives[i].RootDirectory.FullName;
+                            if (!string.IsNullOrEmpty(root) && char.IsLetter(root[0]))
+                            {
+                                readyCdLetters.Add(char.ToUpperInvariant(root[0]).ToString());
+                            }
+                        }
+                    }
+                    catch { }
+                }
+            }
+            catch { }
+
+            lock (_isoLock)
+            {
+                List<string> staleKeys = new List<string>();
+                foreach (KeyValuePair<string, MountedIsoEntry> kv in _trackedMountedIsos)
+                {
+                    if (!readyCdLetters.Contains(kv.Key))
+                    {
+                        staleKeys.Add(kv.Key);
+                    }
+                }
+                for (int i = 0; i < staleKeys.Count; i++)
+                {
+                    _trackedMountedIsos.Remove(staleKeys[i]);
+                }
+
+                if (readyCdLetters.Count == 0)
+                {
+                    return new List<MountedIsoEntry>();
+                }
+
+                bool hasUntrackedCd = false;
+                foreach (string letter in readyCdLetters)
+                {
+                    if (!_trackedMountedIsos.ContainsKey(letter))
+                    {
+                        hasUntrackedCd = true;
+                        break;
+                    }
+                }
+
+                if (hasUntrackedCd)
+                {
+                    try
+                    {
+                        const string queryScript =
+                            "[Console]::OutputEncoding = [System.Text.Encoding]::UTF8; " +
+                            "Get-CimInstance -Namespace root\\Microsoft\\Windows\\Storage -ClassName MSFT_DiskImage -ErrorAction SilentlyContinue | " +
+                            "Where-Object { $_.Attached -and $_.ImagePath } | ForEach-Object { " +
+                            "  $p = [string]$_.ImagePath; " +
+                            "  $v = Get-DiskImage -ImagePath $p -ErrorAction SilentlyContinue | Get-Volume -ErrorAction SilentlyContinue | Select-Object -First 1; " +
+                            "  if ($v -and $v.DriveLetter) { Write-Output (([string]$v.DriveLetter).ToUpperInvariant() + '|' + $p) } " +
+                            "}";
+
+                        string stdout;
+                        string stderr;
+                        int code = RunHiddenPowerShell(queryScript, null, out stdout, out stderr, 8000);
+                        if (code == 0 && !string.IsNullOrWhiteSpace(stdout))
+                        {
+                            string[] lines = stdout.Split(new[] { '\r', '\n' }, StringSplitOptions.RemoveEmptyEntries);
+                            for (int i = 0; i < lines.Length; i++)
+                            {
+                                int sep = lines[i].IndexOf('|');
+                                if (sep <= 0) continue;
+                                string letter = lines[i].Substring(0, sep).Trim().ToUpperInvariant();
+                                string imgPath = lines[i].Substring(sep + 1).Trim();
+                                if (letter.Length == 1 && char.IsLetter(letter[0]) && !string.IsNullOrEmpty(imgPath))
+                                {
+                                    _trackedMountedIsos[letter] = new MountedIsoEntry
+                                    {
+                                        letter = letter,
+                                        drivePath = letter + ":\\",
+                                        isoPath = imgPath,
+                                        fileName = Path.GetFileName(imgPath)
+                                    };
+                                }
+                            }
+                        }
+                    }
+                    catch { }
+                }
+
+                List<MountedIsoEntry> list = new List<MountedIsoEntry>(_trackedMountedIsos.Values);
+                list.Sort(delegate(MountedIsoEntry a, MountedIsoEntry b)
+                {
+                    return string.Compare(a.letter, b.letter, StringComparison.OrdinalIgnoreCase);
+                });
+                return list;
+            }
+        }
+
+        public MountedIsoEntry MountIso(string isoPath, out bool alreadyMounted)
+        {
+            alreadyMounted = false;
+            if (string.IsNullOrWhiteSpace(isoPath))
+                throw new ArgumentException("마운트할 ISO 파일 경로가 비어 있습니다.");
+
+            string fullPath = Path.GetFullPath(isoPath.Trim());
+            if (!File.Exists(fullPath))
+                throw new FileNotFoundException("ISO 파일을 찾을 수 없습니다.", fullPath);
+
+            if (!string.Equals(Path.GetExtension(fullPath), ".iso", StringComparison.OrdinalIgnoreCase))
+                throw new InvalidOperationException("ISO 파일(.iso)만 마운트할 수 있습니다.");
+
+            List<MountedIsoEntry> current = GetMountedIsos();
+            for (int i = 0; i < current.Count; i++)
+            {
+                if (string.Equals(current[i].isoPath, fullPath, StringComparison.OrdinalIgnoreCase))
+                {
+                    alreadyMounted = true;
+                    return current[i];
+                }
+            }
+
+            const string mountScript =
+                "$ErrorActionPreference = 'Stop'; " +
+                "[Console]::OutputEncoding = [System.Text.Encoding]::UTF8; " +
+                "$p = $env:FINDER_ISO_PATH; " +
+                "$img = Mount-DiskImage -ImagePath $p -PassThru; " +
+                "$letter = $null; " +
+                "for ($i = 0; $i -lt 20; $i++) { " +
+                "  $v = $img | Get-Volume -ErrorAction SilentlyContinue | Select-Object -First 1; " +
+                "  if ($v -and $v.DriveLetter) { $letter = ([string]$v.DriveLetter).Trim().ToUpperInvariant(); break } " +
+                "  Start-Sleep -Milliseconds 120; " +
+                "} " +
+                "if (-not $letter) { throw '가상 드라이브 문자를 할당받지 못했습니다.' } " +
+                "Write-Output $letter";
+
+            Dictionary<string, string> env = new Dictionary<string, string>
+            {
+                { "FINDER_ISO_PATH", fullPath }
+            };
+
+            string stdout;
+            string stderr;
+            int exitCode = RunHiddenPowerShell(mountScript, env, out stdout, out stderr, 20000);
+            if (exitCode != 0)
+            {
+                string errMsg = string.IsNullOrWhiteSpace(stderr) ? "ISO 마운트에 실패했습니다." : stderr.Trim();
+                throw new InvalidOperationException(errMsg);
+            }
+
+            string assignedLetter = "";
+            if (!string.IsNullOrWhiteSpace(stdout))
+            {
+                string[] lines = stdout.Split(new[] { '\r', '\n' }, StringSplitOptions.RemoveEmptyEntries);
+                for (int i = lines.Length - 1; i >= 0; i--)
+                {
+                    string candidate = lines[i].Trim().TrimEnd(':', '\\').ToUpperInvariant();
+                    if (candidate.Length == 1 && char.IsLetter(candidate[0]))
+                    {
+                        assignedLetter = candidate;
+                        break;
+                    }
+                }
+            }
+
+            if (string.IsNullOrEmpty(assignedLetter))
+                throw new InvalidOperationException("ISO 마운트는 실행되었으나 가상 드라이브 문자를 확인할 수 없습니다.");
+
+            MountedIsoEntry entry = new MountedIsoEntry
+            {
+                letter = assignedLetter,
+                drivePath = assignedLetter + ":\\",
+                isoPath = fullPath,
+                fileName = Path.GetFileName(fullPath)
+            };
+
+            lock (_isoLock)
+            {
+                _trackedMountedIsos[assignedLetter] = entry;
+            }
+            return entry;
+        }
+
+        public MountedIsoEntry UnmountIso(string letterOrIsoPath)
+        {
+            if (string.IsNullOrWhiteSpace(letterOrIsoPath))
+                throw new ArgumentException("마운트 해제할 대상이 지정되지 않았습니다.");
+
+            string raw = letterOrIsoPath.Trim();
+            string targetLetter = "";
+            string targetIsoPath = "";
+
+            string stripped = raw.TrimEnd('\\', ':').ToUpperInvariant();
+            if (stripped.Length == 1 && char.IsLetter(stripped[0]))
+            {
+                targetLetter = stripped;
+            }
+            else
+            {
+                targetIsoPath = Path.GetFullPath(raw);
+            }
+
+            MountedIsoEntry matched = null;
+            List<MountedIsoEntry> current = GetMountedIsos();
+            for (int i = 0; i < current.Count; i++)
+            {
+                if (!string.IsNullOrEmpty(targetLetter) &&
+                    string.Equals(current[i].letter, targetLetter, StringComparison.OrdinalIgnoreCase))
+                {
+                    matched = current[i];
+                    break;
+                }
+                if (!string.IsNullOrEmpty(targetIsoPath) &&
+                    string.Equals(current[i].isoPath, targetIsoPath, StringComparison.OrdinalIgnoreCase))
+                {
+                    matched = current[i];
+                    break;
+                }
+            }
+
+            if (matched != null)
+            {
+                targetLetter = matched.letter;
+                targetIsoPath = matched.isoPath;
+            }
+
+            Dictionary<string, string> env = new Dictionary<string, string>();
+            string unmountScript;
+            if (!string.IsNullOrEmpty(targetIsoPath))
+            {
+                env["FINDER_ISO_PATH"] = targetIsoPath;
+                unmountScript =
+                    "$ErrorActionPreference = 'Stop'; " +
+                    "[Console]::OutputEncoding = [System.Text.Encoding]::UTF8; " +
+                    "Dismount-DiskImage -ImagePath $env:FINDER_ISO_PATH | Out-Null";
+            }
+            else if (!string.IsNullOrEmpty(targetLetter))
+            {
+                env["FINDER_ISO_LETTER"] = targetLetter;
+                unmountScript =
+                    "$ErrorActionPreference = 'Stop'; " +
+                    "[Console]::OutputEncoding = [System.Text.Encoding]::UTF8; " +
+                    "$vol = Get-Volume -DriveLetter $env:FINDER_ISO_LETTER -ErrorAction Stop; " +
+                    "$img = $vol | Get-DiskImage -ErrorAction Stop; " +
+                    "$img | Dismount-DiskImage | Out-Null";
+            }
+            else
+            {
+                throw new InvalidOperationException("마운트 해제할 ISO 이미지를 찾을 수 없습니다.");
+            }
+
+            string stdout;
+            string stderr;
+            int exitCode = RunHiddenPowerShell(unmountScript, env, out stdout, out stderr, 20000);
+            if (exitCode != 0)
+            {
+                string errMsg = string.IsNullOrWhiteSpace(stderr) ? "ISO 마운트 해제에 실패했습니다." : stderr.Trim();
+                throw new InvalidOperationException(errMsg);
+            }
+
+            lock (_isoLock)
+            {
+                if (!string.IsNullOrEmpty(targetLetter))
+                {
+                    _trackedMountedIsos.Remove(targetLetter);
+                }
+                else if (!string.IsNullOrEmpty(targetIsoPath))
+                {
+                    List<string> keys = new List<string>();
+                    foreach (KeyValuePair<string, MountedIsoEntry> kv in _trackedMountedIsos)
+                    {
+                        if (string.Equals(kv.Value.isoPath, targetIsoPath, StringComparison.OrdinalIgnoreCase))
+                            keys.Add(kv.Key);
+                    }
+                    for (int i = 0; i < keys.Count; i++) _trackedMountedIsos.Remove(keys[i]);
+                }
+            }
+
+            if (matched != null) return matched;
+            return new MountedIsoEntry
+            {
+                letter = targetLetter,
+                drivePath = string.IsNullOrEmpty(targetLetter) ? "" : (targetLetter + ":\\"),
+                isoPath = targetIsoPath,
+                fileName = string.IsNullOrEmpty(targetIsoPath) ? (targetLetter + ":") : Path.GetFileName(targetIsoPath)
+            };
+        }
+
+        private static int RunHiddenPowerShell(
+            string script,
+            Dictionary<string, string> envVars,
+            out string stdout,
+            out string stderr,
+            int timeoutMs)
+        {
+            string encoded = Convert.ToBase64String(Encoding.Unicode.GetBytes(script));
+            ProcessStartInfo psi = new ProcessStartInfo();
+            psi.FileName = "powershell.exe";
+            psi.Arguments = "-NoProfile -NonInteractive -ExecutionPolicy Bypass -EncodedCommand " + encoded;
+            psi.UseShellExecute = false;
+            psi.CreateNoWindow = true;
+            psi.RedirectStandardOutput = true;
+            psi.RedirectStandardError = true;
+            psi.StandardOutputEncoding = Encoding.UTF8;
+            psi.StandardErrorEncoding = Encoding.UTF8;
+
+            if (envVars != null)
+            {
+                foreach (KeyValuePair<string, string> kv in envVars)
+                {
+                    psi.EnvironmentVariables[kv.Key] = kv.Value ?? "";
+                }
+            }
+
+            using (Process proc = new Process())
+            {
+                proc.StartInfo = psi;
+                proc.Start();
+                stdout = proc.StandardOutput.ReadToEnd();
+                stderr = proc.StandardError.ReadToEnd();
+                if (!proc.WaitForExit(timeoutMs))
+                {
+                    try { proc.Kill(); } catch { }
+                    throw new TimeoutException("ISO 작업 시간이 초과되었습니다.");
+                }
+                return proc.ExitCode;
+            }
+        }
 
         public List<DriveEntry> GetDrives()
         {
@@ -662,7 +1140,8 @@ namespace DualPaneFinder
                         sizeBytes = 0,
                         date = sub.LastWriteTime.ToString("yyyy-MM-dd HH:mm"),
                         hidden = isHidden,
-                        isEmpty = isEmpty
+                        isEmpty = isEmpty,
+                        iconUrl = GetShellIconDataUrl(sub.FullName, true, "")
                     });
                 }
                 catch { }
@@ -685,7 +1164,8 @@ namespace DualPaneFinder
                         ext = file.Extension,
                         sizeBytes = file.Length,
                         date = file.LastWriteTime.ToString("yyyy-MM-dd HH:mm"),
-                        hidden = isHidden
+                        hidden = isHidden,
+                        iconUrl = GetShellIconDataUrl(file.FullName, false, file.Extension)
                     });
                 }
                 catch { }
@@ -733,7 +1213,8 @@ namespace DualPaneFinder
                             type = "folder",
                             ext = "",
                             sizeBytes = 0,
-                            date = ""
+                            date = "",
+                            iconUrl = GetShellIconDataUrl(host + "\\" + info.shi1_netname, true, "")
                         });
                     }
                 }
@@ -1340,11 +1821,17 @@ namespace DualPaneFinder
         public OperationResult TimestampBackup(
             List<string> sources,
             List<string> targetBasePaths,
+            string folderMode,
             CancellationToken token,
             Action<ProgressPayload> reportProgress)
         {
             OperationResult result = new OperationResult();
             const string opName = "backup";
+            string effectiveFolderMode = string.IsNullOrWhiteSpace(folderMode)
+                ? GetBackupFolderMode()
+                : NormalizeBackupFolderMode(folderMode);
+            bool useIsoForFolders = string.Equals(effectiveFolderMode, "iso", StringComparison.OrdinalIgnoreCase);
+            result.folderMode = effectiveFolderMode;
 
             List<string> bases = new List<string>();
             List<string> rawBases = (targetBasePaths != null && targetBasePaths.Count > 0)
@@ -1377,13 +1864,25 @@ namespace DualPaneFinder
             if (sources == null || sources.Count == 0)
                 return result;
 
-            string stamp = DateTime.Now.ToString("_yyyyMMdd_HHmm");
+            string stamp = DateTime.Now.ToString("_yyyyMMdd_HHmmss");
 
             long singleBytes = 0;
             int singleFiles = 0;
+            Dictionary<string, int> sourceFileCounts = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
             try
             {
-                ScanSources(sources, token, out singleBytes, out singleFiles);
+                for (int i = 0; i < sources.Count; i++)
+                {
+                    token.ThrowIfCancellationRequested();
+                    string src = sources[i];
+                    if (string.IsNullOrWhiteSpace(src)) continue;
+                    long itemBytes = 0;
+                    int itemFiles = 0;
+                    ScanSources(new List<string> { src }, token, out itemBytes, out itemFiles);
+                    singleBytes += itemBytes;
+                    singleFiles += itemFiles;
+                    sourceFileCounts[src] = itemFiles;
+                }
             }
             catch (OperationCanceledException)
             {
@@ -1405,6 +1904,9 @@ namespace DualPaneFinder
             long totalBytes = singleBytes * bases.Count;
             int displayTotal = (singleFiles > 0 ? singleFiles : sources.Count) * bases.Count;
             TransferMetrics metrics = new TransferMetrics(totalBytes, displayTotal);
+
+            // Reuse created ISO for the 2nd backup target (single sequential file copy instead of re-reading source tree)
+            Dictionary<string, string> createdIsoBySource = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
 
             for (int b = 0; b < bases.Count; b++)
             {
@@ -1461,51 +1963,161 @@ namespace DualPaneFinder
                                 continue;
                             }
 
-                            string stampedFolderName = itemName + stamp;
-                            string destFolder = Path.Combine(basePath, stampedFolderName);
-
-                            reportProgress(new ProgressPayload
+                            if (useIsoForFolders)
                             {
-                                operation = opName,
-                                detail = stampedFolderName + " → " + basePath,
-                                speedText = metrics.GetRealtimeSpeedText(),
-                                completed = metrics.CompletedFiles,
-                                total = displayTotal,
-                                percent = metrics.GetPercent(),
-                                done = false,
-                                cancelled = false
-                            });
+                                string isoFileName = itemName + stamp + ".iso";
+                                string destIso = Path.Combine(basePath, isoFileName);
 
-                            CopyDirectoryRecursive(
-                                src,
-                                destFolder,
-                                stampedFolderName,
-                                true,
-                                token,
-                                delegate(string relFileName, long deltaBytes, bool fileFinished)
+                                reportProgress(new ProgressPayload
                                 {
-                                    if (deltaBytes > 0) metrics.AddBytes(deltaBytes);
-                                    if (fileFinished) metrics.CompletedFiles++;
-                                    if (metrics.ShouldReport(fileFinished))
-                                    {
-                                        reportProgress(new ProgressPayload
-                                        {
-                                            operation = opName,
-                                            detail = relFileName + " → " + basePath,
-                                            speedText = metrics.GetRealtimeSpeedText(),
-                                            completed = metrics.CompletedFiles,
-                                            total = displayTotal,
-                                            percent = metrics.GetPercent(),
-                                            done = false,
-                                            cancelled = false
-                                        });
-                                    }
+                                    operation = opName,
+                                    detail = isoFileName + " → " + basePath,
+                                    speedText = metrics.GetRealtimeSpeedText(),
+                                    completed = metrics.CompletedFiles,
+                                    total = displayTotal,
+                                    percent = metrics.GetPercent(),
+                                    done = false,
+                                    cancelled = false
                                 });
 
-                            if (!token.IsCancellationRequested)
+                                string existingIsoPath;
+                                if (createdIsoBySource.TryGetValue(src, out existingIsoPath) && File.Exists(existingIsoPath))
+                                {
+                                    CopyFileAtomicallyWithProgress(existingIsoPath, destIso, token, delegate(long deltaBytes)
+                                    {
+                                        metrics.AddBytes(deltaBytes);
+                                        if (metrics.ShouldReport(false))
+                                        {
+                                            reportProgress(new ProgressPayload
+                                            {
+                                                operation = opName,
+                                                detail = isoFileName + " → " + basePath,
+                                                speedText = metrics.GetRealtimeSpeedText(),
+                                                completed = metrics.CompletedFiles,
+                                                total = displayTotal,
+                                                percent = metrics.GetPercent(),
+                                                done = false,
+                                                cancelled = false
+                                            });
+                                        }
+                                    });
+
+                                    int srcCount;
+                                    if (sourceFileCounts.TryGetValue(src, out srcCount) && srcCount > 0)
+                                    {
+                                        metrics.CompletedFiles += srcCount;
+                                    }
+                                    else
+                                    {
+                                        metrics.CompletedFiles++;
+                                    }
+
+                                    reportProgress(new ProgressPayload
+                                    {
+                                        operation = opName,
+                                        detail = isoFileName + " → " + basePath,
+                                        speedText = metrics.GetRealtimeSpeedText(),
+                                        completed = Math.Min(metrics.CompletedFiles, displayTotal),
+                                        total = displayTotal,
+                                        percent = metrics.GetPercent(),
+                                        done = false,
+                                        cancelled = false
+                                    });
+                                }
+                                else
+                                {
+                                    IsoWriter.CreateFromDirectory(
+                                        src,
+                                        destIso,
+                                        itemName,
+                                        isoFileName,
+                                        token,
+                                        delegate(string relFileName, long deltaBytes, bool fileFinished)
+                                        {
+                                            if (deltaBytes > 0) metrics.AddBytes(deltaBytes);
+                                            if (fileFinished) metrics.CompletedFiles++;
+                                            if (metrics.ShouldReport(false))
+                                            {
+                                                reportProgress(new ProgressPayload
+                                                {
+                                                    operation = opName,
+                                                    detail = relFileName + " → " + basePath,
+                                                    speedText = metrics.GetRealtimeSpeedText(),
+                                                    completed = Math.Min(metrics.CompletedFiles, displayTotal),
+                                                    total = displayTotal,
+                                                    percent = metrics.GetPercent(),
+                                                    done = false,
+                                                    cancelled = false
+                                                });
+                                            }
+                                        });
+
+                                    int srcCount;
+                                    if (!sourceFileCounts.TryGetValue(src, out srcCount) || srcCount == 0)
+                                    {
+                                        metrics.CompletedFiles++;
+                                    }
+
+                                    if (!token.IsCancellationRequested && File.Exists(destIso))
+                                    {
+                                        createdIsoBySource[src] = destIso;
+                                    }
+                                }
+
+                                if (!token.IsCancellationRequested)
+                                {
+                                    result.processed++;
+                                    result.destinations.Add(destIso);
+                                }
+                            }
+                            else
                             {
-                                result.processed++;
-                                result.destinations.Add(destFolder);
+                                string stampedFolderName = itemName + stamp;
+                                string destFolder = Path.Combine(basePath, stampedFolderName);
+
+                                reportProgress(new ProgressPayload
+                                {
+                                    operation = opName,
+                                    detail = stampedFolderName + " → " + basePath,
+                                    speedText = metrics.GetRealtimeSpeedText(),
+                                    completed = metrics.CompletedFiles,
+                                    total = displayTotal,
+                                    percent = metrics.GetPercent(),
+                                    done = false,
+                                    cancelled = false
+                                });
+
+                                CopyDirectoryRecursive(
+                                    src,
+                                    destFolder,
+                                    stampedFolderName,
+                                    true,
+                                    token,
+                                    delegate(string relFileName, long deltaBytes, bool fileFinished)
+                                    {
+                                        if (deltaBytes > 0) metrics.AddBytes(deltaBytes);
+                                        if (fileFinished) metrics.CompletedFiles++;
+                                        if (metrics.ShouldReport(fileFinished))
+                                        {
+                                            reportProgress(new ProgressPayload
+                                            {
+                                                operation = opName,
+                                                detail = relFileName + " → " + basePath,
+                                                speedText = metrics.GetRealtimeSpeedText(),
+                                                completed = metrics.CompletedFiles,
+                                                total = displayTotal,
+                                                percent = metrics.GetPercent(),
+                                                done = false,
+                                                cancelled = false
+                                            });
+                                        }
+                                    });
+
+                                if (!token.IsCancellationRequested)
+                                {
+                                    result.processed++;
+                                    result.destinations.Add(destFolder);
+                                }
                             }
                         }
                         else
@@ -2425,6 +3037,33 @@ namespace DualPaneFinder
             catch { }
 
             return copied;
+        }
+
+        private static long CopyFileAtomicallyWithProgress(
+            string sourcePath,
+            string destPath,
+            CancellationToken token,
+            Action<long> onDeltaBytes)
+        {
+            string tempPath = destPath + ".tmp";
+            bool succeeded = false;
+            try
+            {
+                if (File.Exists(tempPath)) File.Delete(tempPath);
+                long copied = CopyFileWithProgress(sourcePath, tempPath, token, onDeltaBytes);
+                token.ThrowIfCancellationRequested();
+                if (File.Exists(destPath)) File.Delete(destPath);
+                File.Move(tempPath, destPath);
+                succeeded = true;
+                return copied;
+            }
+            finally
+            {
+                if (!succeeded)
+                {
+                    try { if (File.Exists(tempPath)) File.Delete(tempPath); } catch { }
+                }
+            }
         }
 
         private static void CopyDirectoryRecursive(
