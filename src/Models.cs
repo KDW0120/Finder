@@ -41,6 +41,14 @@ namespace DualPaneFinder
         public string path { get; set; }
     }
 
+    public class SynologyConnectionEntry
+    {
+        public string alias { get; set; }
+        public string quickConnectId { get; set; }
+        public string lastBaseUrl { get; set; }
+        public string lastUser { get; set; }
+    }
+
     public class BreadcrumbSegment
     {
         public string name { get; set; }
@@ -121,6 +129,7 @@ namespace DualPaneFinder
         public int activeTabIndex { get; set; }
         public List<SavedTabState> tabs { get; set; }
         public List<NetworkPathEntry> networkPaths { get; set; }
+        public List<SynologyConnectionEntry> synologyConnections { get; set; }
         public List<FavoriteFolderEntry> favoriteFolders { get; set; }
         public List<string> backupPaths { get; set; }
         public string backupFolderMode { get; set; }
@@ -131,6 +140,7 @@ namespace DualPaneFinder
             activeTabIndex = 0;
             tabs = new List<SavedTabState>();
             networkPaths = new List<NetworkPathEntry>();
+            synologyConnections = new List<SynologyConnectionEntry>();
             favoriteFolders = new List<FavoriteFolderEntry>();
             backupPaths = new List<string>();
             backupFolderMode = "iso";

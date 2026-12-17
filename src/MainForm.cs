@@ -19,6 +19,7 @@ namespace DualPaneFinder
     {
         private WebView2 _webView;
         private readonly FileService _fileService;
+        private readonly SynologyService _synologyService;
         private readonly JavaScriptSerializer _json;
         private readonly Dictionary<string, CancellationTokenSource> _runningJobs = new Dictionary<string, CancellationTokenSource>();
         private readonly object _opLock = new object();
@@ -68,6 +69,7 @@ namespace DualPaneFinder
         public MainForm()
         {
             _fileService = new FileService();
+            _synologyService = new SynologyService(_fileService);
             _json = new JavaScriptSerializer();
             _json.MaxJsonLength = int.MaxValue;
 
@@ -322,6 +324,83 @@ namespace DualPaneFinder
                     }, null);
                     return;
                 }
+                if (action == "connectSynology")
+                {
+                    string rawQcId = GetString(payload, "quickConnectId");
+                    string alias = GetString(payload, "alias");
+                    bool forceRelogin = GetBool(payload, "forceRelogin", false);
+                    string qcid = SynologyService.SanitizeQuickConnectId(rawQcId);
+                    if (string.IsNullOrWhiteSpace(qcid))
+                    {
+                        SendResponse(id, false, null, "QuickConnect ID를 입력하세요.");
+                        return;
+                    }
+
+                    SynologyConnectionEntry existingEntry = _synologyService.FindSavedEntry(qcid);
+                    string displayAlias = !string.IsNullOrWhiteSpace(alias)
+                        ? alias.Trim()
+                        : (existingEntry != null && !string.IsNullOrWhiteSpace(existingEntry.alias) ? existingEntry.alias : qcid);
+
+                    // Save entry even before opening login so user sees it in the list
+                    _synologyService.SaveConnectionEntry(displayAlias, qcid, null, null);
+
+                    if (!forceRelogin && _synologyService.IsConnected(qcid))
+                    {
+                        SendResponse(id, true, new Dictionary<string, object>
+                        {
+                            { "connected", true },
+                            { "cancelled", false },
+                            { "quickConnectId", qcid },
+                            { "alias", displayAlias },
+                            { "rootPath", SynologyService.BuildVirtualPath(qcid, "/") },
+                            { "synologyConnections", _synologyService.GetConnectionViewModels() }
+                        }, null);
+                        return;
+                    }
+
+                    string reqId = id;
+                    BeginInvoke((Action)delegate()
+                    {
+                        try
+                        {
+                            using (SynologyLoginForm dlg = new SynologyLoginForm(qcid, displayAlias, forceRelogin))
+                            {
+                                DialogResult dr = dlg.ShowDialog(this);
+                                if (dr == DialogResult.OK && dlg.ResultSession != null)
+                                {
+                                    _synologyService.SetSession(dlg.ResultSession);
+                                    SendResponse(reqId, true, new Dictionary<string, object>
+                                    {
+                                        { "connected", true },
+                                        { "cancelled", false },
+                                        { "quickConnectId", qcid },
+                                        { "alias", displayAlias },
+                                        { "rootPath", SynologyService.BuildVirtualPath(qcid, "/") },
+                                        { "baseUrl", dlg.ResultSession.BaseUrl },
+                                        { "user", dlg.ResultSession.UserName ?? "" },
+                                        { "synologyConnections", _synologyService.GetConnectionViewModels() }
+                                    }, null);
+                                }
+                                else
+                                {
+                                    SendResponse(reqId, true, new Dictionary<string, object>
+                                    {
+                                        { "connected", false },
+                                        { "cancelled", true },
+                                        { "quickConnectId", qcid },
+                                        { "alias", displayAlias },
+                                        { "synologyConnections", _synologyService.GetConnectionViewModels() }
+                                    }, null);
+                                }
+                            }
+                        }
+                        catch (Exception ex)
+                        {
+                            SendResponse(reqId, false, null, "시놀로지 로그인 오류: " + ex.Message);
+                        }
+                    });
+                    return;
+                }
                 if (action == "startExternalDrag")
                 {
                     List<string> rawPaths = GetStringList(payload, "paths");
@@ -384,6 +463,14 @@ namespace DualPaneFinder
                 });
                 SendResponse(id, true, data, null);
             }
+            catch (SynologyAuthExpiredException aex)
+            {
+                PostEvent("synologyState", new Dictionary<string, object>
+                {
+                    { "synologyConnections", _synologyService.GetConnectionViewModels() }
+                });
+                SendResponse(id, false, null, "[SYNO_AUTH_REQUIRED:" + aex.QuickConnectId + "] " + aex.Message);
+            }
             catch (Exception ex)
             {
                 SendResponse(id, false, null, ex.Message);
@@ -403,6 +490,7 @@ namespace DualPaneFinder
                     { "mountedIsos", _fileService.GetMountedIsos() },
                     { "quickFolders", _fileService.GetQuickFolders() },
                     { "networkPaths", _fileService.Settings.networkPaths },
+                    { "synologyConnections", _synologyService.GetConnectionViewModels() },
                     { "favoriteFolders", _fileService.Settings.favoriteFolders },
                     { "homePaths", _fileService.GetHomePaths() },
                     { "backupPaths", _fileService.GetBackupPaths() },
@@ -423,7 +511,28 @@ namespace DualPaneFinder
                     { "drives", _fileService.GetDrives() },
                     { "mountedIsos", _fileService.GetMountedIsos() },
                     { "quickFolders", _fileService.GetQuickFolders() },
-                    { "networkPaths", _fileService.Settings.networkPaths }
+                    { "networkPaths", _fileService.Settings.networkPaths },
+                    { "synologyConnections", _synologyService.GetConnectionViewModels() }
+                };
+            }
+
+            if (action == "removeSynologyConnection")
+            {
+                string qcid = GetString(payload, "quickConnectId");
+                _synologyService.RemoveConnectionEntry(qcid);
+                return new Dictionary<string, object>
+                {
+                    { "synologyConnections", _synologyService.GetConnectionViewModels() }
+                };
+            }
+
+            if (action == "disconnectSynology")
+            {
+                string qcid = GetString(payload, "quickConnectId");
+                _synologyService.Disconnect(qcid);
+                return new Dictionary<string, object>
+                {
+                    { "synologyConnections", _synologyService.GetConnectionViewModels() }
                 };
             }
 
@@ -457,8 +566,10 @@ namespace DualPaneFinder
             {
                 string path = GetString(payload, "path");
                 string pane = GetString(payload, "pane");
-                DirectoryListingResult listing = _fileService.ListDirectory(path);
-                if (!string.IsNullOrEmpty(pane))
+                DirectoryListingResult listing = SynologyService.IsSynologyPath(path)
+                    ? _synologyService.ListDirectory(path)
+                    : _fileService.ListDirectory(path);
+                if (!string.IsNullOrEmpty(pane) && !SynologyService.IsSynologyPath(listing.path))
                 {
                     _fileService.RememberPanePath(pane, listing.path);
                 }
@@ -613,46 +724,74 @@ namespace DualPaneFinder
 
             if (action == "createFolder")
             {
-                _fileService.CreateFolder(GetString(payload, "parentPath"), GetString(payload, "name"));
+                string parentPath = GetString(payload, "parentPath");
+                string name = GetString(payload, "name");
+                if (SynologyService.IsSynologyPath(parentPath))
+                    _synologyService.CreateFolder(parentPath, name);
+                else
+                    _fileService.CreateFolder(parentPath, name);
                 return new Dictionary<string, object> { { "ok", true } };
             }
 
             if (action == "createFile")
             {
-                _fileService.CreateFile(GetString(payload, "parentPath"), GetString(payload, "name"));
+                string parentPath = GetString(payload, "parentPath");
+                string name = GetString(payload, "name");
+                if (SynologyService.IsSynologyPath(parentPath))
+                    _synologyService.CreateFile(parentPath, name);
+                else
+                    _fileService.CreateFile(parentPath, name);
                 return new Dictionary<string, object> { { "ok", true } };
             }
 
             if (action == "renameItem")
             {
-                _fileService.RenameItem(GetString(payload, "path"), GetString(payload, "newName"));
+                string path = GetString(payload, "path");
+                string newName = GetString(payload, "newName");
+                if (SynologyService.IsSynologyPath(path))
+                    _synologyService.RenameItem(path, newName);
+                else
+                    _fileService.RenameItem(path, newName);
                 return new Dictionary<string, object> { { "ok", true } };
             }
 
             if (action == "openItem")
             {
-                _fileService.OpenItem(GetString(payload, "path"));
+                string path = GetString(payload, "path");
+                if (SynologyService.IsSynologyPath(path))
+                    _synologyService.OpenItem(path);
+                else
+                    _fileService.OpenItem(path);
                 return new Dictionary<string, object> { { "ok", true } };
             }
 
             if (action == "revealInExplorer")
             {
-                _fileService.RevealInExplorer(GetString(payload, "path"));
+                string path = GetString(payload, "path");
+                if (SynologyService.IsSynologyPath(path))
+                    throw new InvalidOperationException("시놀로지 NAS 경로는 Windows 탐색기에서 직접 열 수 없습니다.");
+                _fileService.RevealInExplorer(path);
                 return new Dictionary<string, object> { { "ok", true } };
             }
 
             if (action == "getItemProperties")
             {
-                return _fileService.GetItemProperties(GetString(payload, "path"));
+                string path = GetString(payload, "path");
+                if (SynologyService.IsSynologyPath(path))
+                    return _synologyService.GetItemProperties(path);
+                return _fileService.GetItemProperties(path);
             }
 
             if (action == "checkConflicts")
             {
                 List<string> sources = GetStringList(payload, "sources");
                 string destDir = GetString(payload, "destinationDir");
+                List<string> conflicts = SynologyService.IsSynologyPath(destDir)
+                    ? _synologyService.CheckConflicts(sources, destDir)
+                    : _fileService.CheckConflicts(sources, destDir);
                 return new Dictionary<string, object>
                 {
-                    { "conflicts", _fileService.CheckConflicts(sources, destDir) }
+                    { "conflicts", conflicts }
                 };
             }
 
@@ -665,20 +804,28 @@ namespace DualPaneFinder
                 string conflictMode = GetString(payload, "conflictMode");
                 if (string.IsNullOrEmpty(conflictMode)) conflictMode = "rename";
 
+                bool involvesSyno = SynologyService.IsSynologyPath(destDir);
+                if (!involvesSyno)
+                {
+                    for (int i = 0; i < sources.Count; i++)
+                    {
+                        if (SynologyService.IsSynologyPath(sources[i])) { involvesSyno = true; break; }
+                    }
+                }
+
                 CancellationToken token = BeginJob(jobId);
                 try
                 {
-                    return _fileService.TransferItems(
-                        sources,
-                        destDir,
-                        action == "moveItems",
-                        conflictMode,
-                        token,
-                        delegate(ProgressPayload p)
-                        {
-                            p.jobId = jobId;
-                            PostEvent("progress", p);
-                        });
+                    Action<ProgressPayload> reporter = delegate(ProgressPayload p)
+                    {
+                        p.jobId = jobId;
+                        PostEvent("progress", p);
+                    };
+                    if (involvesSyno)
+                    {
+                        return _synologyService.TransferItems(sources, destDir, action == "moveItems", conflictMode, token, reporter);
+                    }
+                    return _fileService.TransferItems(sources, destDir, action == "moveItems", conflictMode, token, reporter);
                 }
                 finally
                 {
@@ -693,18 +840,25 @@ namespace DualPaneFinder
                 List<string> paths = GetStringList(payload, "paths");
                 bool recycleBin = GetBool(payload, "recycleBin", true);
 
+                bool anySyno = false;
+                for (int i = 0; i < paths.Count; i++)
+                {
+                    if (SynologyService.IsSynologyPath(paths[i])) { anySyno = true; break; }
+                }
+
                 CancellationToken token = BeginJob(jobId);
                 try
                 {
-                    return _fileService.DeleteItems(
-                        paths,
-                        recycleBin,
-                        token,
-                        delegate(ProgressPayload p)
-                        {
-                            p.jobId = jobId;
-                            PostEvent("progress", p);
-                        });
+                    Action<ProgressPayload> reporter = delegate(ProgressPayload p)
+                    {
+                        p.jobId = jobId;
+                        PostEvent("progress", p);
+                    };
+                    if (anySyno)
+                    {
+                        return _synologyService.DeleteItems(paths, token, reporter);
+                    }
+                    return _fileService.DeleteItems(paths, recycleBin, token, reporter);
                 }
                 finally
                 {

@@ -136,6 +136,8 @@ $cscArgs = @(
     (Join-Path $srcDir "Models.cs")
     (Join-Path $srcDir "IsoWriter.cs")
     (Join-Path $srcDir "FileService.cs")
+    (Join-Path $srcDir "SynologyService.cs")
+    (Join-Path $srcDir "SynologyLoginForm.cs")
     (Join-Path $srcDir "MainForm.cs")
     (Join-Path $srcDir "Program.cs")
 )

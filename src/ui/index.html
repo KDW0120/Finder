@@ -1748,6 +1748,86 @@
       font-family: var(--font-mono);
       font-size: 11.5px;
       color: var(--on-surface-variant);
+    }
+
+    /* Synology QuickConnect NAS UI */
+    .syno-status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--outline);
+      flex-shrink: 0;
+      display: inline-block;
+    }
+
+    .syno-status-dot.online {
+      background: var(--primary);
+      box-shadow: 0 0 0 2px var(--primary-container);
+    }
+
+    .syno-hint-box {
+      padding: 10px 12px;
+      border-radius: var(--radius-default);
+      background: var(--surface-container-low);
+      border: 1px solid var(--outline-variant);
+      font-size: 12px;
+      line-height: 1.5;
+      color: var(--on-surface-variant);
+    }
+
+    .syno-item-actions {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+
+    .syno-btn-mini {
+      height: 26px;
+      padding: 0 8px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--outline-variant);
+      background: var(--surface);
+      color: var(--on-surface);
+      font-size: 11.5px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .syno-btn-mini:hover {
+      background: var(--surface-container-high);
+    }
+
+    .syno-btn-mini.primary {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: var(--on-primary);
+    }
+
+    .syno-btn-mini.danger {
+      color: var(--error);
+    }
+
+    .syno-badge-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 1px 7px;
+      border-radius: var(--radius-full);
+      font-size: 11px;
+      font-weight: 600;
+      background: var(--surface-container-high);
+      color: var(--on-surface-variant);
+      margin-left: 6px;
+    }
+
+    .syno-badge-pill.online {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+    }
       overflow: hidden;
       text-overflow: ellipsis;
       white-space: nowrap;
@@ -2866,6 +2946,13 @@
               <span>백업 설정</span>
             </button>
 
+            <!-- Synology QuickConnect NAS -->
+            <button id="btn-synology-nas" type="button" class="btn btn-secondary" title="Synology QuickConnect / Secure SignIn 연결 및 관리">
+              <span class="icon color-primary" style="width:17px;height:17px;" data-icon="cloud"></span>
+              <span>시놀로지 NAS</span>
+              <span id="syno-toolbar-dot" class="syno-status-dot" hidden aria-hidden="true"></span>
+            </button>
+
             <!-- Destructive Delete Actions -->
             <button id="btn-delete-empty" type="button" class="btn btn-destructive-outline" title="현재 활성 패널의 빈 폴더 일괄 삭제" disabled>
               <span class="icon" style="width:17px;height:17px;" data-icon="folder_delete"></span>
@@ -3160,6 +3247,47 @@
           <span id="saved-network-count" class="saved-networks-count">0개</span>
         </div>
         <ul id="saved-network-list" class="saved-network-list"></ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- Synology QuickConnect / Secure SignIn NAS Modal -->
+  <div id="synology-modal" hidden role="dialog" aria-modal="true" aria-labelledby="synology-modal-title" class="modal-backdrop">
+    <div class="modal-card" style="width:min(520px, 94vw);">
+      <div class="modal-header">
+        <div class="modal-title-group">
+          <span class="icon color-primary" style="width:20px;height:20px;" data-icon="cloud"></span>
+          <h2 id="synology-modal-title" class="modal-title">Synology NAS 연결 (QuickConnect)</h2>
+        </div>
+        <button id="synology-modal-close" type="button" class="caption-btn" aria-label="닫기">
+          <span class="icon" style="width:18px;height:18px;" data-icon="close"></span>
+        </button>
+      </div>
+      <form id="synology-modal-form" class="form-stack">
+        <div class="field">
+          <label for="syno-alias">별칭 (표시 이름 · 선택)</label>
+          <input id="syno-alias" type="text" class="text-input" placeholder="예: 우리집 시놀로지 NAS">
+        </div>
+        <div class="field">
+          <label for="syno-qcid">QuickConnect ID</label>
+          <input id="syno-qcid" type="text" class="text-input mono" placeholder="예: myhome (또는 https://myhome.quickconnect.to)" required>
+        </div>
+        <div class="syno-hint-box">
+          시놀로지 공식 DSM 로그인 창이 열리며 <strong>Secure SignIn(모바일 푸시 승인 · OTP · 패스키)</strong>을 모두 지원합니다.<br>
+          로그인 화면에서 <strong>"이 장치 신뢰"</strong>를 체크하면 다음 연결부터 2단계 인증을 생략할 수 있습니다.
+        </div>
+        <div class="modal-actions">
+          <button id="synology-modal-cancel" type="button" class="btn btn-secondary">취소</button>
+          <button type="submit" class="btn btn-primary">Secure SignIn으로 연결</button>
+        </div>
+      </form>
+
+      <div class="saved-networks-section">
+        <div class="saved-networks-header">
+          <span>등록된 Synology NAS</span>
+          <span id="saved-synology-count" class="saved-networks-count">0개</span>
+        </div>
+        <ul id="saved-synology-list" class="saved-network-list"></ul>
       </div>
     </div>
   </div>
@@ -3659,6 +3787,13 @@
             handleProgressEvent(msg.data);
           } else if (msg.type === 'windowState') {
             updateMaximizeIcon(msg.data && msg.data.maximized);
+          } else if (msg.type === 'synologyState') {
+            if (msg.data && Array.isArray(msg.data.synologyConnections)) {
+              state.synologyConnections = msg.data.synologyConnections;
+              updateSynologyToolbarBadge();
+              renderSavedSynologyList();
+              renderDriveSelectors();
+            }
           }
         });
       }
@@ -3711,6 +3846,7 @@
         mountedIsos: [],
         quickFolders: [],
         networkPaths: [],
+        synologyConnections: [],
         favoriteFolders: [],
         homePaths: { left: '', right: '' },
         backupPaths: [],
@@ -3747,11 +3883,58 @@
         });
       }
 
+      function isSynologyPath(p) {
+        return typeof p === 'string' && p.trim().toLowerCase().startsWith('syno://');
+      }
+
+      function parseSynologyPath(p) {
+        if (!isSynologyPath(p)) return null;
+        const rest = String(p).trim().slice(7).replace(/\\/g, '/').replace(/^\/+/, '');
+        if (!rest) return null;
+        const slash = rest.indexOf('/');
+        if (slash < 0) return { quickConnectId: rest, remotePath: '/' };
+        const qcid = rest.slice(0, slash);
+        let rem = rest.slice(slash).replace(/\/{2,}/g, '/');
+        if (rem.length > 1) rem = rem.replace(/\/+$/, '');
+        return { quickConnectId: qcid, remotePath: rem || '/' };
+      }
+
+      function isSynologyRoot(p) {
+        const parsed = parseSynologyPath(p);
+        return !!(parsed && parsed.remotePath === '/');
+      }
+
+      function findSynologyConnection(qcid) {
+        if (!qcid) return null;
+        const target = String(qcid).toLowerCase();
+        const list = state.synologyConnections || [];
+        for (let i = 0; i < list.length; i++) {
+          if ((list[i].quickConnectId || '').toLowerCase() === target) return list[i];
+        }
+        return null;
+      }
+
+      function updateSynologyToolbarBadge() {
+        const dot = document.getElementById('syno-toolbar-dot');
+        if (!dot) return;
+        const anyConnected = (state.synologyConnections || []).some(function (c) { return !!c.connected; });
+        dot.hidden = !anyConnected;
+        dot.classList.toggle('online', anyConnected);
+      }
+
       function getPaneShortLabel(pane) {
         if (pane.segments && pane.segments.length > 0) {
           return pane.segments[pane.segments.length - 1].name;
         }
-        const p = (pane.currentPath || pane.root || '').replace(/[\\]+$/, '');
+        const raw = (pane.currentPath || pane.root || '');
+        if (isSynologyPath(raw)) {
+          const parsed = parseSynologyPath(raw);
+          if (parsed) {
+            const conn = findSynologyConnection(parsed.quickConnectId);
+            return conn ? conn.alias : ('NAS:' + parsed.quickConnectId);
+          }
+        }
+        const p = raw.replace(/[\\]+$/, '');
         if (!p) return '새 탭';
         if (p.startsWith('\\\\')) {
           const parts = p.slice(2).split('\\').filter(Boolean);
@@ -4296,7 +4479,21 @@
       }
 
       function findMatchedDriveTarget(pane) {
-        const curLower = (pane.currentPath || '').toLowerCase();
+        const curRaw = pane.currentPath || '';
+        if (isSynologyPath(curRaw)) {
+          const parsed = parseSynologyPath(curRaw);
+          if (parsed) {
+            const conn = findSynologyConnection(parsed.quickConnectId);
+            const alias = conn ? conn.alias : parsed.quickConnectId;
+            return {
+              path: 'syno://' + parsed.quickConnectId + '/',
+              label: 'Synology · ' + alias + ' (' + parsed.quickConnectId + ')',
+              icon: 'cloud',
+              iconCls: 'color-primary'
+            };
+          }
+        }
+        const curLower = curRaw.toLowerCase();
         let matchedNet = null;
         for (let i = 0; i < state.networkPaths.length; i++) {
           const np = state.networkPaths[i];
@@ -4361,6 +4558,189 @@
         renderSavedNetworks();
         document.getElementById('network-modal').hidden = false;
         if (focusAlias) document.getElementById('net-alias').focus();
+      }
+
+      function openSynologyModal(paneKey, focusQcId) {
+        window.__pendingSynologyPane = paneKey || state.activePane;
+        closeDriveMenus();
+        document.getElementById('syno-alias').value = '';
+        document.getElementById('syno-qcid').value = '';
+        renderSavedSynologyList();
+        document.getElementById('synology-modal').hidden = false;
+        if (focusQcId) document.getElementById('syno-qcid').focus();
+      }
+
+      function closeSynologyModal() {
+        const m = document.getElementById('synology-modal');
+        if (m) m.hidden = true;
+      }
+
+      async function connectAndOpenSynology(paneKey, quickConnectId, alias, forceRelogin, targetPathAfterLogin) {
+        const targetPane = paneKey || state.activePane;
+        try {
+          setStatus('Synology QuickConnect(' + quickConnectId + ') 로그인 창을 열고 있습니다...');
+          const res = await callHost('connectSynology', {
+            quickConnectId: quickConnectId,
+            alias: alias || '',
+            forceRelogin: !!forceRelogin
+          });
+          if (res && Array.isArray(res.synologyConnections)) {
+            state.synologyConnections = res.synologyConnections;
+            updateSynologyToolbarBadge();
+            renderSavedSynologyList();
+            renderDriveSelectors();
+          }
+          if (!res || !res.connected) {
+            setStatus('Synology NAS 연결이 취소되었습니다.', 'warn');
+            return false;
+          }
+          closeSynologyModal();
+          state.activePane = targetPane;
+          const dest = targetPathAfterLogin || res.rootPath;
+          await loadDirectory(targetPane, dest);
+          setStatus('Synology NAS "' + (res.alias || res.quickConnectId) + '"에 연결했습니다.');
+          return true;
+        } catch (err) {
+          setStatus('Synology NAS 연결 실패: ' + err.message, 'error');
+          return false;
+        }
+      }
+
+      async function disconnectSynologyEntry(conn) {
+        try {
+          const res = await callHost('disconnectSynology', { quickConnectId: conn.quickConnectId });
+          state.synologyConnections = res.synologyConnections || [];
+          updateSynologyToolbarBadge();
+          renderSavedSynologyList();
+          renderDriveSelectors();
+          if (openDriveDropdownPane) renderDrivePopover(openDriveDropdownPane);
+          setStatus('Synology NAS "' + conn.alias + '" 연결을 해제했습니다.', 'warn');
+        } catch (err) {
+          setStatus('연결 해제 실패: ' + err.message, 'error');
+        }
+      }
+
+      async function removeSynologyEntry(conn) {
+        try {
+          const res = await callHost('removeSynologyConnection', { quickConnectId: conn.quickConnectId });
+          state.synologyConnections = res.synologyConnections || [];
+          updateSynologyToolbarBadge();
+          const prefix = ('syno://' + conn.quickConnectId + '/').toLowerCase();
+          const reloadTasks = [];
+          tabs.forEach(function (tab) {
+            ['left', 'right'].forEach(function (k) {
+              const p = (tab.panes[k].currentPath || '').toLowerCase();
+              if (p === prefix || p.startsWith(prefix)) {
+                const fallback = k === 'left' ? defaultLeftPath : defaultRightPath;
+                if (tab.id === activeTabId) {
+                  reloadTasks.push(loadDirectory(k, fallback, true, tab));
+                } else {
+                  tab.panes[k].currentPath = fallback;
+                  tab.loaded = false;
+                }
+              }
+            });
+          });
+          renderSavedSynologyList();
+          renderDriveSelectors();
+          if (openDriveDropdownPane) renderDrivePopover(openDriveDropdownPane);
+          if (reloadTasks.length > 0) await Promise.all(reloadTasks);
+          else renderAll();
+          setStatus('Synology NAS "' + conn.alias + '" 항목을 삭제했습니다.', 'warn');
+        } catch (err) {
+          setStatus('Synology NAS 삭제 실패: ' + err.message, 'error');
+        }
+      }
+
+      function renderSavedSynologyList() {
+        const list = document.getElementById('saved-synology-list');
+        const countEl = document.getElementById('saved-synology-count');
+        if (!list) return;
+        const conns = state.synologyConnections || [];
+        list.innerHTML = '';
+        if (countEl) countEl.textContent = conns.length + '개';
+
+        if (conns.length === 0) {
+          const emptyLi = document.createElement('li');
+          emptyLi.className = 'saved-network-empty';
+          emptyLi.textContent = '등록된 Synology NAS가 없습니다. 위에서 QuickConnect ID를 입력해 연결하세요.';
+          list.appendChild(emptyLi);
+          return;
+        }
+
+        conns.forEach(function (conn) {
+          const li = document.createElement('li');
+          li.className = 'saved-network-item';
+
+          const info = document.createElement('div');
+          info.className = 'saved-network-info';
+
+          const aliasEl = document.createElement('div');
+          aliasEl.className = 'saved-network-alias';
+          aliasEl.style.display = 'flex';
+          aliasEl.style.alignItems = 'center';
+          const nameSpan = document.createElement('span');
+          nameSpan.textContent = conn.alias || conn.quickConnectId;
+          const badge = document.createElement('span');
+          badge.className = 'syno-badge-pill' + (conn.connected ? ' online' : '');
+          badge.innerHTML = '<span class="syno-status-dot' + (conn.connected ? ' online' : '') + '"></span><span>' + (conn.connected ? '연결됨' : '미연결') + '</span>';
+          aliasEl.appendChild(nameSpan);
+          aliasEl.appendChild(badge);
+
+          const pathEl = document.createElement('div');
+          pathEl.className = 'saved-network-path';
+          pathEl.textContent = conn.quickConnectId + '.quickconnect.to' + (conn.user ? (' · ' + conn.user) : '');
+
+          info.appendChild(aliasEl);
+          info.appendChild(pathEl);
+
+          const actions = document.createElement('div');
+          actions.className = 'syno-item-actions';
+
+          const openBtn = document.createElement('button');
+          openBtn.type = 'button';
+          openBtn.className = 'syno-btn-mini primary';
+          openBtn.textContent = conn.connected ? '열기' : '연결';
+          openBtn.addEventListener('click', function () {
+            connectAndOpenSynology(window.__pendingSynologyPane || state.activePane, conn.quickConnectId, conn.alias, false);
+          });
+          actions.appendChild(openBtn);
+
+          if (conn.connected) {
+            const discBtn = document.createElement('button');
+            discBtn.type = 'button';
+            discBtn.className = 'syno-btn-mini';
+            discBtn.textContent = '해제';
+            discBtn.addEventListener('click', function () {
+              disconnectSynologyEntry(conn);
+            });
+            actions.appendChild(discBtn);
+          } else {
+            const reloginBtn = document.createElement('button');
+            reloginBtn.type = 'button';
+            reloginBtn.className = 'syno-btn-mini';
+            reloginBtn.title = '세션 초기화 후 다시 로그인';
+            reloginBtn.textContent = '재로그인';
+            reloginBtn.addEventListener('click', function () {
+              connectAndOpenSynology(window.__pendingSynologyPane || state.activePane, conn.quickConnectId, conn.alias, true);
+            });
+            actions.appendChild(reloginBtn);
+          }
+
+          const delBtn = document.createElement('button');
+          delBtn.type = 'button';
+          delBtn.className = 'syno-btn-mini danger';
+          delBtn.title = '목록에서 삭제';
+          delBtn.textContent = '삭제';
+          delBtn.addEventListener('click', function () {
+            removeSynologyEntry(conn);
+          });
+          actions.appendChild(delBtn);
+
+          li.appendChild(info);
+          li.appendChild(actions);
+          list.appendChild(li);
+        });
       }
 
       async function deleteNetworkPathEntry(net) {
@@ -4622,7 +5002,78 @@
         sepFav.className = 'drive-popover-sep';
         menu.appendChild(sepFav);
 
-        // Section 4: Saved Network Paths
+        // Section 4: Synology NAS (QuickConnect)
+        const synoList = state.synologyConnections || [];
+        const secSyno = document.createElement('div');
+        secSyno.className = 'drive-popover-section-row';
+        secSyno.innerHTML = '<span>Synology NAS (QuickConnect)</span><span class="drive-popover-count tabular-nums">' + synoList.length + '</span>';
+        menu.appendChild(secSyno);
+
+        if (synoList.length === 0) {
+          const emptySyno = document.createElement('div');
+          emptySyno.className = 'drive-net-empty';
+          emptySyno.textContent = '등록된 Synology NAS가 없습니다.';
+          menu.appendChild(emptySyno);
+        } else {
+          synoList.forEach(function (conn) {
+            const isSelected = matched.path.toLowerCase() === (conn.rootPath || '').toLowerCase();
+            const row = document.createElement('div');
+            row.className = 'drive-net-row' + (isSelected ? ' selected' : '');
+            row.setAttribute('role', 'option');
+            row.setAttribute('aria-selected', isSelected ? 'true' : 'false');
+            row.title = conn.quickConnectId + '.quickconnect.to' + (conn.connected ? ' (연결됨)' : ' (클릭하여 Secure SignIn 로그인)');
+
+            const left = document.createElement('span');
+            left.className = 'drive-opt-left';
+            left.innerHTML =
+              '<span class="syno-status-dot' + (conn.connected ? ' online' : '') + '"></span>' +
+              '<span class="icon color-primary" style="width:16px;height:16px;flex-shrink:0;">' + svg('cloud') + '</span>' +
+              '<span class="drive-opt-label"></span>';
+            left.querySelector('.drive-opt-label').textContent = (conn.alias || conn.quickConnectId) + ' (' + conn.quickConnectId + ')';
+
+            const right = document.createElement('span');
+            right.className = 'drive-opt-right';
+            const statusSpan = document.createElement('span');
+            statusSpan.className = 'drive-opt-space';
+            statusSpan.textContent = conn.connected ? '연결됨' : '로그인';
+            right.appendChild(statusSpan);
+
+            if (isSelected) {
+              const chkIcon = document.createElement('span');
+              chkIcon.className = 'icon color-primary';
+              chkIcon.style.width = '15px';
+              chkIcon.style.height = '15px';
+              chkIcon.innerHTML = svg('check');
+              right.appendChild(chkIcon);
+            }
+
+            const delBtn = document.createElement('button');
+            delBtn.type = 'button';
+            delBtn.className = 'drive-net-del';
+            delBtn.title = 'Synology NAS 삭제';
+            delBtn.innerHTML = '<span class="icon" style="width:15px;height:15px;">' + svg('delete') + '</span>';
+            delBtn.addEventListener('click', function (e) {
+              e.stopPropagation();
+              removeSynologyEntry(conn);
+            });
+            right.appendChild(delBtn);
+
+            row.appendChild(left);
+            row.appendChild(right);
+            row.addEventListener('click', function (e) {
+              e.stopPropagation();
+              closeDriveMenus();
+              connectAndOpenSynology(paneKey, conn.quickConnectId, conn.alias, false);
+            });
+            menu.appendChild(row);
+          });
+        }
+
+        const sepSyno = document.createElement('div');
+        sepSyno.className = 'drive-popover-sep';
+        menu.appendChild(sepSyno);
+
+        // Section 5: Saved Network Paths
         const sec2 = document.createElement('div');
         sec2.className = 'drive-popover-section';
         sec2.textContent = '등록된 네트워크 경로';
@@ -4686,7 +5137,17 @@
         sep2.className = 'drive-popover-sep';
         menu.appendChild(sep2);
 
-        // Footer Action: Register & Manage Network Paths
+        // Footer Actions: Synology NAS & Network Paths
+        const synoManageBtn = document.createElement('button');
+        synoManageBtn.type = 'button';
+        synoManageBtn.className = 'drive-popover-action';
+        synoManageBtn.innerHTML = '<span class="icon color-primary" style="width:16px;height:16px;">' + svg('cloud') + '</span><span>Synology NAS 연결 및 관리...</span>';
+        synoManageBtn.addEventListener('click', function (e) {
+          e.stopPropagation();
+          openSynologyModal(paneKey, true);
+        });
+        menu.appendChild(synoManageBtn);
+
         const manageBtn = document.createElement('button');
         manageBtn.type = 'button';
         manageBtn.className = 'drive-popover-action';
@@ -4728,6 +5189,7 @@
         ol.innerHTML = '';
 
         const isUnc = (pane.root || '').startsWith('\\\\');
+        const isSyno = isSynologyPath(pane.root || pane.currentPath);
         const mountedIsoRoot = findMountedIsoByPath(pane.currentPath || pane.root);
         const rootLi = document.createElement('li');
         rootLi.className = 'breadcrumb-item';
@@ -4740,11 +5202,19 @@
           rootBtn.dataset.dropLabel = pane.root;
           rootBtn.dataset.dropPane = paneKey;
         }
-        const rootIconName = isUnc ? 'lan' : (mountedIsoRoot ? 'album' : 'hard_drive');
+        const rootIconName = isSyno ? 'cloud' : (isUnc ? 'lan' : (mountedIsoRoot ? 'album' : 'hard_drive'));
         rootBtn.innerHTML =
           '<span class="icon color-primary" style="width:15px;height:15px;">' + svg(rootIconName) + '</span>' +
           '<span></span>';
-        rootBtn.querySelector('span:last-child').textContent = pane.root || '';
+        let rootLabelText = pane.root || '';
+        if (isSyno) {
+          const sp = parseSynologyPath(pane.root || pane.currentPath);
+          if (sp) {
+            const sc = findSynologyConnection(sp.quickConnectId);
+            rootLabelText = sc ? (sc.alias + ' (' + sp.quickConnectId + ')') : ('Synology:' + sp.quickConnectId);
+          }
+        }
+        rootBtn.querySelector('span:last-child').textContent = rootLabelText;
         rootBtn.addEventListener('click', function (e) {
           e.stopPropagation();
           state.activePane = paneKey;
@@ -5249,12 +5719,20 @@
           }
         } catch (err) {
           if (pane.loadSeq !== mySeq) return;
-          pane.error = err.message;
+          const msg = (err && err.message) ? String(err.message) : '';
+          const authMatch = msg.match(/^\[SYNO_AUTH_REQUIRED:([^\]]+)\]\s*/);
+          if (authMatch && !silent && !(options && options.skipSynoAuthPrompt)) {
+            const qcid = authMatch[1];
+            const conn = findSynologyConnection(qcid);
+            const ok = await connectAndOpenSynology(paneKey, qcid, conn ? conn.alias : qcid, false, targetPath);
+            if (ok) return;
+          }
+          pane.error = msg.replace(/^\[SYNO_AUTH_REQUIRED:[^\]]+\]\s*/, '');
           if (targetTab.id === activeTabId) {
             renderAll();
           }
           if (!silent) {
-            setStatus('경로 열기 실패: ' + err.message, 'error');
+            setStatus('경로 열기 실패: ' + pane.error, 'error');
           }
         }
       }
@@ -5265,6 +5743,10 @@
           state.drives = drvData.drives || [];
           state.mountedIsos = drvData.mountedIsos || [];
           state.networkPaths = drvData.networkPaths || [];
+          if (Array.isArray(drvData.synologyConnections)) {
+            state.synologyConnections = drvData.synologyConnections;
+            updateSynologyToolbarBadge();
+          }
         } catch (_) {}
         const tasks = [];
         if (state.panes.left.currentPath) tasks.push(loadDirectory('left', state.panes.left.currentPath, true, null, true));
@@ -5697,12 +6179,24 @@
       // Copy / Move Operations (Concurrent Multi-Tasking)
       function normalizePathKey(p) {
         if (!p) return '';
+        if (isSynologyPath(p)) {
+          const parsed = parseSynologyPath(p);
+          if (!parsed) return String(p).trim().toLowerCase();
+          return ('syno://' + parsed.quickConnectId + parsed.remotePath).toLowerCase();
+        }
         let s = String(p).replace(/\//g, '\\').trim();
         if (/^[A-Za-z]:\\?$/.test(s)) return s.slice(0, 2).toLowerCase() + '\\';
         return s.replace(/[\\]+$/, '').toLowerCase();
       }
 
       function getParentPathKey(p) {
+        if (isSynologyPath(p)) {
+          const parsed = parseSynologyPath(p);
+          if (!parsed || parsed.remotePath === '/') return '';
+          const idx = parsed.remotePath.lastIndexOf('/');
+          const parentRem = idx <= 0 ? '/' : parsed.remotePath.slice(0, idx);
+          return ('syno://' + parsed.quickConnectId + parentRem).toLowerCase();
+        }
         const norm = normalizePathKey(p);
         if (!norm || /^[a-z]:\\$/.test(norm)) return '';
         const idx = norm.lastIndexOf('\\');
@@ -5722,13 +6216,17 @@
         const f = normalizePathKey(folderPath);
         if (!d || !f) return false;
         if (d === f) return true;
+        if (isSynologyPath(destPath) && isSynologyPath(folderPath)) {
+          const fPrefix = f.endsWith('/') ? f : (f + '/');
+          return d.startsWith(fPrefix);
+        }
         const fPrefix = f.endsWith('\\') ? f : (f + '\\');
         return d.startsWith(fPrefix);
       }
 
       function isValidDropTarget(dragItems, destPath) {
         if (!dragItems || dragItems.length === 0 || !destPath) return false;
-        if (isUncServerRoot(destPath)) return false;
+        if (isUncServerRoot(destPath) || isSynologyRoot(destPath)) return false;
         const destKey = normalizePathKey(destPath);
         if (!destKey) return false;
 
@@ -6416,6 +6914,8 @@
         const paneName = state.activePane === 'left' ? '왼쪽 패널' : '오른쪽 패널';
         const totalBytes = targets.reduce(function (acc, i) { return acc + (i.sizeBytes || 0); }, 0);
         const isUnc = (pane.currentPath || '').startsWith('\\\\');
+        const isSyno = isSynologyPath(pane.currentPath || '');
+        const noRecycle = isUnc || isSyno;
 
         if (mode === 'empty') {
           document.getElementById('delete-modal-title').textContent = '빈 폴더 일괄 삭제';
@@ -6437,8 +6937,8 @@
 
         const chkRecycle = document.getElementById('chk-recycle');
         if (chkRecycle) {
-          chkRecycle.disabled = isUnc;
-          chkRecycle.checked = !isUnc;
+          chkRecycle.disabled = noRecycle;
+          chkRecycle.checked = !noRecycle;
         }
 
         const previewBox = document.getElementById('delete-preview-box');
@@ -7050,64 +7550,67 @@
             label: dirLabel + ' 이동',
             onClick: function () { transferItems(paneKey, otherKey, true); }
           });
-          entries.push({
-            icon: 'folder_zip',
-            iconCls: 'color-secondary',
-            label: '압축하기',
-            badge: '무압축',
-            onClick: function () { compressItems(paneKey, item); }
-          });
-          if (isArchiveFile(item)) {
+          const itemIsSyno = isSynologyPath(item.path);
+          if (!itemIsSyno) {
             entries.push({
-              icon: 'unarchive',
-              iconCls: 'color-primary',
-              label: '압축풀기',
-              onClick: function () { extractArchive(paneKey, item); }
+              icon: 'folder_zip',
+              iconCls: 'color-secondary',
+              label: '압축하기',
+              badge: '무압축',
+              onClick: function () { compressItems(paneKey, item); }
             });
-          }
-          if (isIsoFile(item)) {
-            const mountedIso = findMountedIsoByItem(item);
-            if (mountedIso) {
+            if (isArchiveFile(item)) {
               entries.push({
-                icon: 'eject',
-                danger: true,
-                label: 'ISO 마운트 해제',
-                badge: mountedIso.letter + ':',
-                onClick: function () { unmountIsoTarget(mountedIso.letter || mountedIso.isoPath); }
+                icon: 'unarchive',
+                iconCls: 'color-primary',
+                label: '압축풀기',
+                onClick: function () { extractArchive(paneKey, item); }
               });
+            }
+            if (isIsoFile(item)) {
+              const mountedIso = findMountedIsoByItem(item);
+              if (mountedIso) {
+                entries.push({
+                  icon: 'eject',
+                  danger: true,
+                  label: 'ISO 마운트 해제',
+                  badge: mountedIso.letter + ':',
+                  onClick: function () { unmountIsoTarget(mountedIso.letter || mountedIso.isoPath); }
+                });
+              } else {
+                entries.push({
+                  icon: 'album',
+                  iconCls: 'color-primary',
+                  label: 'ISO 마운트',
+                  badge: '가상 드라이브',
+                  onClick: function () { mountIsoItem(paneKey, item); }
+                });
+              }
             } else {
               entries.push({
                 icon: 'album',
-                iconCls: 'color-primary',
                 label: 'ISO 마운트',
-                badge: '가상 드라이브',
-                onClick: function () { mountIsoItem(paneKey, item); }
+                badge: 'ISO 전용',
+                disabled: true,
+                title: 'ISO 파일(.iso)을 선택했을 때만 사용할 수 있습니다'
               });
             }
-          } else {
-            entries.push({
-              icon: 'album',
-              label: 'ISO 마운트',
-              badge: 'ISO 전용',
-              disabled: true,
-              title: 'ISO 파일(.iso)을 선택했을 때만 사용할 수 있습니다'
-            });
-          }
-          if (hasBackupTarget()) {
-            entries.push({
-              icon: 'backup',
-              iconCls: 'color-primary',
-              label: '타임스탬프 백업',
-              onClick: function () { runTimestampBackup(paneKey, item); }
-            });
-          } else {
-            entries.push({
-              icon: 'backup',
-              label: '타임스탬프 백업',
-              badge: '경로 미지정',
-              disabled: true,
-              title: '백업 설정에서 저장 위치를 먼저 지정하세요'
-            });
+            if (hasBackupTarget()) {
+              entries.push({
+                icon: 'backup',
+                iconCls: 'color-primary',
+                label: '타임스탬프 백업',
+                onClick: function () { runTimestampBackup(paneKey, item); }
+              });
+            } else {
+              entries.push({
+                icon: 'backup',
+                label: '타임스탬프 백업',
+                badge: '경로 미지정',
+                disabled: true,
+                title: '백업 설정에서 저장 위치를 먼저 지정하세요'
+              });
+            }
           }
           entries.push({ sep: true });
           if (item.type === 'folder') {
@@ -7119,12 +7622,14 @@
               label: isFav ? '즐겨찾기에서 제거' : '즐겨찾기에 추가',
               onClick: function () { toggleFavoriteFolder(item); }
             });
-            entries.push({
-              icon: 'home',
-              iconCls: 'color-primary',
-              label: isHome ? '현재 홈 위치 (지정됨)' : '홈 위치로 지정',
-              onClick: function () { setPaneHomeFolder(paneKey, item); }
-            });
+            if (!itemIsSyno) {
+              entries.push({
+                icon: 'home',
+                iconCls: 'color-primary',
+                label: isHome ? '현재 홈 위치 (지정됨)' : '홈 위치로 지정',
+                onClick: function () { setPaneHomeFolder(paneKey, item); }
+              });
+            }
           }
           entries.push({
             icon: 'edit',
@@ -7132,11 +7637,13 @@
             kbd: 'F2',
             onClick: function () { openRenameModal(paneKey, item); }
           });
-          entries.push({
-            icon: 'open_in_new',
-            label: 'Windows 탐색기에서 보기',
-            onClick: function () { callHost('revealInExplorer', { path: item.path }); }
-          });
+          if (!itemIsSyno) {
+            entries.push({
+              icon: 'open_in_new',
+              label: 'Windows 탐색기에서 보기',
+              onClick: function () { callHost('revealInExplorer', { path: item.path }); }
+            });
+          }
           entries.push({
             icon: 'copy',
             label: '전체 경로 복사',
@@ -7228,19 +7735,28 @@
             }
           });
           entries.push({ sep: true });
-          entries.push({
-            icon: 'home',
-            iconCls: 'color-primary',
-            label: isCurHome ? '현재 홈 위치 (지정됨)' : '현재 폴더를 홈으로 지정',
-            onClick: function () { setPaneHomePath(paneKey, curPath); }
-          });
-          entries.push({
-            icon: 'open_in_new',
-            label: 'Windows 탐색기에서 보기',
-            onClick: function () {
-              if (curPath) callHost('openItem', { path: curPath });
-            }
-          });
+          if (!isSynologyPath(curPath)) {
+            entries.push({
+              icon: 'home',
+              iconCls: 'color-primary',
+              label: isCurHome ? '현재 홈 위치 (지정됨)' : '현재 폴더를 홈으로 지정',
+              onClick: function () { setPaneHomePath(paneKey, curPath); }
+            });
+            entries.push({
+              icon: 'open_in_new',
+              label: 'Windows 탐색기에서 보기',
+              onClick: function () {
+                if (curPath) callHost('openItem', { path: curPath });
+              }
+            });
+          } else {
+            entries.push({
+              icon: 'cloud',
+              iconCls: 'color-primary',
+              label: 'Synology NAS 연결 관리...',
+              onClick: function () { openSynologyModal(paneKey, false); }
+            });
+          }
           entries.push({
             icon: 'copy',
             label: '현재 경로 복사',
@@ -7590,6 +8106,23 @@
           }
         });
 
+        // Synology QuickConnect modal & toolbar trigger
+        const synoToolbarBtn = document.getElementById('btn-synology-nas');
+        if (synoToolbarBtn) {
+          synoToolbarBtn.addEventListener('click', function () {
+            openSynologyModal(state.activePane, true);
+          });
+        }
+        document.getElementById('synology-modal-close').addEventListener('click', closeSynologyModal);
+        document.getElementById('synology-modal-cancel').addEventListener('click', closeSynologyModal);
+        document.getElementById('synology-modal-form').addEventListener('submit', async function (e) {
+          e.preventDefault();
+          const alias = document.getElementById('syno-alias').value.trim();
+          const qcid = document.getElementById('syno-qcid').value.trim();
+          if (!qcid) return;
+          await connectAndOpenSynology(window.__pendingSynologyPane || state.activePane, qcid, alias, false);
+        });
+
         // New folder modal
         function closeNewFolderModal() { document.getElementById('newfolder-modal').hidden = true; }
         document.getElementById('newfolder-modal-close').addEventListener('click', closeNewFolderModal);
@@ -7775,6 +8308,7 @@
             closeTransferConfirmModal();
             closeBackupSettingsModal();
             closePropertiesModal();
+            closeSynologyModal();
             document.getElementById('network-modal').hidden = true;
             document.getElementById('newfolder-modal').hidden = true;
             document.getElementById('newfile-modal').hidden = true;
@@ -7862,6 +8396,8 @@
           state.mountedIsos = boot.mountedIsos || [];
           state.quickFolders = boot.quickFolders || [];
           state.networkPaths = boot.networkPaths || [];
+          state.synologyConnections = boot.synologyConnections || [];
+          updateSynologyToolbarBadge();
           state.favoriteFolders = boot.favoriteFolders || [];
           defaultLeftPath = boot.defaultLeftPath || '';
           defaultRightPath = boot.defaultRightPath || '';

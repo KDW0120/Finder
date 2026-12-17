@@ -212,6 +212,7 @@ namespace DualPaneFinder
                     if (loaded != null)
                     {
                         if (loaded.networkPaths == null) loaded.networkPaths = new List<NetworkPathEntry>();
+                        if (loaded.synologyConnections == null) loaded.synologyConnections = new List<SynologyConnectionEntry>();
                         if (loaded.favoriteFolders == null) loaded.favoriteFolders = new List<FavoriteFolderEntry>();
                         if (loaded.backupPaths == null) loaded.backupPaths = new List<string>();
                         loaded.backupFolderMode = NormalizeBackupFolderMode(loaded.backupFolderMode);
@@ -361,7 +362,27 @@ namespace DualPaneFinder
         {
             string normalized = NormalizePath(folderPath);
             if (string.IsNullOrWhiteSpace(normalized)) return _settings.favoriteFolders;
-            string displayName = string.IsNullOrWhiteSpace(name) ? Path.GetFileName(normalized.TrimEnd('\\')) : name.Trim();
+            string displayName;
+            if (!string.IsNullOrWhiteSpace(name))
+            {
+                displayName = name.Trim();
+            }
+            else if (SynologyService.IsSynologyPath(normalized))
+            {
+                string qcid, remotePath;
+                if (SynologyService.TryParsePath(normalized, out qcid, out remotePath))
+                {
+                    displayName = remotePath == "/" ? ("NAS: " + qcid) : SynologyService.GetRemoteName(remotePath);
+                }
+                else
+                {
+                    displayName = normalized;
+                }
+            }
+            else
+            {
+                displayName = Path.GetFileName(normalized.TrimEnd('\\'));
+            }
             if (string.IsNullOrWhiteSpace(displayName)) displayName = normalized;
 
             bool found = false;
@@ -1272,6 +1293,15 @@ namespace DualPaneFinder
         private static string NormalizePath(string raw)
         {
             if (string.IsNullOrWhiteSpace(raw)) return "";
+            if (SynologyService.IsSynologyPath(raw))
+            {
+                string qcid, remote;
+                if (SynologyService.TryParsePath(raw, out qcid, out remote))
+                {
+                    return SynologyService.BuildVirtualPath(qcid, remote);
+                }
+                return raw.Trim();
+            }
             string p = raw.Trim().Replace('/', '\\');
             if (p.Length == 2 && char.IsLetter(p[0]) && p[1] == ':')
                 return char.ToUpperInvariant(p[0]) + ":\\";
@@ -1530,16 +1560,29 @@ namespace DualPaneFinder
             {
                 string src = sources[i];
                 if (string.IsNullOrWhiteSpace(src)) continue;
-                string itemName = Path.GetFileName(src.TrimEnd('\\'));
+                string itemName;
+                if (SynologyService.IsSynologyPath(src))
+                {
+                    string sq, sr;
+                    if (!SynologyService.TryParsePath(src, out sq, out sr)) continue;
+                    itemName = SynologyService.GetRemoteName(sr);
+                }
+                else
+                {
+                    itemName = Path.GetFileName(src.TrimEnd('\\'));
+                }
                 if (string.IsNullOrEmpty(itemName)) continue;
 
                 string targetPath = Path.Combine(destNorm, itemName);
-                try
+                if (!SynologyService.IsSynologyPath(src))
                 {
-                    if (string.Equals(Path.GetFullPath(src), Path.GetFullPath(targetPath), StringComparison.OrdinalIgnoreCase))
-                        continue;
+                    try
+                    {
+                        if (string.Equals(Path.GetFullPath(src), Path.GetFullPath(targetPath), StringComparison.OrdinalIgnoreCase))
+                            continue;
+                    }
+                    catch { }
                 }
-                catch { }
 
                 if (File.Exists(targetPath) || Directory.Exists(targetPath))
                 {
