@@ -24,6 +24,18 @@ namespace DualPaneFinder
         private readonly Dictionary<string, CancellationTokenSource> _runningJobs = new Dictionary<string, CancellationTokenSource>();
         private readonly object _opLock = new object();
         private volatile bool _isMaximized = true;
+        private System.Windows.Forms.Timer _recycleBinTimer;
+        private long _lastRbItemCount = -1;
+        private long _lastRbSizeBytes = -1;
+        private int _rbChecking = 0;
+
+        private readonly object _watchLock = new object();
+        private readonly Dictionary<string, FileSystemWatcher> _paneWatchers =
+            new Dictionary<string, FileSystemWatcher>(StringComparer.OrdinalIgnoreCase);
+        private readonly Dictionary<string, string> _paneWatchedPaths =
+            new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+        private readonly Dictionary<string, System.Threading.Timer> _paneDebounceTimers =
+            new Dictionary<string, System.Threading.Timer>(StringComparer.OrdinalIgnoreCase);
 
         #region Win32 Frameless Window Interop
 
@@ -94,7 +106,19 @@ namespace DualPaneFinder
 
             Load += OnFormLoad;
             Resize += OnFormResize;
+            Activated += OnFormActivated;
             FormClosing += OnFormClosing;
+
+            _recycleBinTimer = new System.Windows.Forms.Timer();
+            _recycleBinTimer.Interval = 5000;
+            _recycleBinTimer.Tick += delegate(object s, EventArgs args)
+            {
+                if (!IsDisposed && Form.ActiveForm == this)
+                {
+                    PushRecycleBinStateAsync(false);
+                }
+            };
+            _recycleBinTimer.Start();
         }
 
         protected override void OnHandleCreated(EventArgs e)
@@ -176,9 +200,299 @@ namespace DualPaneFinder
             });
         }
 
+        private void OnFormActivated(object sender, EventArgs e)
+        {
+            PushRecycleBinStateAsync(false);
+        }
+
+        private void PushRecycleBinStateAsync(bool forcePush)
+        {
+            if (IsDisposed || _webView == null || _webView.IsDisposed) return;
+            if (Interlocked.CompareExchange(ref _rbChecking, 1, 0) != 0) return;
+
+            Task.Run(delegate()
+            {
+                try
+                {
+                    Dictionary<string, object> info = _fileService.GetRecycleBinInfo();
+                    long count = Convert.ToInt64(info["itemCount"]);
+                    long bytes = Convert.ToInt64(info["sizeBytes"]);
+                    if (forcePush || count != _lastRbItemCount || bytes != _lastRbSizeBytes)
+                    {
+                        _lastRbItemCount = count;
+                        _lastRbSizeBytes = bytes;
+                        PostEvent("recycleBinState", info);
+                    }
+                }
+                catch { }
+                finally
+                {
+                    Interlocked.Exchange(ref _rbChecking, 0);
+                }
+            });
+        }
+
         private void OnFormClosing(object sender, FormClosingEventArgs e)
         {
+            if (_recycleBinTimer != null)
+            {
+                try
+                {
+                    _recycleBinTimer.Stop();
+                    _recycleBinTimer.Dispose();
+                }
+                catch { }
+                _recycleBinTimer = null;
+            }
+            DisposeAllWatchers();
             CancelAllOperations();
+        }
+
+        private static bool IsBareUncHost(string path)
+        {
+            if (string.IsNullOrEmpty(path) || !path.StartsWith("\\\\")) return false;
+            string rest = path.Substring(2).TrimEnd('\\');
+            return rest.Length > 0 && rest.IndexOf('\\') < 0;
+        }
+
+        private void UpdatePaneWatcher(string paneKey, string rawPath)
+        {
+            if (IsDisposed || string.IsNullOrEmpty(paneKey)) return;
+            string path = string.IsNullOrWhiteSpace(rawPath) ? "" : rawPath.Trim();
+
+            bool watchable = !string.IsNullOrEmpty(path) &&
+                !FileService.IsThisPcPath(path) &&
+                !SynologyService.IsSynologyPath(path) &&
+                !IsBareUncHost(path);
+
+            if (watchable)
+            {
+                try
+                {
+                    if (!Directory.Exists(path)) watchable = false;
+                }
+                catch
+                {
+                    watchable = false;
+                }
+            }
+
+            lock (_watchLock)
+            {
+                string currentPath;
+                FileSystemWatcher existing;
+                if (watchable &&
+                    _paneWatchedPaths.TryGetValue(paneKey, out currentPath) &&
+                    string.Equals(currentPath, path, StringComparison.OrdinalIgnoreCase) &&
+                    _paneWatchers.TryGetValue(paneKey, out existing) &&
+                    existing != null &&
+                    existing.EnableRaisingEvents)
+                {
+                    return;
+                }
+
+                DisposePaneWatcherNoLock(paneKey);
+
+                if (!watchable || IsDisposed) return;
+
+                FileSystemWatcher fsw = null;
+                try
+                {
+                    fsw = new FileSystemWatcher();
+                    fsw.Path = path;
+                    fsw.IncludeSubdirectories = false;
+                    fsw.NotifyFilter =
+                        NotifyFilters.FileName |
+                        NotifyFilters.DirectoryName |
+                        NotifyFilters.Size |
+                        NotifyFilters.LastWrite |
+                        NotifyFilters.Attributes;
+                    fsw.InternalBufferSize = 32768;
+
+                    string capturedPane = paneKey;
+                    string capturedPath = path;
+
+                    FileSystemEventHandler onChange = delegate(object s, FileSystemEventArgs args)
+                    {
+                        bool isDelete = args != null && args.ChangeType == WatcherChangeTypes.Deleted;
+                        ScheduleWatcherNotify(capturedPane, capturedPath, isDelete);
+                    };
+                    RenamedEventHandler onRename = delegate(object s, RenamedEventArgs args)
+                    {
+                        ScheduleWatcherNotify(capturedPane, capturedPath, false);
+                    };
+                    ErrorEventHandler onError = delegate(object s, ErrorEventArgs args)
+                    {
+                        lock (_watchLock)
+                        {
+                            FileSystemWatcher curW;
+                            if (_paneWatchers.TryGetValue(capturedPane, out curW) && object.ReferenceEquals(curW, s))
+                            {
+                                DisposePaneWatcherNoLock(capturedPane);
+                            }
+                        }
+                        ScheduleWatcherNotify(capturedPane, capturedPath, true);
+                    };
+
+                    fsw.Created += onChange;
+                    fsw.Deleted += onChange;
+                    fsw.Changed += onChange;
+                    fsw.Renamed += onRename;
+                    fsw.Error += onError;
+                    fsw.EnableRaisingEvents = true;
+
+                    _paneWatchers[paneKey] = fsw;
+                    _paneWatchedPaths[paneKey] = path;
+                }
+                catch
+                {
+                    if (fsw != null)
+                    {
+                        try { fsw.Dispose(); } catch { }
+                    }
+                }
+            }
+        }
+
+        private void ScheduleWatcherNotify(string paneKey, string watchedPath, bool checkRecycleBin)
+        {
+            if (IsDisposed) return;
+            int delayMs = 250;
+            lock (_opLock)
+            {
+                if (_runningJobs.Count > 0) delayMs = 800;
+            }
+
+            lock (_watchLock)
+            {
+                System.Threading.Timer oldTimer;
+                if (_paneDebounceTimers.TryGetValue(paneKey, out oldTimer) && oldTimer != null)
+                {
+                    try { oldTimer.Dispose(); } catch { }
+                }
+
+                string capturedPane = paneKey;
+                string capturedPath = watchedPath;
+                bool capturedCheckRb = checkRecycleBin;
+
+                System.Threading.Timer timer = new System.Threading.Timer(delegate(object stateObj)
+                {
+                    if (IsDisposed) return;
+                    bool stillWatching = false;
+                    lock (_watchLock)
+                    {
+                        string cur;
+                        if (_paneWatchedPaths.TryGetValue(capturedPane, out cur) &&
+                            string.Equals(cur, capturedPath, StringComparison.OrdinalIgnoreCase))
+                        {
+                            stillWatching = true;
+                        }
+                        else if (!Directory.Exists(capturedPath))
+                        {
+                            // Directory itself may have been deleted externally
+                            stillWatching = true;
+                        }
+                    }
+
+                    if (stillWatching)
+                    {
+                        PostEvent("directoryChanged", new Dictionary<string, object>
+                        {
+                            { "pane", capturedPane },
+                            { "path", capturedPath }
+                        });
+                    }
+                    if (capturedCheckRb)
+                    {
+                        PushRecycleBinStateAsync(false);
+                    }
+                }, null, delayMs, Timeout.Infinite);
+
+                _paneDebounceTimers[paneKey] = timer;
+            }
+        }
+
+        private void ReleaseWatchersForTarget(string target)
+        {
+            if (string.IsNullOrWhiteSpace(target)) return;
+            string drivePrefix = "";
+            string trimmed = target.Trim();
+            if (trimmed.Length >= 1 && char.IsLetter(trimmed[0]) && (trimmed.Length == 1 || trimmed[1] == ':'))
+            {
+                drivePrefix = char.ToUpperInvariant(trimmed[0]) + ":";
+            }
+
+            lock (_watchLock)
+            {
+                List<string> keys = new List<string>(_paneWatchedPaths.Keys);
+                for (int i = 0; i < keys.Count; i++)
+                {
+                    string k = keys[i];
+                    string wp = _paneWatchedPaths[k];
+                    if (string.IsNullOrEmpty(wp)) continue;
+                    bool match = false;
+                    if (!string.IsNullOrEmpty(drivePrefix))
+                    {
+                        match = wp.StartsWith(drivePrefix, StringComparison.OrdinalIgnoreCase);
+                    }
+                    else
+                    {
+                        // ISO path passed instead of drive letter — release all watchers on CD/virtual drives safely
+                        match = true;
+                    }
+                    if (match)
+                    {
+                        DisposePaneWatcherNoLock(k);
+                    }
+                }
+            }
+        }
+
+        private void DisposePaneWatcherNoLock(string paneKey)
+        {
+            System.Threading.Timer t;
+            if (_paneDebounceTimers.TryGetValue(paneKey, out t))
+            {
+                _paneDebounceTimers.Remove(paneKey);
+                if (t != null)
+                {
+                    try { t.Dispose(); } catch { }
+                }
+            }
+            FileSystemWatcher w;
+            if (_paneWatchers.TryGetValue(paneKey, out w))
+            {
+                _paneWatchers.Remove(paneKey);
+                if (w != null)
+                {
+                    try
+                    {
+                        w.EnableRaisingEvents = false;
+                        w.Dispose();
+                    }
+                    catch { }
+                }
+            }
+            _paneWatchedPaths.Remove(paneKey);
+        }
+
+        private void DisposeAllWatchers()
+        {
+            lock (_watchLock)
+            {
+                List<string> keys = new List<string>(_paneWatchers.Keys);
+                foreach (string k in _paneDebounceTimers.Keys)
+                {
+                    if (!keys.Contains(k)) keys.Add(k);
+                }
+                for (int i = 0; i < keys.Count; i++)
+                {
+                    DisposePaneWatcherNoLock(keys[i]);
+                }
+                _paneWatchers.Clear();
+                _paneWatchedPaths.Clear();
+                _paneDebounceTimers.Clear();
+            }
         }
 
         private void OnWebMessageReceived(object sender, CoreWebView2WebMessageReceivedEventArgs e)
@@ -228,6 +542,17 @@ namespace DualPaneFinder
                 if (action == "saveTabs")
                 {
                     SaveTabsFromPayload(payload);
+                    return;
+                }
+                if (action == "watchPanes")
+                {
+                    string leftPath = GetString(payload, "leftPath");
+                    string rightPath = GetString(payload, "rightPath");
+                    Task.Run(delegate()
+                    {
+                        UpdatePaneWatcher("left", leftPath);
+                        UpdatePaneWatcher("right", rightPath);
+                    });
                     return;
                 }
                 if (action == "cancelOperation" || action == "cancelJob")
@@ -491,6 +816,7 @@ namespace DualPaneFinder
                     { "quickFolders", _fileService.GetQuickFolders() },
                     { "networkPaths", _fileService.Settings.networkPaths },
                     { "synologyConnections", _synologyService.GetConnectionViewModels() },
+                    { "recycleBin", CaptureRecycleBinInfo() },
                     { "favoriteFolders", _fileService.Settings.favoriteFolders },
                     { "homePaths", _fileService.GetHomePaths() },
                     { "backupPaths", _fileService.GetBackupPaths() },
@@ -512,8 +838,29 @@ namespace DualPaneFinder
                     { "mountedIsos", _fileService.GetMountedIsos() },
                     { "quickFolders", _fileService.GetQuickFolders() },
                     { "networkPaths", _fileService.Settings.networkPaths },
-                    { "synologyConnections", _synologyService.GetConnectionViewModels() }
+                    { "synologyConnections", _synologyService.GetConnectionViewModels() },
+                    { "recycleBin", CaptureRecycleBinInfo() }
                 };
+            }
+
+            if (action == "getRecycleBinInfo")
+            {
+                return CaptureRecycleBinInfo();
+            }
+
+            if (action == "emptyRecycleBin")
+            {
+                Dictionary<string, object> res = _fileService.EmptyRecycleBin(IntPtr.Zero);
+                Dictionary<string, object> rb = res.ContainsKey("recycleBin")
+                    ? (res["recycleBin"] as Dictionary<string, object>)
+                    : CaptureRecycleBinInfo();
+                if (rb != null)
+                {
+                    _lastRbItemCount = Convert.ToInt64(rb["itemCount"]);
+                    _lastRbSizeBytes = Convert.ToInt64(rb["sizeBytes"]);
+                    PostEvent("recycleBinState", rb);
+                }
+                return res;
             }
 
             if (action == "removeSynologyConnection")
@@ -553,6 +900,7 @@ namespace DualPaneFinder
             if (action == "unmountIso")
             {
                 string target = GetString(payload, "target");
+                ReleaseWatchersForTarget(target);
                 MountedIsoEntry removed = _fileService.UnmountIso(target);
                 return new Dictionary<string, object>
                 {
@@ -858,7 +1206,9 @@ namespace DualPaneFinder
                     {
                         return _synologyService.DeleteItems(paths, token, reporter);
                     }
-                    return _fileService.DeleteItems(paths, recycleBin, token, reporter);
+                    OperationResult delRes = _fileService.DeleteItems(paths, recycleBin, token, reporter);
+                    PushRecycleBinStateAsync(true);
+                    return delRes;
                 }
                 finally
                 {
@@ -867,6 +1217,18 @@ namespace DualPaneFinder
             }
 
             throw new NotSupportedException("지원하지 않는 작업입니다: " + action);
+        }
+
+        private Dictionary<string, object> CaptureRecycleBinInfo()
+        {
+            Dictionary<string, object> info = _fileService.GetRecycleBinInfo();
+            try
+            {
+                _lastRbItemCount = Convert.ToInt64(info["itemCount"]);
+                _lastRbSizeBytes = Convert.ToInt64(info["sizeBytes"]);
+            }
+            catch { }
+            return info;
         }
 
         private CancellationToken BeginJob(string jobId)

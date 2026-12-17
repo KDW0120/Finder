@@ -74,9 +74,23 @@ namespace DualPaneFinder
             IntPtr hToken,
             out IntPtr pszPath);
 
+        public const string ThisPcPath = "thispc://";
+
         private static readonly Guid FOLDERID_Downloads = new Guid("374DE290-123F-4565-9164-39C4925E467B");
         private static readonly Guid FOLDERID_Desktop = new Guid("B4BFCC3A-DB2C-424C-B029-7FE99A87C641");
         private static readonly Guid FOLDERID_Documents = new Guid("FDD39AD0-238F-46AF-ADB4-6C85480369C7");
+        private static readonly Guid FOLDERID_Pictures = new Guid("33E28130-4E1E-4676-835A-98395C3BC3BB");
+        private static readonly Guid FOLDERID_Music = new Guid("4BD8D571-6D19-48D3-BE97-422220080E43");
+        private static readonly Guid FOLDERID_Videos = new Guid("18989B1D-99B5-455B-841C-AB7C74E4DDFC");
+
+        public static bool IsThisPcPath(string raw)
+        {
+            if (string.IsNullOrWhiteSpace(raw)) return false;
+            string s = raw.Trim();
+            return string.Equals(s, ThisPcPath, StringComparison.OrdinalIgnoreCase) ||
+                   string.Equals(s, "thispc:", StringComparison.OrdinalIgnoreCase) ||
+                   string.Equals(s, "내 PC", StringComparison.OrdinalIgnoreCase);
+        }
 
         private const uint MAX_PREFERRED_LENGTH = 0xFFFFFFFF;
         private const uint STYPE_DISKTREE = 0;
@@ -104,6 +118,24 @@ namespace DualPaneFinder
         [DllImport("user32.dll", SetLastError = true)]
         [return: MarshalAs(UnmanagedType.Bool)]
         private static extern bool DestroyIcon(IntPtr hIcon);
+
+        [StructLayout(LayoutKind.Sequential)]
+        private struct SHQUERYRBINFO
+        {
+            public int cbSize;
+            public long i64Size;
+            public long i64NumItems;
+        }
+
+        [DllImport("shell32.dll", CharSet = CharSet.Unicode)]
+        private static extern int SHQueryRecycleBin(string pszRootPath, ref SHQUERYRBINFO pSHQueryRBInfo);
+
+        [DllImport("shell32.dll", CharSet = CharSet.Unicode)]
+        private static extern int SHEmptyRecycleBin(IntPtr hwnd, string pszRootPath, uint dwFlags);
+
+        private const uint SHERB_NOCONFIRMATION = 0x00000001;
+        private const uint SHERB_NOPROGRESSUI = 0x00000002;
+        private const uint SHERB_NOSOUND = 0x00000004;
 
         private const uint SHGFI_ICON = 0x000000100;
         private const uint SHGFI_LARGEICON = 0x000000000;
@@ -182,6 +214,66 @@ namespace DualPaneFinder
             catch
             {
                 dataUrl = "";
+            }
+
+            lock (_iconLock)
+            {
+                if (_iconCache.Count > 2000)
+                {
+                    _iconCache.Clear();
+                }
+                _iconCache[cacheKey] = dataUrl;
+            }
+            return dataUrl;
+        }
+
+        public string GetExactPathIconDataUrl(string actualPath, bool fallbackIsDirectory)
+        {
+            if (string.IsNullOrWhiteSpace(actualPath))
+                return GetShellIconDataUrl("", fallbackIsDirectory, "");
+
+            string cacheKey = "EXACT:" + actualPath.ToLowerInvariant();
+            lock (_iconLock)
+            {
+                string cached;
+                if (_iconCache.TryGetValue(cacheKey, out cached))
+                {
+                    return cached;
+                }
+            }
+
+            string dataUrl = "";
+            SHFILEINFO shinfo = new SHFILEINFO();
+            uint flags = SHGFI_ICON | SHGFI_LARGEICON;
+            try
+            {
+                IntPtr res = SHGetFileInfo(actualPath, 0, ref shinfo, (uint)Marshal.SizeOf(typeof(SHFILEINFO)), flags);
+                if (res != IntPtr.Zero && shinfo.hIcon != IntPtr.Zero)
+                {
+                    try
+                    {
+                        using (Icon icon = Icon.FromHandle(shinfo.hIcon))
+                        using (Bitmap bmp = icon.ToBitmap())
+                        using (MemoryStream ms = new MemoryStream())
+                        {
+                            bmp.Save(ms, ImageFormat.Png);
+                            dataUrl = "data:image/png;base64," + Convert.ToBase64String(ms.ToArray());
+                        }
+                    }
+                    finally
+                    {
+                        DestroyIcon(shinfo.hIcon);
+                    }
+                }
+            }
+            catch
+            {
+                dataUrl = "";
+            }
+
+            if (string.IsNullOrEmpty(dataUrl))
+            {
+                dataUrl = GetShellIconDataUrl(actualPath, fallbackIsDirectory, "");
             }
 
             lock (_iconLock)
@@ -949,6 +1041,94 @@ namespace DualPaneFinder
             return fallback;
         }
 
+        private class OneDriveAccountInfo
+        {
+            public string Label;
+            public string FolderPath;
+            public string Email;
+        }
+
+        private static List<OneDriveAccountInfo> DetectOneDriveAccounts()
+        {
+            List<OneDriveAccountInfo> result = new List<OneDriveAccountInfo>();
+            HashSet<string> seenPaths = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+
+            try
+            {
+                using (RegistryKey accountsKey = Registry.CurrentUser.OpenSubKey(@"Software\Microsoft\OneDrive\Accounts"))
+                {
+                    if (accountsKey != null)
+                    {
+                        string[] subNames = accountsKey.GetSubKeyNames();
+                        Array.Sort(subNames, StringComparer.OrdinalIgnoreCase);
+                        for (int i = 0; i < subNames.Length; i++)
+                        {
+                            using (RegistryKey sub = accountsKey.OpenSubKey(subNames[i]))
+                            {
+                                if (sub == null) continue;
+                                string folder = sub.GetValue("UserFolder") as string;
+                                string email = sub.GetValue("UserEmail") as string;
+                                string displayName = sub.GetValue("DisplayName") as string;
+                                if (string.IsNullOrWhiteSpace(folder)) continue;
+
+                                string norm = folder.Trim().TrimEnd('\\');
+                                if (string.IsNullOrEmpty(norm) || !Directory.Exists(norm)) continue;
+                                if (seenPaths.Contains(norm)) continue;
+                                seenPaths.Add(norm);
+
+                                string baseLabel = Path.GetFileName(norm);
+                                if (string.IsNullOrWhiteSpace(baseLabel)) baseLabel = "OneDrive";
+                                if (!string.IsNullOrWhiteSpace(displayName) &&
+                                    baseLabel.Equals("OneDrive", StringComparison.OrdinalIgnoreCase) &&
+                                    !displayName.Equals("Personal", StringComparison.OrdinalIgnoreCase))
+                                {
+                                    baseLabel = "OneDrive - " + displayName.Trim();
+                                }
+
+                                string fullLabel = !string.IsNullOrWhiteSpace(email)
+                                    ? string.Format("{0} ({1})", baseLabel, email.Trim())
+                                    : baseLabel;
+
+                                result.Add(new OneDriveAccountInfo
+                                {
+                                    Label = fullLabel,
+                                    FolderPath = norm,
+                                    Email = email != null ? email.Trim() : ""
+                                });
+                            }
+                        }
+                    }
+                }
+            }
+            catch { }
+
+            // Fallback to OneDrive environment variables if registry yielded none
+            if (result.Count == 0)
+            {
+                string[] envVars = new string[] { "OneDrive", "OneDriveConsumer", "OneDriveCommercial" };
+                for (int i = 0; i < envVars.Length; i++)
+                {
+                    string envVal = Environment.GetEnvironmentVariable(envVars[i]);
+                    if (string.IsNullOrWhiteSpace(envVal)) continue;
+                    string norm = envVal.Trim().TrimEnd('\\');
+                    if (string.IsNullOrEmpty(norm) || !Directory.Exists(norm)) continue;
+                    if (seenPaths.Contains(norm)) continue;
+                    seenPaths.Add(norm);
+
+                    string baseLabel = Path.GetFileName(norm);
+                    if (string.IsNullOrWhiteSpace(baseLabel)) baseLabel = "OneDrive";
+                    result.Add(new OneDriveAccountInfo
+                    {
+                        Label = baseLabel,
+                        FolderPath = norm,
+                        Email = ""
+                    });
+                }
+            }
+
+            return result;
+        }
+
         private static void DetectOneDrive(string userProfile, out string oneDrivePath, out string accountEmail)
         {
             oneDrivePath = "";
@@ -1108,6 +1288,11 @@ namespace DualPaneFinder
 
         public DirectoryListingResult ListDirectory(string rawPath)
         {
+            if (IsThisPcPath(rawPath))
+            {
+                return ListThisPc();
+            }
+
             string target = NormalizePath(rawPath);
             if (string.IsNullOrEmpty(target))
                 throw new ArgumentException("유효한 경로가 아닙니다.");
@@ -1192,6 +1377,169 @@ namespace DualPaneFinder
                 catch { }
             }
 
+            return res;
+        }
+
+        public DirectoryListingResult ListThisPc()
+        {
+            DirectoryListingResult res = new DirectoryListingResult();
+            res.path = ThisPcPath;
+            res.root = ThisPcPath;
+
+            string userProfile = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
+
+            string desktop = Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory);
+            if (string.IsNullOrWhiteSpace(desktop))
+                desktop = GetKnownFolderPathSafe(FOLDERID_Desktop, Path.Combine(userProfile, "Desktop"));
+
+            string downloads = GetKnownFolderPathSafe(FOLDERID_Downloads, Path.Combine(userProfile, "Downloads"));
+
+            string documents = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments);
+            if (string.IsNullOrWhiteSpace(documents))
+                documents = GetKnownFolderPathSafe(FOLDERID_Documents, Path.Combine(userProfile, "Documents"));
+
+            string pictures = Environment.GetFolderPath(Environment.SpecialFolder.MyPictures);
+            if (string.IsNullOrWhiteSpace(pictures))
+                pictures = GetKnownFolderPathSafe(FOLDERID_Pictures, Path.Combine(userProfile, "Pictures"));
+
+            string music = Environment.GetFolderPath(Environment.SpecialFolder.MyMusic);
+            if (string.IsNullOrWhiteSpace(music))
+                music = GetKnownFolderPathSafe(FOLDERID_Music, Path.Combine(userProfile, "Music"));
+
+            string videos = Environment.GetFolderPath(Environment.SpecialFolder.MyVideos);
+            if (string.IsNullOrWhiteSpace(videos))
+                videos = GetKnownFolderPathSafe(FOLDERID_Videos, Path.Combine(userProfile, "Videos"));
+
+            string[,] specialFolders = new string[,]
+            {
+                { "바탕화면", desktop },
+                { "다운로드", downloads },
+                { "문서", documents },
+                { "사진", pictures },
+                { "음악", music },
+                { "동영상", videos }
+            };
+
+            int idx = 0;
+            for (int i = 0; i < specialFolders.GetLength(0); i++)
+            {
+                string label = specialFolders[i, 0];
+                string folderPath = specialFolders[i, 1];
+                if (string.IsNullOrWhiteSpace(folderPath) || !Directory.Exists(folderPath)) continue;
+
+                string dateStr = "";
+                try
+                {
+                    dateStr = new DirectoryInfo(folderPath).LastWriteTime.ToString("yyyy-MM-dd HH:mm");
+                }
+                catch { }
+
+                res.items.Add(new FileEntry
+                {
+                    id = "pc_f_" + (idx++),
+                    name = label,
+                    path = folderPath,
+                    type = "folder",
+                    ext = "special",
+                    sizeBytes = 0,
+                    date = dateStr,
+                    hidden = false,
+                    isEmpty = false,
+                    iconUrl = GetExactPathIconDataUrl(folderPath, true)
+                });
+            }
+
+            // Logged-in OneDrive accounts
+            List<OneDriveAccountInfo> oneDrives = DetectOneDriveAccounts();
+            for (int i = 0; i < oneDrives.Count; i++)
+            {
+                OneDriveAccountInfo od = oneDrives[i];
+                string dateStr = "";
+                try
+                {
+                    dateStr = new DirectoryInfo(od.FolderPath).LastWriteTime.ToString("yyyy-MM-dd HH:mm");
+                }
+                catch { }
+
+                res.items.Add(new FileEntry
+                {
+                    id = "pc_od_" + (idx++),
+                    name = od.Label,
+                    path = od.FolderPath,
+                    type = "folder",
+                    ext = "onedrive",
+                    sizeBytes = 0,
+                    date = dateStr,
+                    hidden = false,
+                    isEmpty = false,
+                    iconUrl = GetExactPathIconDataUrl(od.FolderPath, true)
+                });
+            }
+
+            int driveCount = 0;
+            DriveInfo[] drives = DriveInfo.GetDrives();
+            for (int i = 0; i < drives.Length; i++)
+            {
+                DriveInfo d = drives[i];
+                try
+                {
+                    if (!d.IsReady) continue;
+                    string letter = d.Name.TrimEnd('\\');
+                    string vol = d.VolumeLabel;
+                    string display;
+                    if (!string.IsNullOrWhiteSpace(vol))
+                    {
+                        display = string.Format("{0} ({1})", vol, letter);
+                    }
+                    else if (d.DriveType == DriveType.Fixed)
+                    {
+                        display = string.Format("로컬 디스크 ({0})", letter);
+                    }
+                    else if (d.DriveType == DriveType.Removable)
+                    {
+                        display = string.Format("이동식 디스크 ({0})", letter);
+                    }
+                    else if (d.DriveType == DriveType.Network)
+                    {
+                        display = string.Format("네트워크 드라이브 ({0})", letter);
+                    }
+                    else if (d.DriveType == DriveType.CDRom)
+                    {
+                        display = string.Format("광학 드라이브 ({0})", letter);
+                    }
+                    else
+                    {
+                        display = string.Format("드라이브 ({0})", letter);
+                    }
+
+                    long totalSize = 0;
+                    long freeSpace = 0;
+                    try { totalSize = Math.Max(0, d.TotalSize); } catch { }
+                    try { freeSpace = Math.Max(0, d.AvailableFreeSpace); } catch { }
+
+                    string spaceSummary = totalSize > 0
+                        ? string.Format("여유 {0} / {1}", FormatBytes((ulong)freeSpace), FormatBytes((ulong)totalSize))
+                        : "";
+
+                    res.items.Add(new FileEntry
+                    {
+                        id = "pc_d_" + (idx++),
+                        name = display,
+                        path = d.RootDirectory.FullName,
+                        type = "folder",
+                        ext = "drive",
+                        sizeBytes = totalSize,
+                        date = spaceSummary,
+                        hidden = false,
+                        isEmpty = false,
+                        iconUrl = GetExactPathIconDataUrl(d.RootDirectory.FullName, true)
+                    });
+                    driveCount++;
+                }
+                catch { }
+            }
+
+            res.freeSpace = string.Format("드라이브 {0}개", driveCount);
             return res;
         }
 
@@ -1293,6 +1641,7 @@ namespace DualPaneFinder
         private static string NormalizePath(string raw)
         {
             if (string.IsNullOrWhiteSpace(raw)) return "";
+            if (IsThisPcPath(raw)) return ThisPcPath;
             if (SynologyService.IsSynologyPath(raw))
             {
                 string qcid, remote;
@@ -1343,6 +1692,8 @@ namespace DualPaneFinder
 
         public void CreateFolder(string parentPath, string name)
         {
+            if (IsThisPcPath(parentPath))
+                throw new InvalidOperationException("내 PC 화면에서는 새 폴더를 만들 수 없습니다. 드라이브나 폴더 안으로 이동하세요.");
             if (string.IsNullOrWhiteSpace(name))
                 throw new ArgumentException("폴더 이름을 입력하세요.");
             if (name.IndexOfAny(Path.GetInvalidFileNameChars()) >= 0)
@@ -1355,6 +1706,8 @@ namespace DualPaneFinder
 
         public void CreateFile(string parentPath, string name)
         {
+            if (IsThisPcPath(parentPath))
+                throw new InvalidOperationException("내 PC 화면에서는 새 파일을 만들 수 없습니다. 드라이브나 폴더 안으로 이동하세요.");
             if (string.IsNullOrWhiteSpace(name))
                 throw new ArgumentException("파일 이름을 입력하세요.");
             if (name.IndexOfAny(Path.GetInvalidFileNameChars()) >= 0)
@@ -3053,6 +3406,64 @@ namespace DualPaneFinder
                 done = true,
                 cancelled = result.cancelled
             });
+        }
+
+        public Dictionary<string, object> GetRecycleBinInfo()
+        {
+            long itemCount = 0;
+            long sizeBytes = 0;
+            try
+            {
+                SHQUERYRBINFO info = new SHQUERYRBINFO();
+                info.cbSize = Marshal.SizeOf(typeof(SHQUERYRBINFO));
+                int hr = SHQueryRecycleBin(null, ref info);
+                if (hr == 0)
+                {
+                    itemCount = info.i64NumItems > 0 ? info.i64NumItems : 0;
+                    sizeBytes = info.i64Size > 0 ? info.i64Size : 0;
+                }
+            }
+            catch { }
+
+            return new Dictionary<string, object>
+            {
+                { "itemCount", itemCount },
+                { "sizeBytes", sizeBytes },
+                { "hasItems", itemCount > 0 || sizeBytes > 0 }
+            };
+        }
+
+        public Dictionary<string, object> EmptyRecycleBin(IntPtr ownerHwnd)
+        {
+            Dictionary<string, object> before = GetRecycleBinInfo();
+            bool hadItems = before.ContainsKey("hasItems") && Convert.ToBoolean(before["hasItems"]);
+            if (!hadItems)
+            {
+                return new Dictionary<string, object>
+                {
+                    { "emptied", false },
+                    { "alreadyEmpty", true },
+                    { "recycleBin", before }
+                };
+            }
+
+            uint flags = SHERB_NOCONFIRMATION | SHERB_NOPROGRESSUI | SHERB_NOSOUND;
+            int hr = SHEmptyRecycleBin(ownerHwnd, null, flags);
+            // S_OK (0) or E_UNEXPECTED (0x8000FFFF when already empty)
+            if (hr != 0 && hr != unchecked((int)0x8000FFFF))
+            {
+                Marshal.ThrowExceptionForHR(hr);
+            }
+
+            Dictionary<string, object> after = GetRecycleBinInfo();
+            return new Dictionary<string, object>
+            {
+                { "emptied", true },
+                { "alreadyEmpty", false },
+                { "previousCount", before["itemCount"] },
+                { "previousBytes", before["sizeBytes"] },
+                { "recycleBin", after }
+            };
         }
 
         public OperationResult DeleteItems(

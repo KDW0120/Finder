@@ -2946,13 +2946,6 @@
               <span>백업 설정</span>
             </button>
 
-            <!-- Synology QuickConnect NAS -->
-            <button id="btn-synology-nas" type="button" class="btn btn-secondary" title="Synology QuickConnect / Secure SignIn 연결 및 관리">
-              <span class="icon color-primary" style="width:17px;height:17px;" data-icon="cloud"></span>
-              <span>시놀로지 NAS</span>
-              <span id="syno-toolbar-dot" class="syno-status-dot" hidden aria-hidden="true"></span>
-            </button>
-
             <!-- Destructive Delete Actions -->
             <button id="btn-delete-empty" type="button" class="btn btn-destructive-outline" title="현재 활성 패널의 빈 폴더 일괄 삭제" disabled>
               <span class="icon" style="width:17px;height:17px;" data-icon="folder_delete"></span>
@@ -2961,6 +2954,10 @@
             <button id="btn-delete" type="button" class="btn btn-destructive" disabled>
               <span class="icon" style="width:17px;height:17px;" data-icon="delete"></span>
               <span>선택 삭제</span>
+            </button>
+            <button id="btn-empty-recycle" type="button" class="btn btn-destructive-outline" title="휴지통이 비어 있습니다" disabled>
+              <span class="icon" style="width:17px;height:17px;" data-icon="delete_forever"></span>
+              <span>휴지통 비우기</span>
             </button>
           </div>
         </div>
@@ -3316,10 +3313,10 @@
 
       <div class="delete-warning-box">
         <span class="icon" style="width:16px;height:16px;margin-top:2px;" data-icon="warning"></span>
-        <span>삭제한 항목은 휴지통으로 이동하며, 네트워크 경로의 파일은 즉시 영구 삭제될 수 있습니다.</span>
+        <span id="delete-warning-text">삭제한 항목은 휴지통으로 이동하며, 네트워크 경로의 파일은 즉시 영구 삭제될 수 있습니다.</span>
       </div>
 
-      <label class="delete-recycle-row">
+      <label id="delete-recycle-row" class="delete-recycle-row">
         <input id="chk-recycle" type="checkbox" checked>
         <span>로컬 파일은 휴지통으로 이동 (체크 해제 시 영구 삭제)</span>
       </label>
@@ -3790,10 +3787,13 @@
           } else if (msg.type === 'synologyState') {
             if (msg.data && Array.isArray(msg.data.synologyConnections)) {
               state.synologyConnections = msg.data.synologyConnections;
-              updateSynologyToolbarBadge();
               renderSavedSynologyList();
               renderDriveSelectors();
             }
+          } else if (msg.type === 'recycleBinState') {
+            applyRecycleBinState(msg.data);
+          } else if (msg.type === 'directoryChanged') {
+            handleDirectoryChangedEvent(msg.data);
           }
         });
       }
@@ -3847,6 +3847,7 @@
         quickFolders: [],
         networkPaths: [],
         synologyConnections: [],
+        recycleBin: { itemCount: 0, sizeBytes: 0, hasItems: false },
         favoriteFolders: [],
         homePaths: { left: '', right: '' },
         backupPaths: [],
@@ -3883,6 +3884,14 @@
         });
       }
 
+      const THIS_PC_PATH = 'thispc://';
+
+      function isThisPcPath(p) {
+        if (typeof p !== 'string') return false;
+        const t = p.trim().toLowerCase();
+        return t === THIS_PC_PATH || t === 'thispc:' || t === '내 pc';
+      }
+
       function isSynologyPath(p) {
         return typeof p === 'string' && p.trim().toLowerCase().startsWith('syno://');
       }
@@ -3914,12 +3923,28 @@
         return null;
       }
 
-      function updateSynologyToolbarBadge() {
-        const dot = document.getElementById('syno-toolbar-dot');
-        if (!dot) return;
-        const anyConnected = (state.synologyConnections || []).some(function (c) { return !!c.connected; });
-        dot.hidden = !anyConnected;
-        dot.classList.toggle('online', anyConnected);
+      function applyRecycleBinState(info) {
+        if (!info || typeof info !== 'object') {
+          state.recycleBin = { itemCount: 0, sizeBytes: 0, hasItems: false };
+        } else {
+          const itemCount = Math.max(0, Number(info.itemCount) || 0);
+          const sizeBytes = Math.max(0, Number(info.sizeBytes) || 0);
+          const hasItems = !!info.hasItems || itemCount > 0 || sizeBytes > 0;
+          state.recycleBin = { itemCount: itemCount, sizeBytes: sizeBytes, hasItems: hasItems };
+        }
+        updateRecycleBinButton();
+      }
+
+      function updateRecycleBinButton() {
+        const btn = document.getElementById('btn-empty-recycle');
+        if (!btn) return;
+        const rb = state.recycleBin || { itemCount: 0, sizeBytes: 0, hasItems: false };
+        btn.disabled = !rb.hasItems;
+        if (rb.hasItems) {
+          btn.title = '휴지통 비우기 · ' + rb.itemCount + '개 항목 (' + formatBytes(rb.sizeBytes) + ')';
+        } else {
+          btn.title = '휴지통이 비어 있습니다';
+        }
       }
 
       function getPaneShortLabel(pane) {
@@ -3927,6 +3952,9 @@
           return pane.segments[pane.segments.length - 1].name;
         }
         const raw = (pane.currentPath || pane.root || '');
+        if (isThisPcPath(raw)) {
+          return '내 PC';
+        }
         if (isSynologyPath(raw)) {
           const parsed = parseSynologyPath(raw);
           if (parsed) {
@@ -3947,6 +3975,49 @@
 
       function getTabLabel(tab) {
         return getPaneShortLabel(tab.panes.left) + ' ↔ ' + getPaneShortLabel(tab.panes.right);
+      }
+
+      const pendingWatcherRefresh = { left: false, right: false };
+
+      function syncPaneWatchers() {
+        const tab = getActiveTab();
+        if (!tab) return;
+        notifyHost('watchPanes', {
+          leftPath: (tab.panes.left && tab.panes.left.currentPath) || '',
+          rightPath: (tab.panes.right && tab.panes.right.currentPath) || ''
+        });
+      }
+
+      function handleDirectoryChangedEvent(data) {
+        if (!data || !data.pane) return;
+        const paneKey = data.pane === 'right' ? 'right' : 'left';
+        const activeTab = getActiveTab();
+        if (!activeTab || !activeTab.loaded) return;
+        const pane = activeTab.panes[paneKey];
+        if (!pane || !pane.currentPath) return;
+
+        if (data.path && normalizePathKey(pane.currentPath) !== normalizePathKey(data.path)) {
+          return;
+        }
+        if (typeof dragState !== 'undefined' && dragState.active) {
+          pendingWatcherRefresh[paneKey] = true;
+          return;
+        }
+        loadDirectory(paneKey, pane.currentPath, true, activeTab, true, { preserveState: true });
+      }
+
+      function flushPendingWatcherRefreshes() {
+        const activeTab = getActiveTab();
+        if (!activeTab || !activeTab.loaded) return;
+        ['left', 'right'].forEach(function (k) {
+          if (pendingWatcherRefresh[k]) {
+            pendingWatcherRefresh[k] = false;
+            const pane = activeTab.panes[k];
+            if (pane && pane.currentPath) {
+              loadDirectory(k, pane.currentPath, true, activeTab, true, { preserveState: true });
+            }
+          }
+        });
       }
 
       function persistTabs() {
@@ -4027,6 +4098,7 @@
         syncPaneInputs();
         renderAll();
         persistTabs();
+        syncPaneWatchers();
         if (!target.loaded) {
           target.loaded = true;
           await Promise.all([
@@ -4480,6 +4552,14 @@
 
       function findMatchedDriveTarget(pane) {
         const curRaw = pane.currentPath || '';
+        if (isThisPcPath(curRaw)) {
+          return {
+            path: THIS_PC_PATH,
+            label: '내 PC',
+            icon: 'desktop_windows',
+            iconCls: 'color-primary'
+          };
+        }
         if (isSynologyPath(curRaw)) {
           const parsed = parseSynologyPath(curRaw);
           if (parsed) {
@@ -4586,7 +4666,6 @@
           });
           if (res && Array.isArray(res.synologyConnections)) {
             state.synologyConnections = res.synologyConnections;
-            updateSynologyToolbarBadge();
             renderSavedSynologyList();
             renderDriveSelectors();
           }
@@ -4610,7 +4689,6 @@
         try {
           const res = await callHost('disconnectSynology', { quickConnectId: conn.quickConnectId });
           state.synologyConnections = res.synologyConnections || [];
-          updateSynologyToolbarBadge();
           renderSavedSynologyList();
           renderDriveSelectors();
           if (openDriveDropdownPane) renderDrivePopover(openDriveDropdownPane);
@@ -4624,7 +4702,6 @@
         try {
           const res = await callHost('removeSynologyConnection', { quickConnectId: conn.quickConnectId });
           state.synologyConnections = res.synologyConnections || [];
-          updateSynologyToolbarBadge();
           const prefix = ('syno://' + conn.quickConnectId + '/').toLowerCase();
           const reloadTasks = [];
           tabs.forEach(function (tab) {
@@ -4781,6 +4858,37 @@
         const matched = findMatchedDriveTarget(pane);
         menu.innerHTML = '';
 
+        // Top Item: This PC (내 PC)
+        const isThisPcSelected = isThisPcPath(pane.currentPath || matched.path);
+        const thisPcBtn = document.createElement('button');
+        thisPcBtn.type = 'button';
+        thisPcBtn.setAttribute('role', 'option');
+        thisPcBtn.setAttribute('aria-selected', isThisPcSelected ? 'true' : 'false');
+        thisPcBtn.className = 'drive-opt' + (isThisPcSelected ? ' selected' : '');
+
+        const thisPcLeft = document.createElement('span');
+        thisPcLeft.className = 'drive-opt-left';
+        thisPcLeft.innerHTML = '<span class="icon color-primary" style="width:16px;height:16px;">' + svg('desktop_windows') + '</span><span class="drive-opt-label">내 PC</span>';
+
+        const thisPcRight = document.createElement('span');
+        thisPcRight.className = 'drive-opt-right';
+        thisPcRight.innerHTML = '<span class="drive-opt-space">폴더 및 드라이브</span>' +
+          (isThisPcSelected ? '<span class="icon color-primary" style="width:16px;height:16px;">' + svg('check') + '</span>' : '');
+
+        thisPcBtn.appendChild(thisPcLeft);
+        thisPcBtn.appendChild(thisPcRight);
+        thisPcBtn.addEventListener('click', function (e) {
+          e.stopPropagation();
+          closeDriveMenus();
+          state.activePane = paneKey;
+          loadDirectory(paneKey, THIS_PC_PATH);
+        });
+        menu.appendChild(thisPcBtn);
+
+        const sepTop = document.createElement('div');
+        sepTop.className = 'drive-popover-sep';
+        menu.appendChild(sepTop);
+
         // Section 1: Local & External Drives (exclude drives shown in Mounted ISO section)
         const mountedLetters = new Set((state.mountedIsos || []).map(function (m) {
           return (m.letter || '').toUpperCase();
@@ -4896,51 +5004,7 @@
         sep1.className = 'drive-popover-sep';
         menu.appendChild(sep1);
 
-        // Section 2: Quick Access Folders & Cloud
-        if (state.quickFolders && state.quickFolders.length > 0) {
-          const secQf = document.createElement('div');
-          secQf.className = 'drive-popover-section';
-          secQf.textContent = '빠른 폴더 및 클라우드';
-          menu.appendChild(secQf);
-
-          const curKey = normalizePathKey(pane.currentPath);
-          state.quickFolders.forEach(function (qf) {
-            const vis = getQuickFolderVisual(qf.key);
-            const isSelected = qf.available && curKey && normalizePathKey(qf.path) === curKey;
-            const btn = document.createElement('button');
-            btn.type = 'button';
-            btn.setAttribute('role', 'option');
-            btn.setAttribute('aria-selected', isSelected ? 'true' : 'false');
-            btn.className = 'drive-opt dropdown-quick-folder' + (isSelected ? ' selected' : '');
-            btn.disabled = !qf.available;
-            if (qf.tooltip) btn.title = qf.tooltip;
-
-            const left = document.createElement('span');
-            left.className = 'drive-opt-left';
-            left.innerHTML = '<span class="icon ' + vis.colorCls + '" style="width:16px;height:16px;">' + svg(vis.icon) + '</span><span class="drive-opt-label body-label"></span>';
-            left.querySelector('.drive-opt-label').textContent = qf.label;
-
-            const right = document.createElement('span');
-            right.className = 'drive-opt-right';
-            right.innerHTML = '<span class="drive-opt-space"></span>' +
-              (isSelected ? '<span class="icon color-primary" style="width:16px;height:16px;">' + svg('check') + '</span>' : '');
-            right.querySelector('.drive-opt-space').textContent = qf.subLabel || qf.key;
-
-            btn.appendChild(left);
-            btn.appendChild(right);
-            btn.addEventListener('click', function (e) {
-              e.stopPropagation();
-              navigateToQuickFolder(paneKey, qf);
-            });
-            menu.appendChild(btn);
-          });
-
-          const sepQf = document.createElement('div');
-          sepQf.className = 'drive-popover-sep';
-          menu.appendChild(sepQf);
-        }
-
-        // Section 3: Favorite Folders
+        // Section 2: Favorite Folders
         const favs = state.favoriteFolders || [];
         const secFav = document.createElement('div');
         secFav.className = 'drive-popover-section-row';
@@ -5190,6 +5254,7 @@
 
         const isUnc = (pane.root || '').startsWith('\\\\');
         const isSyno = isSynologyPath(pane.root || pane.currentPath);
+        const isPc = isThisPcPath(pane.root || pane.currentPath);
         const mountedIsoRoot = findMountedIsoByPath(pane.currentPath || pane.root);
         const rootLi = document.createElement('li');
         rootLi.className = 'breadcrumb-item';
@@ -5197,17 +5262,19 @@
         const rootBtn = document.createElement('button');
         rootBtn.type = 'button';
         rootBtn.className = 'crumb-btn root';
-        if (pane.root) {
+        if (pane.root && !isPc) {
           rootBtn.dataset.dropPath = pane.root;
           rootBtn.dataset.dropLabel = pane.root;
           rootBtn.dataset.dropPane = paneKey;
         }
-        const rootIconName = isSyno ? 'cloud' : (isUnc ? 'lan' : (mountedIsoRoot ? 'album' : 'hard_drive'));
+        const rootIconName = isPc ? 'desktop_windows' : (isSyno ? 'cloud' : (isUnc ? 'lan' : (mountedIsoRoot ? 'album' : 'hard_drive')));
         rootBtn.innerHTML =
           '<span class="icon color-primary" style="width:15px;height:15px;">' + svg(rootIconName) + '</span>' +
           '<span></span>';
         let rootLabelText = pane.root || '';
-        if (isSyno) {
+        if (isPc) {
+          rootLabelText = '내 PC';
+        } else if (isSyno) {
           const sp = parseSynologyPath(pane.root || pane.currentPath);
           if (sp) {
             const sc = findSynologyConnection(sp.quickConnectId);
@@ -5307,6 +5374,21 @@
           if (!state.showHiddenFiles && item.hidden) return false;
           return !query || item.name.toLowerCase().includes(query);
         });
+        if (isThisPcPath(pane.currentPath)) {
+          if (pane.sortBy === 'name' && pane.sortAsc) {
+            return list;
+          }
+          list.sort(function (a, b) {
+            const rank = function (ext) { return ext === 'special' ? 0 : (ext === 'onedrive' ? 1 : 2); };
+            if (rank(a.ext) !== rank(b.ext)) return rank(a.ext) - rank(b.ext);
+            let cmp = 0;
+            if (pane.sortBy === 'name') cmp = a.name.localeCompare(b.name, 'ko', { numeric: true });
+            else if (pane.sortBy === 'size') cmp = (a.sizeBytes || 0) - (b.sizeBytes || 0);
+            else if (pane.sortBy === 'date') cmp = (a.date || '').localeCompare(b.date || '');
+            return pane.sortAsc ? cmp : -cmp;
+          });
+          return list;
+        }
         list.sort(function (a, b) {
           if (a.type !== b.type) return a.type === 'folder' ? -1 : 1;
           let cmp = 0;
@@ -5476,7 +5558,13 @@
               tdSize.className = 'col-size';
               const sizeSpan = document.createElement('span');
               sizeSpan.className = 'row-mono tabular-nums';
-              sizeSpan.textContent = item.type === 'folder' ? (item.isEmpty ? '빈 폴더' : '폴더') : formatBytes(item.sizeBytes);
+              if (isThisPcPath(pane.currentPath)) {
+                sizeSpan.textContent = item.ext === 'drive'
+                  ? (item.sizeBytes > 0 ? formatBytes(item.sizeBytes) : '드라이브')
+                  : (item.ext === 'onedrive' ? 'OneDrive' : '특수 폴더');
+              } else {
+                sizeSpan.textContent = item.type === 'folder' ? (item.isEmpty ? '빈 폴더' : '폴더') : formatBytes(item.sizeBytes);
+              }
               tdSize.appendChild(sizeSpan);
 
               const tdDate = document.createElement('td');
@@ -5628,9 +5716,12 @@
           summaryEl.textContent = paneLabel + ' 활성 · 선택된 항목 없음';
         }
 
-        const canTransfer = !!state.panes.left.currentPath && !!state.panes.right.currentPath;
+        const leftIsThisPc = isThisPcPath(state.panes.left.currentPath);
+        const rightIsThisPc = isThisPcPath(state.panes.right.currentPath);
+        const activeIsThisPc = state.activePane === 'left' ? leftIsThisPc : rightIsThisPc;
+        const canTransfer = !!state.panes.left.currentPath && !!state.panes.right.currentPath && !leftIsThisPc && !rightIsThisPc;
         const activePaneItems = state.panes[state.activePane].items;
-        const emptyFolders = activePaneItems.filter(function (i) {
+        const emptyFolders = activeIsThisPc ? [] : activePaneItems.filter(function (i) {
           return i.type === 'folder' && i.isEmpty && (state.showHiddenFiles || !i.hidden);
         });
         document.getElementById('btn-copy-lr').disabled = !canTransfer || leftSel.length === 0;
@@ -5638,7 +5729,11 @@
         document.getElementById('btn-copy-rl').disabled = !canTransfer || rightSel.length === 0;
         document.getElementById('btn-move-rl').disabled = !canTransfer || rightSel.length === 0;
         document.getElementById('btn-delete-empty').disabled = emptyFolders.length === 0;
-        document.getElementById('btn-delete').disabled = activeSel.length === 0;
+        document.getElementById('btn-delete').disabled = activeIsThisPc || activeSel.length === 0;
+        const nfLeft = document.getElementById('newfolder-left');
+        const nfRight = document.getElementById('newfolder-right');
+        if (nfLeft) nfLeft.disabled = leftIsThisPc;
+        if (nfRight) nfRight.disabled = rightIsThisPc;
       }
 
       function renderAll() {
@@ -5708,6 +5803,7 @@
             if (scrollEl) {
               scrollEl.scrollTop = preserveState ? prevScrollTop : 0;
             }
+            syncPaneWatchers();
           } else {
             renderTabs();
           }
@@ -5745,7 +5841,9 @@
           state.networkPaths = drvData.networkPaths || [];
           if (Array.isArray(drvData.synologyConnections)) {
             state.synologyConnections = drvData.synologyConnections;
-            updateSynologyToolbarBadge();
+          }
+          if (drvData.recycleBin) {
+            applyRecycleBinState(drvData.recycleBin);
           }
         } catch (_) {}
         const tasks = [];
@@ -6179,6 +6277,7 @@
       // Copy / Move Operations (Concurrent Multi-Tasking)
       function normalizePathKey(p) {
         if (!p) return '';
+        if (isThisPcPath(p)) return THIS_PC_PATH;
         if (isSynologyPath(p)) {
           const parsed = parseSynologyPath(p);
           if (!parsed) return String(p).trim().toLowerCase();
@@ -6190,6 +6289,7 @@
       }
 
       function getParentPathKey(p) {
+        if (isThisPcPath(p)) return '';
         if (isSynologyPath(p)) {
           const parsed = parseSynologyPath(p);
           if (!parsed || parsed.remotePath === '/') return '';
@@ -6226,7 +6326,7 @@
 
       function isValidDropTarget(dragItems, destPath) {
         if (!dragItems || dragItems.length === 0 || !destPath) return false;
-        if (isUncServerRoot(destPath) || isSynologyRoot(destPath)) return false;
+        if (isUncServerRoot(destPath) || isSynologyRoot(destPath) || isThisPcPath(destPath)) return false;
         const destKey = normalizePathKey(destPath);
         if (!destKey) return false;
 
@@ -6835,6 +6935,7 @@
             dragState.suppressTimer = null;
           }, 150);
         }
+        flushPendingWatcherRefreshes();
       }
 
       function cancelDrag() {
@@ -6940,8 +7041,17 @@
           chkRecycle.disabled = noRecycle;
           chkRecycle.checked = !noRecycle;
         }
+        const recycleRow = document.getElementById('delete-recycle-row');
+        if (recycleRow) recycleRow.hidden = false;
+        const warnText = document.getElementById('delete-warning-text');
+        if (warnText) {
+          warnText.textContent = isSyno
+            ? '시놀로지 NAS의 항목은 DSM 휴지통 설정에 따라 이동되거나 즉시 삭제됩니다.'
+            : '삭제한 항목은 휴지통으로 이동하며, 네트워크 경로의 파일은 즉시 영구 삭제될 수 있습니다.';
+        }
 
         const previewBox = document.getElementById('delete-preview-box');
+        previewBox.hidden = false;
         previewBox.innerHTML = '';
         const maxShow = 25;
         targets.slice(0, maxShow).forEach(function (item) {
@@ -6994,8 +7104,73 @@
         showDeleteConfirmModal('empty', emptyFolders);
       }
 
+      async function openEmptyRecycleBinConfirm() {
+        try {
+          const fresh = await callHost('getRecycleBinInfo', {});
+          applyRecycleBinState(fresh);
+        } catch (_) {}
+
+        const rb = state.recycleBin || { itemCount: 0, sizeBytes: 0, hasItems: false };
+        if (!rb.hasItems) {
+          setStatus('휴지통이 이미 비어 있습니다.', 'warn');
+          return;
+        }
+
+        pendingDeleteMode = 'recycleBin';
+        pendingDeleteTargets = [];
+
+        document.getElementById('delete-modal-title').textContent = '휴지통 비우기';
+        document.getElementById('delete-modal-subtitle').textContent =
+          'Windows 휴지통 · 총 ' + rb.itemCount + '개 항목 (' + formatBytes(rb.sizeBytes) + ')';
+        document.getElementById('delete-modal-prompt').textContent =
+          '휴지통에 있는 ' + rb.itemCount + '개 항목 (' + formatBytes(rb.sizeBytes) + ')을 영구적으로 비우시겠습니까?';
+        document.getElementById('btn-delete-confirm-label').textContent = '휴지통 비우기';
+
+        const previewBox = document.getElementById('delete-preview-box');
+        if (previewBox) {
+          previewBox.innerHTML = '';
+          previewBox.hidden = true;
+        }
+        const recycleRow = document.getElementById('delete-recycle-row');
+        if (recycleRow) recycleRow.hidden = true;
+        const warnText = document.getElementById('delete-warning-text');
+        if (warnText) {
+          warnText.textContent = '비운 항목은 복구할 수 없으며, 모든 로컬 드라이브의 휴지통이 함께 비워집니다.';
+        }
+
+        document.getElementById('delete-confirm-modal').hidden = false;
+      }
+
       async function confirmDelete() {
         const mode = pendingDeleteMode;
+        if (mode === 'recycleBin') {
+          closeDeleteConfirmModal();
+          const btn = document.getElementById('btn-empty-recycle');
+          if (btn) btn.disabled = true;
+          try {
+            setStatus('휴지통을 비우는 중입니다...');
+            const res = await callHost('emptyRecycleBin', {});
+            if (res && res.recycleBin) {
+              applyRecycleBinState(res.recycleBin);
+            } else {
+              applyRecycleBinState({ itemCount: 0, sizeBytes: 0, hasItems: false });
+            }
+            if (res && res.alreadyEmpty) {
+              setStatus('휴지통이 이미 비어 있습니다.', 'warn');
+            } else {
+              const prevCount = Number(res && res.previousCount) || 0;
+              const prevBytes = Number(res && res.previousBytes) || 0;
+              setStatus('휴지통을 비웠습니다 (' + prevCount + '개 항목 · ' + formatBytes(prevBytes) + ' 확보).');
+            }
+          } catch (err) {
+            setStatus('휴지통 비우기 실패: ' + err.message, 'error');
+            try {
+              const fresh = await callHost('getRecycleBinInfo', {});
+              applyRecycleBinState(fresh);
+            } catch (_) {}
+          }
+          return;
+        }
         const targets = pendingDeleteTargets.length > 0
           ? pendingDeleteTargets.slice()
           : state.panes[state.activePane].items.filter(function (i) { return i.selected; });
@@ -7530,7 +7705,51 @@
         const dirLabel = paneKey === 'left' ? '오른쪽으로' : '왼쪽으로';
 
         const entries = [];
-        if (item) {
+        const curPane = state.panes[paneKey];
+        const inThisPc = isThisPcPath(curPane && curPane.currentPath);
+        if (item && inThisPc) {
+          entries.push({
+            icon: 'folder_open',
+            label: '열기',
+            kbd: 'Enter',
+            onClick: function () { loadDirectory(paneKey, item.path); }
+          });
+          const isFavPc = isFolderFavorited(item.path);
+          entries.push({
+            icon: isFavPc ? 'star_half' : 'star',
+            iconCls: 'color-secondary',
+            label: isFavPc ? '즐겨찾기에서 제거' : '즐겨찾기에 추가',
+            onClick: function () { toggleFavoriteFolder(item); }
+          });
+          entries.push({
+            icon: 'open_in_new',
+            label: 'Windows 탐색기에서 보기',
+            onClick: function () { callHost('openItem', { path: item.path }); }
+          });
+          entries.push({
+            icon: 'copy',
+            label: '전체 경로 복사',
+            onClick: function () {
+              callHost('copyText', { text: item.path }).then(function () {
+                setStatus('경로를 클립보드에 복사했습니다: ' + item.path);
+              });
+            }
+          });
+          entries.push({ sep: true });
+          entries.push({
+            icon: 'info',
+            label: '속성',
+            kbd: 'Alt+Enter',
+            onClick: function () { openPropertiesModal(paneKey, item); }
+          });
+        } else if (!item && inThisPc) {
+          entries.push({
+            icon: 'refresh',
+            label: '새로고침',
+            kbd: 'F5',
+            onClick: function () { refreshBoth(false); }
+          });
+        } else if (item) {
           entries.push({
             icon: item.type === 'folder' ? 'folder_open' : 'open_in_new',
             label: '열기',
@@ -8014,6 +8233,10 @@
 
         document.getElementById('btn-delete-empty').addEventListener('click', openDeleteEmptyConfirm);
         document.getElementById('btn-delete').addEventListener('click', openDeleteConfirm);
+        const emptyRecycleBtn = document.getElementById('btn-empty-recycle');
+        if (emptyRecycleBtn) {
+          emptyRecycleBtn.addEventListener('click', openEmptyRecycleBinConfirm);
+        }
         document.getElementById('btn-delete-cancel').addEventListener('click', closeDeleteConfirmModal);
         document.getElementById('btn-delete-modal-close').addEventListener('click', closeDeleteConfirmModal);
         document.getElementById('btn-delete-confirm').addEventListener('click', confirmDelete);
@@ -8106,13 +8329,7 @@
           }
         });
 
-        // Synology QuickConnect modal & toolbar trigger
-        const synoToolbarBtn = document.getElementById('btn-synology-nas');
-        if (synoToolbarBtn) {
-          synoToolbarBtn.addEventListener('click', function () {
-            openSynologyModal(state.activePane, true);
-          });
-        }
+        // Synology QuickConnect modal
         document.getElementById('synology-modal-close').addEventListener('click', closeSynologyModal);
         document.getElementById('synology-modal-cancel').addEventListener('click', closeSynologyModal);
         document.getElementById('synology-modal-form').addEventListener('submit', async function (e) {
@@ -8397,7 +8614,7 @@
           state.quickFolders = boot.quickFolders || [];
           state.networkPaths = boot.networkPaths || [];
           state.synologyConnections = boot.synologyConnections || [];
-          updateSynologyToolbarBadge();
+          applyRecycleBinState(boot.recycleBin);
           state.favoriteFolders = boot.favoriteFolders || [];
           defaultLeftPath = boot.defaultLeftPath || '';
           defaultRightPath = boot.defaultRightPath || '';
