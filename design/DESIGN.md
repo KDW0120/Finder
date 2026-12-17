@@ -83,7 +83,7 @@ colors:
     surface-container-high: "#282B29"
     surface-container-highest: "#333534"
     on-surface: "#E2E3E0"
-    surface-variant: "#3F493F"
+    surface-variant: "#253828"
     on-surface-variant: "#BECABC"
     outline: "#889487"
     outline-variant: "#3F493F"
@@ -180,7 +180,7 @@ typography:
 
 ## Layout & Spacing
 
-The application uses a **Fluid Desktop Grid** (`100%` viewport width, minimum `1280px` target) built on a `4px` base step. The top command bar spans full width above two equal `50% / 50%` split panes (`grid-cols-2`), with generous `16px` outer gutters and `44px` airy row heights inside each file list. No folder tree sidebar is used; navigation happens strictly through each pane's drive selector, up-level button, and clickable breadcrumb bar.
+The application uses a **Fluid Desktop Grid** (`100%` viewport width, minimum `1280px` target) built on a `4px` base step. The top command bar spans full width above two equal `50% / 50%` split panes (`grid-cols-2`), with generous `16px` outer gutters and `32px` compact row heights inside each file list. No folder tree sidebar is used; navigation happens strictly through each pane's drive selector, home/back/up-level buttons, and clickable breadcrumb bar.
 
 ```yaml
 spacing:

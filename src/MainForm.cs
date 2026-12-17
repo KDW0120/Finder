@@ -641,6 +641,11 @@ namespace DualPaneFinder
                 return new Dictionary<string, object> { { "ok", true } };
             }
 
+            if (action == "getItemProperties")
+            {
+                return _fileService.GetItemProperties(GetString(payload, "path"));
+            }
+
             if (action == "checkConflicts")
             {
                 List<string> sources = GetStringList(payload, "sources");

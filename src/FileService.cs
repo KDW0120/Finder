@@ -1386,6 +1386,136 @@ namespace DualPaneFinder
             Process.Start(psi);
         }
 
+        public Dictionary<string, object> GetItemProperties(string path)
+        {
+            if (string.IsNullOrWhiteSpace(path))
+                throw new ArgumentException("경로가 비어 있습니다.");
+
+            string norm = NormalizePath(path);
+            bool isFolder = Directory.Exists(norm);
+            bool isFile = !isFolder && File.Exists(norm);
+
+            if (!isFolder && !isFile)
+                throw new FileNotFoundException("항목을 찾을 수 없습니다: " + norm);
+
+            bool isReadOnlyDrive = false;
+            try
+            {
+                string root = Path.GetPathRoot(norm);
+                if (!string.IsNullOrEmpty(root) && !root.StartsWith("\\\\"))
+                {
+                    DriveInfo di = new DriveInfo(root);
+                    if (di.DriveType == DriveType.CDRom)
+                        isReadOnlyDrive = true;
+                }
+            }
+            catch { }
+
+            if (isFolder)
+            {
+                DirectoryInfo dirInfo = new DirectoryInfo(norm);
+                FileAttributes attrs = FileAttributes.Directory;
+                try { attrs = dirInfo.Attributes; } catch { }
+
+                long totalBytes = 0;
+                int fileCount = 0;
+                int folderCount = 0;
+                bool sizePartial = false;
+                Stopwatch sw = Stopwatch.StartNew();
+                Stack<string> stack = new Stack<string>();
+                stack.Push(dirInfo.FullName);
+
+                while (stack.Count > 0)
+                {
+                    if (sw.ElapsedMilliseconds > 4000 || (fileCount + folderCount) >= 250000)
+                    {
+                        sizePartial = true;
+                        break;
+                    }
+                    string cur = stack.Pop();
+                    try
+                    {
+                        DirectoryInfo curDi = new DirectoryInfo(cur);
+                        foreach (FileInfo fi in curDi.EnumerateFiles())
+                        {
+                            fileCount++;
+                            try { totalBytes += fi.Length; } catch { }
+                            if (fileCount % 500 == 0 && sw.ElapsedMilliseconds > 4000)
+                            {
+                                sizePartial = true;
+                                break;
+                            }
+                        }
+                        if (sizePartial) break;
+
+                        foreach (DirectoryInfo sub in curDi.EnumerateDirectories())
+                        {
+                            folderCount++;
+                            try
+                            {
+                                if ((sub.Attributes & FileAttributes.ReparsePoint) == 0)
+                                    stack.Push(sub.FullName);
+                            }
+                            catch { }
+                        }
+                    }
+                    catch { }
+                }
+
+                bool isHidden = ((attrs & FileAttributes.Hidden) != 0) ||
+                                ((attrs & FileAttributes.System) != 0) ||
+                                dirInfo.Name.StartsWith(".");
+                bool isReadOnly = isReadOnlyDrive || ((attrs & FileAttributes.ReadOnly) != 0);
+
+                return new Dictionary<string, object>
+                {
+                    { "isFolder", true },
+                    { "name", dirInfo.Name },
+                    { "path", dirInfo.FullName },
+                    { "parentPath", dirInfo.Parent != null ? dirInfo.Parent.FullName : dirInfo.FullName },
+                    { "typeLabel", "파일 폴더" },
+                    { "sizeBytes", totalBytes },
+                    { "fileCount", fileCount },
+                    { "folderCount", folderCount },
+                    { "isEmpty", fileCount == 0 && folderCount == 0 && !sizePartial },
+                    { "sizePartial", sizePartial },
+                    { "date", dirInfo.LastWriteTime.ToString("yyyy-MM-dd HH:mm") },
+                    { "readOnly", isReadOnly },
+                    { "hidden", isHidden }
+                };
+            }
+            else
+            {
+                FileInfo fileInfo = new FileInfo(norm);
+                FileAttributes attrs = FileAttributes.Normal;
+                try { attrs = fileInfo.Attributes; } catch { }
+
+                string ext = (fileInfo.Extension ?? "").TrimStart('.').ToUpperInvariant();
+                string typeLabel = string.IsNullOrEmpty(ext) ? "파일" : (ext + " 파일");
+                bool isHidden = ((attrs & FileAttributes.Hidden) != 0) ||
+                                ((attrs & FileAttributes.System) != 0) ||
+                                fileInfo.Name.StartsWith(".");
+                bool isReadOnly = isReadOnlyDrive || ((attrs & FileAttributes.ReadOnly) != 0);
+
+                return new Dictionary<string, object>
+                {
+                    { "isFolder", false },
+                    { "name", fileInfo.Name },
+                    { "path", fileInfo.FullName },
+                    { "parentPath", fileInfo.DirectoryName ?? "" },
+                    { "typeLabel", typeLabel },
+                    { "sizeBytes", fileInfo.Length },
+                    { "fileCount", 0 },
+                    { "folderCount", 0 },
+                    { "isEmpty", false },
+                    { "sizePartial", false },
+                    { "date", fileInfo.LastWriteTime.ToString("yyyy-MM-dd HH:mm") },
+                    { "readOnly", isReadOnly },
+                    { "hidden", isHidden }
+                };
+            }
+        }
+
         public List<string> CheckConflicts(List<string> sources, string destinationDir)
         {
             List<string> conflicts = new List<string>();

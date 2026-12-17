@@ -163,14 +163,14 @@
       z-index: 20;
     }
 
-    /* Windows Custom Caption Bar with App Tree Menu & Workspace Tabs */
+    /* Windows Custom Caption Bar with Workspace Tabs */
     .caption-bar {
-      position: relative;
       display: flex;
       align-items: flex-end;
       justify-content: space-between;
       padding: 6px 12px 0 16px;
       background: var(--surface-container-low);
+      border-bottom: 1px solid var(--outline-variant);
       min-height: 40px;
       gap: 12px;
       cursor: default;
@@ -195,210 +195,6 @@
       background: var(--primary);
       color: var(--on-primary);
       flex-shrink: 0;
-    }
-
-    /* App Tree Menu Trigger & Popover */
-    .app-menu-wrapper {
-      position: relative;
-      flex-shrink: 0;
-      margin-bottom: 5px;
-    }
-
-    .app-menu-btn {
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
-      padding: 4px 8px;
-      border-radius: var(--radius-sm);
-      border: 1px solid var(--outline-variant);
-      background: var(--surface-container-lowest);
-      font-size: 13px;
-      font-weight: 600;
-      line-height: 16px;
-      letter-spacing: 0.1px;
-      color: var(--on-surface);
-      cursor: pointer;
-      white-space: nowrap;
-      transition: background-color var(--t-state), color var(--t-state), border-color var(--t-state);
-    }
-
-    .app-menu-btn:hover {
-      background: var(--surface-container);
-    }
-
-    .app-menu-btn.open {
-      background: var(--surface-variant);
-      color: var(--primary);
-      border-color: var(--primary);
-    }
-
-    .app-menu-btn:focus-visible {
-      outline: 2px solid var(--primary);
-      outline-offset: 2px;
-    }
-
-    .app-tree-menu {
-      position: absolute;
-      left: 0;
-      top: calc(100% + 6px);
-      z-index: 60;
-      width: 288px;
-      border-radius: var(--radius-md);
-      border: 1px solid var(--outline-variant);
-      background: var(--surface-container-lowest);
-      box-shadow: var(--shadow-menu);
-      padding: 4px 0;
-    }
-
-    .tree-toggle-btn {
-      width: 100%;
-      padding: 6px 12px;
-      border: none;
-      background: transparent;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      text-align: left;
-      color: var(--on-surface);
-      cursor: pointer;
-      font-size: 13px;
-      font-weight: 600;
-      line-height: 18px;
-      letter-spacing: 0.1px;
-      transition: background-color var(--t-state);
-    }
-
-    .tree-toggle-btn:hover {
-      background: var(--surface-container);
-    }
-
-    .tree-toggle-left {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      min-width: 0;
-    }
-
-    .tree-branch-count {
-      font-family: var(--font-mono);
-      font-size: 12px;
-      line-height: 16px;
-      color: var(--on-surface-variant);
-      font-variant-numeric: tabular-nums;
-      flex-shrink: 0;
-    }
-
-    .tree-children {
-      margin-left: 16px;
-      margin-right: 6px;
-      padding: 2px 0 2px 8px;
-      border-left: 1px solid var(--outline-variant);
-      display: flex;
-      flex-direction: column;
-      gap: 1px;
-    }
-
-    .tree-menu-item {
-      width: 100%;
-      padding: 6px 8px;
-      border: none;
-      border-radius: var(--radius-sm);
-      background: transparent;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      text-align: left;
-      color: var(--on-surface);
-      cursor: pointer;
-      font-size: 13px;
-      font-weight: 500;
-      line-height: 18px;
-      transition: background-color var(--t-state), color var(--t-state), opacity var(--t-state);
-    }
-
-    .tree-menu-item:hover {
-      background: var(--surface-container);
-    }
-
-    .tree-menu-item:disabled {
-      opacity: 0.4;
-      pointer-events: none;
-    }
-
-    .tree-menu-item.danger {
-      color: var(--error);
-    }
-
-    .tree-menu-item.danger:hover {
-      background: var(--error-container);
-      color: var(--on-error-container);
-    }
-
-    .tree-menu-item-left {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      min-width: 0;
-    }
-
-    .tree-menu-kbd {
-      font-family: var(--font-mono);
-      font-size: 12px;
-      line-height: 16px;
-      color: var(--on-surface-variant);
-      flex-shrink: 0;
-    }
-
-    .tree-menu-item.danger:hover .tree-menu-kbd {
-      color: var(--on-error-container);
-    }
-
-    .tree-menu-check-row {
-      width: 100%;
-      padding: 6px 8px;
-      border-radius: var(--radius-sm);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      color: var(--on-surface);
-      cursor: pointer;
-      user-select: none;
-      font-size: 13px;
-      font-weight: 500;
-      line-height: 18px;
-      transition: background-color var(--t-state);
-    }
-
-    .tree-menu-check-row:hover {
-      background: var(--surface-container);
-    }
-
-    .tree-menu-check-row .icon {
-      color: var(--on-surface-variant);
-    }
-
-    .tree-menu-check-row.active .icon {
-      color: var(--primary);
-    }
-
-    .tree-menu-check-row input[type="checkbox"] {
-      width: 15px;
-      height: 15px;
-      accent-color: var(--primary);
-      cursor: pointer;
-      flex-shrink: 0;
-    }
-
-    .tree-menu-sep {
-      margin: 4px 0;
-      border-top: 1px solid var(--outline-variant);
-    }
-
-    .color-muted {
-      color: var(--on-surface-variant);
     }
 
     .tabs-strip-wrap {
@@ -509,44 +305,11 @@
       height: 34px;
     }
 
-    .caption-right {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      padding-bottom: 5px;
-      flex-shrink: 0;
-    }
-
-    .active-summary-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      padding: 3px 10px;
-      border-radius: var(--radius-default);
-      background: var(--surface-container);
-      border: 1px solid var(--outline-variant);
-      max-width: 340px;
-    }
-
-    .active-summary-pill p {
-      font-size: 12px;
-      line-height: 16px;
-      color: var(--on-surface-variant);
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    @media (max-width: 767px) {
-      .active-summary-pill {
-        display: none;
-      }
-    }
-
     .caption-controls {
       display: flex;
       align-items: center;
       gap: 4px;
+      padding-bottom: 5px;
       flex-shrink: 0;
     }
 
@@ -574,6 +337,48 @@
       color: var(--on-error);
     }
 
+    /* Command Bar */
+    .command-bar-wrap {
+      padding: 8px 16px;
+    }
+
+    .command-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .summary-left-group {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .hidden-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding-left: 14px;
+      border-left: 1px solid var(--outline-variant);
+      cursor: pointer;
+      user-select: none;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--on-surface);
+      white-space: nowrap;
+    }
+
+    .hidden-toggle .icon {
+      color: var(--on-surface-variant);
+    }
+
+    .hidden-toggle.active .icon {
+      color: var(--primary);
+    }
+
     .hidden-badge {
       display: inline-flex;
       align-items: center;
@@ -589,6 +394,38 @@
 
     table.file-table tbody tr.is-hidden {
       opacity: 0.72;
+    }
+
+    .summary-block h1 {
+      font-family: var(--font-display);
+      font-size: 16px;
+      font-weight: 700;
+      line-height: 22px;
+      color: var(--on-surface);
+    }
+
+    .summary-block p {
+      font-size: 12px;
+      line-height: 16px;
+      color: var(--on-surface-variant);
+      margin-top: 1px;
+    }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .action-group {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px;
+      border-radius: var(--radius-md);
+      background: var(--surface-container-low);
+      border: 1px solid var(--outline-variant);
     }
 
     .btn {
@@ -1631,27 +1468,81 @@
       gap: 10px;
     }
 
+    .queue-expand-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 9px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--outline-variant);
+      background: var(--surface-container-low);
+      color: var(--on-surface);
+      font-size: 12px;
+      font-weight: 600;
+      line-height: 16px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background-color var(--t-state), border-color var(--t-state), color var(--t-state);
+    }
+
+    .queue-expand-btn:hover {
+      background: var(--surface-container);
+    }
+
+    .queue-expand-btn[aria-expanded="true"] {
+      border-color: var(--primary);
+      background: var(--surface-variant);
+      color: var(--primary);
+    }
+
     .queue-list {
       display: flex;
       flex-direction: column;
       gap: 4px;
-      max-height: 120px;
+      height: 30px;
       overflow-y: auto;
+      padding-right: 2px;
+      transition: height var(--t-state);
+    }
+
+    .queue-list.expanded {
+      max-height: calc(100vh - 280px);
     }
 
     .queue-empty {
-      padding: 3px 0;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      padding: 0;
       font-size: 12px;
       color: var(--on-surface-variant);
     }
 
     .job-row {
       display: flex;
-      flex-wrap: wrap;
+      flex-wrap: nowrap;
       align-items: center;
       justify-content: space-between;
       gap: 12px;
+      height: 30px;
+      min-height: 30px;
       padding: 3px 0;
+      box-sizing: border-box;
+      flex-shrink: 0;
+    }
+
+    .job-row.is-queued {
+      opacity: 0.72;
+    }
+
+    .job-row.is-failed .progress-action,
+    .job-row.is-failed .progress-speed,
+    .job-row.is-failed .progress-percent {
+      color: var(--error);
+    }
+
+    .job-row.is-failed .progress-fill {
+      background: var(--error);
     }
 
     .job-left {
@@ -1670,6 +1561,10 @@
     }
 
     @media (max-width: 960px) {
+      .job-row {
+        flex-wrap: wrap;
+        height: auto;
+      }
       .job-right {
         width: 100%;
         min-width: 0;
@@ -2005,6 +1900,106 @@
       justify-content: flex-end;
       gap: 8px;
       padding-top: 6px;
+    }
+
+    /* Properties Modal (Windows Explorer Style) */
+    .prop-modal-card {
+      max-width: 448px;
+    }
+
+    .prop-modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding-bottom: 10px;
+      margin-bottom: 14px;
+      border-bottom: 1px solid var(--outline-variant);
+    }
+
+    .prop-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .prop-icon {
+      width: 20px;
+      height: 20px;
+      flex-shrink: 0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .prop-modal-title {
+      font-family: var(--font-display);
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--on-surface);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .prop-grid {
+      display: grid;
+      grid-template-columns: 88px 1fr;
+      row-gap: 10px;
+      column-gap: 12px;
+      margin: 0 0 18px;
+      font-size: 13px;
+      line-height: 1.45;
+    }
+
+    .prop-label {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--on-surface-variant);
+    }
+
+    .prop-value {
+      margin: 0;
+      color: var(--on-surface);
+      min-width: 0;
+    }
+
+    .prop-value.mono {
+      font-family: var(--font-mono);
+      font-size: 12px;
+    }
+
+    .prop-value.break-all {
+      word-break: break-all;
+    }
+
+    .prop-attrs {
+      margin: 0;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      font-size: 13px;
+      color: var(--on-surface);
+    }
+
+    .prop-attr-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .prop-attr-item input[type="checkbox"] {
+      accent-color: var(--primary);
+      margin: 0;
+    }
+
+    .prop-modal-footer {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      padding-top: 12px;
+      border-top: 1px solid var(--outline-variant);
     }
 
     /* Context Menu */
@@ -2381,6 +2376,7 @@
 
     /* Backup Settings Button & Modal (백업 설정 팝업 화면) */
     #btn-backup-settings[aria-pressed="true"] {
+      border-color: var(--primary);
       background: var(--surface-variant);
       color: var(--primary);
     }
@@ -2789,142 +2785,13 @@
 </head>
 <body>
   <div id="app-window-shell" class="app-shell" data-window-state="maximized">
-    <!-- Windows Custom Title Bar with App Tree Menu & Workspace Tabs -->
+    <!-- Windows Custom Title Bar & Unified Directional Command Bar -->
     <header class="app-header">
       <div id="caption-bar" class="caption-bar">
         <div class="caption-left">
           <div id="caption-logo" class="app-logo" title="DualPane — 듀얼 파일 탐색기" aria-hidden="true">
             <span class="icon" style="width:15px;height:15px;" data-icon="view_column"></span>
           </div>
-
-          <!-- App Tree Menu Trigger (In front of Tabs) -->
-          <div id="app-menu-wrapper" class="app-menu-wrapper">
-            <button id="btn-app-menu" type="button" class="app-menu-btn" aria-haspopup="true" aria-expanded="false">
-              <span class="icon color-primary" style="width:16px;height:16px;" data-icon="menu"></span>
-              <span>메뉴</span>
-              <span id="app-menu-arrow" class="icon color-muted" style="width:15px;height:15px;" data-icon="expand_more"></span>
-            </button>
-
-            <!-- Tree-Style Expandable Menu Panel -->
-            <div id="app-tree-menu" class="app-tree-menu" role="menu" aria-label="주 메뉴 트리" hidden>
-              <!-- Tree Node: 파일 -->
-              <div data-tree-branch="file">
-                <button type="button" class="tree-toggle-btn" data-tree-toggle="file" aria-expanded="true">
-                  <span class="tree-toggle-left">
-                    <span data-tree-chevron class="icon color-muted" style="width:16px;height:16px;" data-icon="expand_more"></span>
-                    <span class="icon color-primary" style="width:16px;height:16px;" data-icon="folder"></span>
-                    <span>파일</span>
-                  </span>
-                  <span class="tree-branch-count">4</span>
-                </button>
-                <div data-tree-children="file" class="tree-children">
-                  <button id="btn-copy-lr" type="button" role="menuitem" class="tree-menu-item" title="오른쪽으로 복사" disabled>
-                    <span class="tree-menu-item-left">
-                      <span class="icon color-primary" style="width:16px;height:16px;" data-icon="copy"></span>
-                      <span>오른쪽으로 복사</span>
-                    </span>
-                    <span class="icon color-muted" style="width:15px;height:15px;" data-icon="arrow_forward"></span>
-                  </button>
-                  <button id="btn-move-lr" type="button" role="menuitem" class="tree-menu-item" title="오른쪽으로 이동" disabled>
-                    <span class="tree-menu-item-left">
-                      <span class="icon color-secondary" style="width:16px;height:16px;" data-icon="move"></span>
-                      <span>오른쪽으로 이동</span>
-                    </span>
-                    <span class="icon color-muted" style="width:15px;height:15px;" data-icon="arrow_forward"></span>
-                  </button>
-                  <button id="btn-copy-rl" type="button" role="menuitem" class="tree-menu-item" title="왼쪽으로 복사" disabled>
-                    <span class="tree-menu-item-left">
-                      <span class="icon color-primary" style="width:16px;height:16px;" data-icon="copy"></span>
-                      <span>왼쪽으로 복사</span>
-                    </span>
-                    <span class="icon color-muted" style="width:15px;height:15px;" data-icon="arrow_back"></span>
-                  </button>
-                  <button id="btn-move-rl" type="button" role="menuitem" class="tree-menu-item" title="왼쪽으로 이동" disabled>
-                    <span class="tree-menu-item-left">
-                      <span class="icon color-secondary" style="width:16px;height:16px;" data-icon="move"></span>
-                      <span>왼쪽으로 이동</span>
-                    </span>
-                    <span class="icon color-muted" style="width:15px;height:15px;" data-icon="arrow_back"></span>
-                  </button>
-                </div>
-              </div>
-
-              <div class="tree-menu-sep"></div>
-
-              <!-- Tree Node: 편집 -->
-              <div data-tree-branch="edit">
-                <button type="button" class="tree-toggle-btn" data-tree-toggle="edit" aria-expanded="false">
-                  <span class="tree-toggle-left">
-                    <span data-tree-chevron class="icon color-muted" style="width:16px;height:16px;" data-icon="chevron_right"></span>
-                    <span class="icon color-secondary" style="width:16px;height:16px;" data-icon="edit_note"></span>
-                    <span>편집</span>
-                  </span>
-                  <span class="tree-branch-count">2</span>
-                </button>
-                <div data-tree-children="edit" class="tree-children" hidden>
-                  <button id="btn-delete-empty" type="button" role="menuitem" class="tree-menu-item danger" title="현재 활성 패널의 빈 폴더 일괄 삭제" disabled>
-                    <span class="tree-menu-item-left">
-                      <span class="icon" style="width:16px;height:16px;" data-icon="folder_delete"></span>
-                      <span>빈 폴더 삭제</span>
-                    </span>
-                  </button>
-                  <button id="btn-delete" type="button" role="menuitem" class="tree-menu-item danger" disabled>
-                    <span class="tree-menu-item-left">
-                      <span class="icon" style="width:16px;height:16px;" data-icon="delete"></span>
-                      <span>선택 삭제</span>
-                    </span>
-                    <span class="tree-menu-kbd">Del</span>
-                  </button>
-                </div>
-              </div>
-
-              <div class="tree-menu-sep"></div>
-
-              <!-- Tree Node: 보기 -->
-              <div data-tree-branch="view">
-                <button type="button" class="tree-toggle-btn" data-tree-toggle="view" aria-expanded="false">
-                  <span class="tree-toggle-left">
-                    <span data-tree-chevron class="icon color-muted" style="width:16px;height:16px;" data-icon="chevron_right"></span>
-                    <span class="icon color-primary" style="width:16px;height:16px;" data-icon="visibility"></span>
-                    <span>보기</span>
-                  </span>
-                  <span class="tree-branch-count">1</span>
-                </button>
-                <div data-tree-children="view" class="tree-children" hidden>
-                  <label id="lbl-show-hidden" for="chk-show-hidden" class="tree-menu-check-row">
-                    <span class="tree-menu-item-left">
-                      <span id="icon-show-hidden" class="icon" style="width:16px;height:16px;" data-icon="visibility_off"></span>
-                      <span>숨김 파일 표시</span>
-                    </span>
-                    <input id="chk-show-hidden" type="checkbox">
-                  </label>
-                </div>
-              </div>
-
-              <div class="tree-menu-sep"></div>
-
-              <!-- Tree Node: 백업 -->
-              <div data-tree-branch="backup">
-                <button type="button" class="tree-toggle-btn" data-tree-toggle="backup" aria-expanded="false">
-                  <span class="tree-toggle-left">
-                    <span data-tree-chevron class="icon color-muted" style="width:16px;height:16px;" data-icon="chevron_right"></span>
-                    <span class="icon color-primary" style="width:16px;height:16px;" data-icon="backup"></span>
-                    <span>백업</span>
-                  </span>
-                  <span class="tree-branch-count">1</span>
-                </button>
-                <div data-tree-children="backup" class="tree-children" hidden>
-                  <button id="btn-backup-settings" type="button" role="menuitem" class="tree-menu-item" title="타임스탬프 백업 저장 위치 설정" aria-pressed="false">
-                    <span class="tree-menu-item-left">
-                      <span class="icon color-primary" style="width:16px;height:16px;" data-icon="settings"></span>
-                      <span>타임스탬프 백업 설정...</span>
-                    </span>
-                  </button>
-                </div>
-              </div>
-            </div>
-          </div>
-
           <div class="tabs-strip-wrap">
             <div id="workspace-tabs" class="workspace-tabs" role="tablist" aria-label="작업 탭"></div>
             <button id="btn-new-tab" type="button" class="new-tab-btn" title="새 탭 열기 (Ctrl+T)" aria-label="새 탭 열기">
@@ -2933,23 +2800,80 @@
           </div>
           <div id="caption-drag" class="caption-drag-spacer" aria-hidden="true"></div>
         </div>
-        <div class="caption-right">
-          <div class="active-summary-pill">
-            <span class="icon color-primary" style="width:14px;height:14px;" data-icon="folder_open"></span>
-            <p id="active-summary">왼쪽 패널 활성 · 선택된 항목 없음</p>
+        <div class="caption-controls" role="group" aria-label="창 제어">
+          <button id="btn-theme" type="button" class="caption-btn" title="라이트/다크 테마 전환" aria-label="테마 전환">
+            <span class="icon" style="width:16px;height:16px;" data-icon="dark_mode"></span>
+          </button>
+          <button id="btn-win-min" type="button" class="caption-btn" title="최소화" aria-label="창 최소화">
+            <span class="icon" style="width:16px;height:16px;" data-icon="minimize"></span>
+          </button>
+          <button id="btn-win-max" type="button" class="caption-btn" title="이전 크기로 복원 (기본 최대화 실행)" aria-label="이전 크기로 복원" aria-pressed="true">
+            <span class="icon" style="width:14px;height:14px;" data-icon="restore"></span>
+          </button>
+          <button id="btn-win-close" type="button" class="caption-btn close" title="닫기" aria-label="창 닫기">
+            <span class="icon" style="width:16px;height:16px;" data-icon="close"></span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Command Bar -->
+      <div class="command-bar-wrap">
+        <div class="command-bar">
+          <div class="summary-left-group">
+            <div class="summary-block">
+              <h1>파일 작업</h1>
+              <p id="active-summary">왼쪽 패널 활성 · 선택된 항목 없음</p>
+            </div>
+            <label id="lbl-show-hidden" for="chk-show-hidden" class="hidden-toggle">
+              <input id="chk-show-hidden" type="checkbox">
+              <span id="icon-show-hidden" class="icon" style="width:16px;height:16px;" data-icon="visibility_off"></span>
+              <span>숨김 파일 표시</span>
+            </label>
           </div>
-          <div class="caption-controls" role="group" aria-label="창 제어">
-            <button id="btn-theme" type="button" class="caption-btn" title="라이트/다크 테마 전환" aria-label="테마 전환">
-              <span class="icon" style="width:16px;height:16px;" data-icon="dark_mode"></span>
+
+          <div class="toolbar" role="toolbar" aria-label="파일 작업 도구 모음">
+            <!-- Left -> Right Group -->
+            <div class="action-group">
+              <button id="btn-copy-lr" type="button" class="btn btn-primary" title="오른쪽으로 복사" disabled>
+                <span class="icon" style="width:17px;height:17px;" data-icon="copy"></span>
+                <span>복사</span>
+                <span class="icon" style="width:17px;height:17px;" data-icon="arrow_forward"></span>
+              </button>
+              <button id="btn-move-lr" type="button" class="btn btn-secondary" title="오른쪽으로 이동" disabled>
+                <span class="icon icon-move" style="width:17px;height:17px;" data-icon="move"></span>
+                <span>이동</span>
+                <span class="icon" style="width:17px;height:17px;" data-icon="arrow_forward"></span>
+              </button>
+            </div>
+
+            <!-- Right -> Left Group -->
+            <div class="action-group">
+              <button id="btn-copy-rl" type="button" class="btn btn-primary" title="왼쪽으로 복사" disabled>
+                <span class="icon" style="width:17px;height:17px;" data-icon="arrow_back"></span>
+                <span>복사</span>
+                <span class="icon" style="width:17px;height:17px;" data-icon="copy"></span>
+              </button>
+              <button id="btn-move-rl" type="button" class="btn btn-secondary" title="왼쪽으로 이동" disabled>
+                <span class="icon" style="width:17px;height:17px;" data-icon="arrow_back"></span>
+                <span>이동</span>
+                <span class="icon icon-move" style="width:17px;height:17px;" data-icon="move"></span>
+              </button>
+            </div>
+
+            <!-- Backup Settings -->
+            <button id="btn-backup-settings" type="button" class="btn btn-secondary" title="타임스탬프 백업 저장 위치 설정" aria-pressed="false">
+              <span class="icon color-primary" style="width:17px;height:17px;" data-icon="backup"></span>
+              <span>백업 설정</span>
             </button>
-            <button id="btn-win-min" type="button" class="caption-btn" title="최소화" aria-label="창 최소화">
-              <span class="icon" style="width:16px;height:16px;" data-icon="minimize"></span>
+
+            <!-- Destructive Delete Actions -->
+            <button id="btn-delete-empty" type="button" class="btn btn-destructive-outline" title="현재 활성 패널의 빈 폴더 일괄 삭제" disabled>
+              <span class="icon" style="width:17px;height:17px;" data-icon="folder_delete"></span>
+              <span>빈 폴더 삭제</span>
             </button>
-            <button id="btn-win-max" type="button" class="caption-btn" title="이전 크기로 복원 (기본 최대화 실행)" aria-label="이전 크기로 복원" aria-pressed="true">
-              <span class="icon" style="width:14px;height:14px;" data-icon="restore"></span>
-            </button>
-            <button id="btn-win-close" type="button" class="caption-btn close" title="닫기" aria-label="창 닫기">
-              <span class="icon" style="width:16px;height:16px;" data-icon="close"></span>
+            <button id="btn-delete" type="button" class="btn btn-destructive" disabled>
+              <span class="icon" style="width:17px;height:17px;" data-icon="delete"></span>
+              <span>선택 삭제</span>
             </button>
           </div>
         </div>
@@ -2987,9 +2911,6 @@
               <button id="refresh-left" type="button" class="icon-btn" title="새로고침 (F5)" aria-label="왼쪽 패널 새로고침">
                 <span class="icon" style="width:17px;height:17px;" data-icon="refresh"></span>
               </button>
-              <button id="up-left" type="button" class="icon-btn" title="상위 폴더 (Backspace)" aria-label="왼쪽 패널 상위 폴더로 이동">
-                <span class="icon" style="width:17px;height:17px;" data-icon="arrow_up"></span>
-              </button>
             </div>
           </div>
 
@@ -2999,6 +2920,9 @@
             </button>
             <button id="back-left" type="button" class="icon-btn" disabled title="뒤로 가기 (Alt+←)" aria-label="왼쪽 패널 뒤로 가기">
               <span class="icon" style="width:17px;height:17px;" data-icon="arrow_back"></span>
+            </button>
+            <button id="up-left" type="button" class="icon-btn" title="상위 폴더 (Backspace)" aria-label="왼쪽 패널 상위 폴더로 이동">
+              <span class="icon" style="width:17px;height:17px;" data-icon="arrow_up"></span>
             </button>
             <div id="breadcrumb-wrap-left" class="breadcrumb-wrap">
               <ol id="breadcrumb-left" class="breadcrumb-list" aria-label="왼쪽 패널 경로"></ol>
@@ -3080,9 +3004,6 @@
               <button id="refresh-right" type="button" class="icon-btn" title="새로고침 (F5)" aria-label="오른쪽 패널 새로고침">
                 <span class="icon" style="width:17px;height:17px;" data-icon="refresh"></span>
               </button>
-              <button id="up-right" type="button" class="icon-btn" title="상위 폴더 (Backspace)" aria-label="오른쪽 패널 상위 폴더로 이동">
-                <span class="icon" style="width:17px;height:17px;" data-icon="arrow_up"></span>
-              </button>
             </div>
           </div>
 
@@ -3092,6 +3013,9 @@
             </button>
             <button id="back-right" type="button" class="icon-btn" disabled title="뒤로 가기 (Alt+←)" aria-label="오른쪽 패널 뒤로 가기">
               <span class="icon" style="width:17px;height:17px;" data-icon="arrow_back"></span>
+            </button>
+            <button id="up-right" type="button" class="icon-btn" title="상위 폴더 (Backspace)" aria-label="오른쪽 패널 상위 폴더로 이동">
+              <span class="icon" style="width:17px;height:17px;" data-icon="arrow_up"></span>
             </button>
             <div id="breadcrumb-wrap-right" class="breadcrumb-wrap">
               <ol id="breadcrumb-right" class="breadcrumb-list" aria-label="오른쪽 패널 경로"></ol>
@@ -3160,6 +3084,10 @@
             <span class="icon" style="width:16px;height:16px;" data-icon="power"></span>
             <span>모든 작업 완료 후 시스템 종료</span>
           </label>
+          <button id="btn-queue-expand" type="button" class="queue-expand-btn" aria-expanded="false" aria-controls="job-queue-list" title="대기열 펼쳐보기 (최대 10개 작업 표시)">
+            <span id="queue-expand-label">펼쳐보기</span>
+            <span id="queue-expand-icon" class="icon" style="width:15px;height:15px;" data-icon="expand_less"></span>
+          </button>
         </div>
       </div>
       <div id="job-queue-list" class="queue-list">
@@ -3171,7 +3099,7 @@
     <footer class="status-bar">
       <div id="status-toast" class="status-toast">
         <span class="icon color-primary" style="width:16px;height:16px;" data-icon="check_circle"></span>
-        <span class="status-toast-text">준비됨 · 파일이나 폴더를 끌어서 이동하거나 상단 메뉴에서 복사, 이동, 삭제하세요.</span>
+        <span class="status-toast-text">준비됨 · 파일이나 폴더를 끌어서 이동하거나 상단 버튼으로 복사, 이동, 삭제하세요.</span>
       </div>
       <div class="status-hints">
         <span>드래그: 이동 / Ctrl 복사 / 창 밖 내보내기</span>
@@ -3573,6 +3501,36 @@
     </div>
   </div>
 
+  <!-- Properties Modal (Windows Explorer Style) -->
+  <div id="properties-modal" hidden role="dialog" aria-modal="true" aria-labelledby="properties-modal-title" class="modal-backdrop">
+    <div class="modal-card prop-modal-card">
+      <div class="prop-modal-header">
+        <div class="prop-title-wrap">
+          <span id="prop-icon" class="prop-icon"></span>
+          <h2 id="properties-modal-title" class="prop-modal-title">속성</h2>
+        </div>
+        <button type="button" id="btn-prop-close-x" class="caption-btn" aria-label="속성 창 닫기">
+          <span class="icon" style="width:18px;height:18px;" data-icon="close"></span>
+        </button>
+      </div>
+      <dl class="prop-grid">
+        <dt class="prop-label">유형</dt>
+        <dd id="prop-type" class="prop-value">—</dd>
+        <dt class="prop-label">위치</dt>
+        <dd id="prop-location" class="prop-value mono break-all">—</dd>
+        <dt class="prop-label">크기</dt>
+        <dd id="prop-size" class="prop-value mono">—</dd>
+        <dt class="prop-label">수정한 날짜</dt>
+        <dd id="prop-date" class="prop-value mono">—</dd>
+        <dt class="prop-label">특성</dt>
+        <dd id="prop-attrs" class="prop-attrs"></dd>
+      </dl>
+      <div class="prop-modal-footer">
+        <button type="button" id="btn-prop-ok" class="btn btn-primary">확인</button>
+      </div>
+    </div>
+  </div>
+
   <script>
     (function () {
       // Crisp Material-style inline SVG icons (100% offline-safe, zero CDN dependency)
@@ -3719,6 +3677,7 @@
           sortBy: 'name',
           sortAsc: true,
           lastClickedPath: null,
+          loadSeq: 0,
           error: null
         };
       }
@@ -3761,9 +3720,32 @@
         showHiddenFiles: false,
         operationRunning: false,
         get activePane() { return getActiveTab().activePane; },
-        set activePane(v) { getActiveTab().activePane = v; },
+        set activePane(v) {
+          const tab = getActiveTab();
+          const next = v === 'right' ? 'right' : 'left';
+          const changed = tab.activePane !== next;
+          tab.activePane = next;
+          if (changed && tab.loaded) {
+            scheduleActivatedPaneRefresh(tab, next);
+          }
+        },
         get panes() { return getActiveTab().panes; }
       };
+
+      function scheduleActivatedPaneRefresh(tab, paneKey) {
+        if (!tab || !tab.loaded) return;
+        const pane = tab.panes[paneKey];
+        if (!pane || !pane.currentPath) return;
+        const seqAtSwitch = pane.loadSeq || 0;
+        Promise.resolve().then(function () {
+          if (tab.id !== activeTabId) return;
+          if (tab.activePane !== paneKey) return;
+          if (typeof dragState !== 'undefined' && dragState.active) return;
+          if ((pane.loadSeq || 0) !== seqAtSwitch) return;
+          if (!pane.currentPath) return;
+          loadDirectory(paneKey, pane.currentPath, true, tab, true, { preserveState: true });
+        });
+      }
 
       function getPaneShortLabel(pane) {
         if (pane.segments && pane.segments.length > 0) {
@@ -3868,6 +3850,12 @@
             loadDirectory('left', target.panes.left.currentPath || defaultLeftPath, true, target),
             loadDirectory('right', target.panes.right.currentPath || defaultRightPath, true, target)
           ]);
+        } else {
+          const activeKey = target.activePane === 'right' ? 'right' : 'left';
+          const activePaneObj = target.panes[activeKey];
+          if (activePaneObj && activePaneObj.currentPath) {
+            loadDirectory(activeKey, activePaneObj.currentPath, true, target, true, { preserveState: true });
+          }
         }
       }
 
@@ -3907,6 +3895,12 @@
               loadDirectory('left', next.panes.left.currentPath || defaultLeftPath, true, next),
               loadDirectory('right', next.panes.right.currentPath || defaultRightPath, true, next)
             ]);
+          } else {
+            const activeKey = next.activePane === 'right' ? 'right' : 'left';
+            const activePaneObj = next.panes[activeKey];
+            if (activePaneObj && activePaneObj.currentPath) {
+              loadDirectory(activeKey, activePaneObj.currentPath, true, next, true, { preserveState: true });
+            }
           }
         }
         renderAll();
@@ -4282,23 +4276,7 @@
         });
       }
 
-      function setAppTreeMenuOpen(isOpen) {
-        const menuBtn = document.getElementById('btn-app-menu');
-        const menuArrow = document.getElementById('app-menu-arrow');
-        const treeMenu = document.getElementById('app-tree-menu');
-        if (!menuBtn || !treeMenu) return;
-        treeMenu.hidden = !isOpen;
-        menuBtn.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
-        menuBtn.classList.toggle('open', !!isOpen);
-        if (menuArrow) {
-          menuArrow.innerHTML = svg(isOpen ? 'expand_less' : 'expand_more');
-          menuArrow.classList.toggle('color-primary', !!isOpen);
-          menuArrow.classList.toggle('color-muted', !isOpen);
-        }
-      }
-
       function toggleDriveMenu(paneKey) {
-        setAppTreeMenuOpen(false);
         if (openDriveDropdownPane === paneKey) {
           closeDriveMenus();
           return;
@@ -5208,12 +5186,16 @@
       }
 
       // Directory Loading
-      async function loadDirectory(paneKey, targetPath, silent, tabObj, skipHistory) {
+      async function loadDirectory(paneKey, targetPath, silent, tabObj, skipHistory, options) {
         const targetTab = tabObj || getActiveTab();
         const pane = targetTab.panes[paneKey];
         const prevPath = pane.currentPath || '';
+        const preserveState = !!(options && options.preserveState);
+        pane.loadSeq = (pane.loadSeq || 0) + 1;
+        const mySeq = pane.loadSeq;
         try {
           const data = await callHost('listDirectory', { path: targetPath, pane: paneKey });
+          if (pane.loadSeq !== mySeq) return;
           if (!skipHistory && prevPath && data.path && normalizePathKey(prevPath) !== normalizePathKey(data.path)) {
             if (!Array.isArray(pane.history)) pane.history = [];
             const lastHist = pane.history.length > 0 ? pane.history[pane.history.length - 1] : '';
@@ -5222,26 +5204,51 @@
               if (pane.history.length > 100) pane.history.shift();
             }
           }
+
+          let prevSelectedKeys = null;
+          let prevLastClickedKey = null;
+          let prevScrollTop = 0;
+          const scrollEl = targetTab.id === activeTabId ? document.getElementById('scroll-' + paneKey) : null;
+          if (preserveState) {
+            prevSelectedKeys = new Set();
+            (pane.items || []).forEach(function (it) {
+              if (it.selected && it.path) prevSelectedKeys.add(normalizePathKey(it.path));
+            });
+            prevLastClickedKey = pane.lastClickedPath ? normalizePathKey(pane.lastClickedPath) : null;
+            if (scrollEl) prevScrollTop = scrollEl.scrollTop;
+          }
+
           pane.currentPath = data.path;
           pane.root = data.root;
           pane.segments = data.segments || [];
           pane.freeSpace = data.freeSpace || '';
+          let restoredLastClicked = null;
           pane.items = (data.items || []).map(function (it) {
-            return Object.assign({}, it, { selected: false });
+            const key = it.path ? normalizePathKey(it.path) : '';
+            const isSelected = !!(prevSelectedKeys && key && prevSelectedKeys.has(key));
+            if (prevLastClickedKey && key && key === prevLastClickedKey) {
+              restoredLastClicked = it.path;
+            }
+            return Object.assign({}, it, { selected: isSelected });
           });
           pane.error = null;
-          pane.lastClickedPath = null;
+          pane.lastClickedPath = preserveState ? restoredLastClicked : null;
           if (targetTab.id === activeTabId) {
-            document.getElementById('scroll-' + paneKey).scrollTop = 0;
             renderAll();
+            if (scrollEl) {
+              scrollEl.scrollTop = preserveState ? prevScrollTop : 0;
+            }
           } else {
             renderTabs();
           }
-          persistTabs();
+          if (!preserveState || normalizePathKey(prevPath) !== normalizePathKey(data.path)) {
+            persistTabs();
+          }
           if (!silent) {
             setStatus(data.path + ' 폴더를 열었습니다.');
           }
         } catch (err) {
+          if (pane.loadSeq !== mySeq) return;
           pane.error = err.message;
           if (targetTab.id === activeTabId) {
             renderAll();
@@ -5323,6 +5330,21 @@
       };
       let jobSeq = 1;
       const jobs = [];
+      let queueWorkerRunning = false;
+      let queueExpanded = false;
+
+      function syncQueueListHeight() {
+        const listEl = document.getElementById('job-queue-list');
+        if (!listEl) return;
+        listEl.classList.toggle('expanded', queueExpanded);
+        if (!queueExpanded) {
+          listEl.style.height = '30px';
+          return;
+        }
+        const visibleRows = Math.max(1, Math.min(10, jobs.length));
+        const targetHeight = (visibleRows * 30) + ((visibleRows - 1) * 4);
+        listEl.style.height = targetHeight + 'px';
+      }
 
       let shutdownTimer = null;
       let shutdownRemaining = 0;
@@ -5353,8 +5375,8 @@
       async function checkAllJobsCompleteForShutdown() {
         const chk = document.getElementById('chk-shutdown-after');
         if (!chk || !chk.checked) return;
-        const anyRunning = jobs.some(function (j) { return j.status === 'running'; });
-        if (anyRunning) return;
+        const anyPending = jobs.some(function (j) { return j.status === 'running' || j.status === 'queued'; });
+        if (anyPending) return;
 
         clearShutdownCountdownUI();
         const delaySec = 15;
@@ -5383,11 +5405,70 @@
       function scheduleJobAutoRemove(jobId, delayMs) {
         setTimeout(function () {
           const idx = jobs.findIndex(function (j) { return j.id === jobId; });
-          if (idx !== -1 && jobs[idx].status !== 'running') {
+          if (idx !== -1 && jobs[idx].status !== 'running' && jobs[idx].status !== 'queued') {
             jobs.splice(idx, 1);
             renderJobQueue();
           }
         }, delayMs || 600);
+      }
+
+      function enqueueJob(job, runner) {
+        job.status = 'queued';
+        job.speedText = '대기 중';
+        job.completed = 0;
+        job.percent = 0;
+        job._runner = runner;
+        const alreadyBusy = jobs.some(function (j) { return j.status === 'running' || j.status === 'queued'; });
+        jobs.push(job);
+        renderJobQueue();
+        if (alreadyBusy) {
+          const waitingCount = jobs.filter(function (j) { return j.status === 'queued'; }).length;
+          setStatus('작업 대기열에 추가했습니다. (대기 ' + waitingCount + '건 · 선입선출 순차 실행)');
+        }
+        processJobQueue();
+      }
+
+      async function processJobQueue() {
+        if (queueWorkerRunning) return;
+        queueWorkerRunning = true;
+        let ranAny = false;
+        let lastWasCancelled = false;
+        try {
+          while (true) {
+            const nextJob = jobs.find(function (j) { return j.status === 'queued'; });
+            if (!nextJob) break;
+            ranAny = true;
+            lastWasCancelled = false;
+            nextJob.status = 'running';
+            nextJob.speedText = '-';
+            renderJobQueue();
+            try {
+              await nextJob._runner(nextJob);
+            } catch (err) {
+              nextJob.status = 'failed';
+              nextJob.speedText = '실패 (스킵)';
+              renderJobQueue();
+              const cfg = jobConfigs[nextJob.operation];
+              const opLabel = cfg ? cfg.label : '작업';
+              setStatus(opLabel + ' 실패로 건너뛰고 다음 작업을 진행합니다: ' + (err && err.message ? err.message : '알 수 없는 오류'), 'error');
+            } finally {
+              nextJob._runner = null;
+              if (nextJob.status === 'cancelled') {
+                lastWasCancelled = true;
+              }
+              scheduleJobAutoRemove(nextJob.id, nextJob.status === 'failed' ? 1200 : 600);
+              try {
+                await refreshBoth(true);
+              } catch (_) {}
+            }
+          }
+        } finally {
+          queueWorkerRunning = false;
+          renderJobQueue();
+        }
+        if (ranAny && !lastWasCancelled) {
+          await checkAllJobsCompleteForShutdown();
+        }
       }
 
       function renderJobQueue() {
@@ -5396,13 +5477,20 @@
         if (!listEl) return;
 
         const runningCount = jobs.filter(function (j) { return j.status === 'running'; }).length;
+        const queuedCount = jobs.filter(function (j) { return j.status === 'queued'; }).length;
         if (badgeEl) {
           if (shutdownRemaining > 0) {
             badgeEl.className = 'queue-badge';
             badgeEl.textContent = shutdownRemaining + '초 후 시스템 종료';
+          } else if (runningCount > 0 && queuedCount > 0) {
+            badgeEl.className = 'queue-badge';
+            badgeEl.textContent = runningCount + '건 진행 중 · 대기 ' + queuedCount + '건';
           } else if (runningCount > 0) {
             badgeEl.className = 'queue-badge';
-            badgeEl.textContent = runningCount + '건 동시 진행 중';
+            badgeEl.textContent = runningCount + '건 진행 중';
+          } else if (queuedCount > 0) {
+            badgeEl.className = 'queue-badge';
+            badgeEl.textContent = '대기 ' + queuedCount + '건';
           } else if (jobs.length > 0) {
             badgeEl.className = 'queue-badge';
             badgeEl.textContent = '모든 작업 완료 (' + jobs.length + '건)';
@@ -5414,6 +5502,7 @@
 
         if (jobs.length === 0) {
           listEl.innerHTML = '<div class="queue-empty">현재 실행 중이거나 대기 중인 작업이 없습니다.</div>';
+          syncQueueListHeight();
           return;
         }
 
@@ -5421,8 +5510,14 @@
         const emptyEl = listEl.querySelector('.queue-empty');
         if (emptyEl) emptyEl.remove();
 
+        // Display order: currently running job on top (1st row), then FIFO queued jobs, then finished/failed
+        const orderedJobs = []
+          .concat(jobs.filter(function (j) { return j.status === 'running'; }))
+          .concat(jobs.filter(function (j) { return j.status === 'queued'; }))
+          .concat(jobs.filter(function (j) { return j.status !== 'running' && j.status !== 'queued'; }));
+
         // Map existing DOM rows by jobId and remove rows no longer in jobs
-        const activeIds = new Set(jobs.map(function (j) { return j.id; }));
+        const activeIds = new Set(orderedJobs.map(function (j) { return j.id; }));
         const existingRows = {};
         Array.from(listEl.children).forEach(function (child) {
           const jid = child.getAttribute('data-job-id');
@@ -5433,13 +5528,17 @@
           }
         });
 
-        jobs.forEach(function (job, orderIdx) {
+        orderedJobs.forEach(function (job, orderIdx) {
           const cfg = jobConfigs[job.operation] || jobConfigs.copy;
           const pct = Math.max(0, Math.min(100, Math.round(job.percent || 0)));
 
-          const statusText = job.status === 'cancelled'
-            ? '작업 중단됨'
-            : (job.cancelling ? '중단 중...' : (job.status === 'done' ? cfg.done : cfg.label));
+          const statusText = job.status === 'queued'
+            ? '대기 중'
+            : (job.status === 'failed'
+              ? '실패 (스킵됨)'
+              : (job.status === 'cancelled'
+                ? '작업 중단됨'
+                : (job.cancelling ? '중단 중...' : (job.status === 'done' ? cfg.done : cfg.label))));
 
           let row = existingRows[job.id];
           if (!row) {
@@ -5497,9 +5596,13 @@
                   setStatus('작업을 중단하는 중입니다...', 'warn');
                 }
               } else {
+                const wasQueued = curJob.status === 'queued';
                 const idx = jobs.findIndex(function (j) { return j.id === curJob.id; });
                 if (idx !== -1) jobs.splice(idx, 1);
                 renderJobQueue();
+                if (wasQueued) {
+                  setStatus('대기 중이던 작업을 대기열에서 취소했습니다.', 'warn');
+                }
               }
             });
 
@@ -5514,18 +5617,20 @@
           }
 
           // Update dynamic fields in-place (no DOM recreation, zero flicker!)
+          row.classList.toggle('is-queued', job.status === 'queued');
+          row.classList.toggle('is-failed', job.status === 'failed');
           row.querySelector('[data-role="status"]').textContent = statusText;
           const detailEl = row.querySelector('[data-role="detail"]');
           detailEl.textContent = job.detail || '';
           detailEl.title = job.detail || '';
           row.querySelector('[data-role="track"]').setAttribute('aria-valuenow', String(pct));
           row.querySelector('[data-role="fill"]').style.width = pct + '%';
-          row.querySelector('[data-role="speed"]').textContent = job.speedText || (job.status === 'done' ? '완료' : '-');
+          row.querySelector('[data-role="speed"]').textContent = job.speedText || (job.status === 'done' ? '완료' : (job.status === 'queued' ? '대기 중' : '-'));
           row.querySelector('[data-role="count"]').textContent = (job.completed || 0) + ' / ' + (job.total || 0) + '개';
           row.querySelector('[data-role="pct"]').textContent = pct + '%';
           const btn = row.querySelector('[data-role="close"]');
-          btn.title = job.status === 'running' ? '작업 중단' : '목록에서 닫기';
-          btn.setAttribute('aria-label', job.status === 'running' ? '작업 중단' : '작업 닫기');
+          btn.title = job.status === 'running' ? '작업 중단' : (job.status === 'queued' ? '대기 작업 취소' : '목록에서 닫기');
+          btn.setAttribute('aria-label', job.status === 'running' ? '작업 중단' : (job.status === 'queued' ? '대기 작업 취소' : '작업 닫기'));
           btn.disabled = !!job.cancelling && job.status === 'running';
 
           // Preserve order without detaching already-in-place nodes
@@ -5534,6 +5639,7 @@
             listEl.insertBefore(row, desiredChild || null);
           }
         });
+        syncQueueListHeight();
       }
 
       function handleProgressEvent(data) {
@@ -5551,8 +5657,9 @@
             percent: data.percent || 0,
             status: 'running'
           };
-          jobs.unshift(job);
+          jobs.push(job);
         }
+        if (job.status === 'failed' || job.status === 'cancelled') return;
         job.operation = data.operation || job.operation;
         job.detail = data.detail || job.detail;
         job.speedText = data.speedText || (data.done ? '완료' : job.speedText);
@@ -5684,47 +5791,42 @@
           id: jobId,
           operation: opType,
           detail: firstLabel + ' → ' + destPath,
-          speedText: '-',
+          speedText: '대기 중',
           completed: 0,
           total: selected.length,
           percent: 0,
-          status: 'running'
+          status: 'queued'
         };
-        jobs.unshift(job);
-        renderJobQueue();
 
-        try {
+        enqueueJob(job, async function (activeJob) {
           const res = await callHost(isMove ? 'moveItems' : 'copyItems', {
             jobId: jobId,
             sources: sources,
             destinationDir: destPath,
             conflictMode: conflictMode
           });
-          job.status = res.cancelled ? 'cancelled' : 'done';
-          if (!res.cancelled) {
-            job.completed = job.total;
-            job.percent = 100;
+          const hasErrors = !!(res.errors && res.errors.length > 0);
+          if (res.cancelled) {
+            activeJob.status = 'cancelled';
+          } else if (hasErrors && (!res.processed || res.processed === 0)) {
+            activeJob.status = 'failed';
+            activeJob.speedText = '실패 (스킵)';
+          } else {
+            activeJob.status = 'done';
+            activeJob.completed = activeJob.total;
+            activeJob.percent = 100;
           }
           renderJobQueue();
 
           const verb = isMove ? '이동했습니다' : '복사했습니다';
           if (res.cancelled) {
             setStatus('작업이 중단되었습니다. (' + res.processed + '개 완료)', 'warn');
-          } else if (res.errors && res.errors.length > 0) {
-            setStatus(res.processed + '개 완료, ' + res.errors.length + '개 실패: ' + res.errors[0], 'error');
+          } else if (hasErrors) {
+            setStatus(res.processed + '개 완료, ' + res.errors.length + '개 실패(스킵): ' + res.errors[0], 'error');
           } else {
             setStatus(res.processed + '개 항목을 ' + destPath + '(으)로 ' + verb + '.');
-            await checkAllJobsCompleteForShutdown();
           }
-          scheduleJobAutoRemove(jobId, 600);
-        } catch (err) {
-          job.status = 'cancelled';
-          renderJobQueue();
-          scheduleJobAutoRemove(jobId, 600);
-          setStatus((isMove ? '이동' : '복사') + ' 오류: ' + err.message, 'error');
-        } finally {
-          await refreshBoth(true);
-        }
+        });
       }
 
       async function transferItems(fromKey, toKey, isMove, presetConflictMode) {
@@ -6419,44 +6521,41 @@
           id: jobId,
           operation: 'delete',
           detail: firstLabel,
-          speedText: '-',
+          speedText: '대기 중',
           completed: 0,
           total: targets.length,
           percent: 0,
-          status: 'running'
+          status: 'queued'
         };
-        jobs.unshift(job);
-        renderJobQueue();
 
-        try {
+        enqueueJob(job, async function (activeJob) {
           const res = await callHost('deleteItems', {
             jobId: jobId,
             paths: paths,
             recycleBin: useRecycleBin
           });
-          job.status = res.cancelled ? 'cancelled' : 'done';
-          if (!res.cancelled) {
-            job.completed = job.total;
-            job.percent = 100;
+          const hasErrors = !!(res.errors && res.errors.length > 0);
+          if (res.cancelled) {
+            activeJob.status = 'cancelled';
+          } else if (hasErrors && (!res.processed || res.processed === 0)) {
+            activeJob.status = 'failed';
+            activeJob.speedText = '실패 (스킵)';
+          } else {
+            activeJob.status = 'done';
+            activeJob.completed = activeJob.total;
+            activeJob.percent = 100;
           }
           renderJobQueue();
 
-          if (res.errors && res.errors.length > 0) {
-            setStatus(res.processed + '개 삭제, ' + res.errors.length + '개 실패: ' + res.errors[0], 'error');
+          if (res.cancelled) {
+            setStatus('삭제 작업이 중단되었습니다. (' + res.processed + '개 삭제)', 'warn');
+          } else if (hasErrors) {
+            setStatus(res.processed + '개 삭제, ' + res.errors.length + '개 실패(스킵): ' + res.errors[0], 'error');
           } else {
             const noun = mode === 'empty' ? ('빈 폴더 ' + res.processed + '개를 ') : (res.processed + '개 항목을 ');
             setStatus(noun + (useRecycleBin ? '휴지통으로 이동했습니다.' : '영구 삭제했습니다.'), 'warn');
-            if (!res.cancelled) await checkAllJobsCompleteForShutdown();
           }
-          scheduleJobAutoRemove(jobId, 600);
-        } catch (err) {
-          job.status = 'cancelled';
-          renderJobQueue();
-          scheduleJobAutoRemove(jobId, 600);
-          setStatus('삭제 오류: ' + err.message, 'error');
-        } finally {
-          await refreshBoth(true);
-        }
+        });
       }
 
       // New Folder, New File & Rename Modals
@@ -6652,38 +6751,42 @@
         const sources = targetItems.map(function (i) { return i.path; });
         const jobId = 'job_' + Date.now() + '_' + (jobSeq++);
         const firstLabel = targetItems[0].name + (targetItems.length > 1 ? ' 외 ' + (targetItems.length - 1) + '건' : '');
+        const folderMode = getConfiguredBackupFolderMode();
         const job = {
           id: jobId,
           operation: 'backup',
           detail: firstLabel + ' → ' + activeTargets.join(', '),
-          speedText: '-',
+          speedText: '대기 중',
           completed: 0,
           total: targetItems.length * activeTargets.length,
           percent: 0,
-          status: 'running'
+          status: 'queued'
         };
-        jobs.unshift(job);
-        renderJobQueue();
 
-        const folderMode = getConfiguredBackupFolderMode();
-        try {
+        enqueueJob(job, async function (activeJob) {
           const res = await callHost('timestampBackup', {
             jobId: jobId,
             sources: sources,
             targetPaths: activeTargets,
             folderMode: folderMode
           });
-          job.status = res.cancelled ? 'cancelled' : 'done';
-          if (!res.cancelled) {
-            job.completed = job.total;
-            job.percent = 100;
+          const hasErrors = !!(res.errors && res.errors.length > 0);
+          if (res.cancelled) {
+            activeJob.status = 'cancelled';
+          } else if (hasErrors && (!res.processed || res.processed === 0)) {
+            activeJob.status = 'failed';
+            activeJob.speedText = '실패 (스킵)';
+          } else {
+            activeJob.status = 'done';
+            activeJob.completed = activeJob.total;
+            activeJob.percent = 100;
           }
           renderJobQueue();
 
           if (res.cancelled) {
             setStatus('타임스탬프 백업이 중단되었습니다. (' + res.processed + '개 완료)', 'warn');
-          } else if (res.errors && res.errors.length > 0) {
-            setStatus('백업 ' + res.processed + '개 완료, ' + res.errors.length + '개 실패: ' + res.errors[0], 'error');
+          } else if (hasErrors) {
+            setStatus('백업 ' + res.processed + '개 완료, ' + res.errors.length + '개 실패(스킵): ' + res.errors[0], 'error');
           } else {
             const destList = (res.destinations && res.destinations.length > 0) ? res.destinations : activeTargets;
             const usedIso = (res.folderMode || folderMode) === 'iso';
@@ -6704,17 +6807,8 @@
               const suffix = usedIso ? ' (폴더는 무압축 ISO 저장)' : '';
               setStatus(targetItems.length + '개 항목을 ' + activeTargets.length + '개 위치(' + activeTargets.join(', ') + ')에 타임스탬프 백업했습니다.' + suffix);
             }
-            await checkAllJobsCompleteForShutdown();
           }
-          scheduleJobAutoRemove(jobId, 600);
-        } catch (err) {
-          job.status = 'cancelled';
-          renderJobQueue();
-          scheduleJobAutoRemove(jobId, 600);
-          setStatus('타임스탬프 백업 오류: ' + err.message, 'error');
-        } finally {
-          await refreshBoth(true);
-        }
+        });
       }
 
       function isArchiveFile(item) {
@@ -6731,113 +6825,204 @@
         if (targets.length === 0) return;
 
         const sources = targets.map(function (i) { return i.path; });
+        const currentDir = pane.currentPath;
         const jobId = 'job_' + Date.now() + '_' + (jobSeq++);
         const firstLabel = targets[0].name + (targets.length > 1 ? ' 외 ' + (targets.length - 1) + '건' : '');
         const job = {
           id: jobId,
           operation: 'compress',
           detail: firstLabel + ' → ZIP (무압축 Store)',
-          speedText: '-',
+          speedText: '대기 중',
           completed: 0,
           total: targets.length,
           percent: 0,
-          status: 'running'
+          status: 'queued'
         };
-        jobs.unshift(job);
-        renderJobQueue();
 
-        try {
+        enqueueJob(job, async function (activeJob) {
           const res = await callHost('compressItems', {
             jobId: jobId,
             sources: sources,
-            currentDir: pane.currentPath
+            currentDir: currentDir
           });
-          job.status = res.cancelled ? 'cancelled' : 'done';
-          if (!res.cancelled) {
-            job.completed = job.total;
-            job.percent = 100;
+          const hasErrors = !!(res.errors && res.errors.length > 0);
+          if (res.cancelled) {
+            activeJob.status = 'cancelled';
+          } else if (hasErrors && (!res.processed || res.processed === 0)) {
+            activeJob.status = 'failed';
+            activeJob.speedText = '실패 (스킵)';
+          } else {
+            activeJob.status = 'done';
+            activeJob.completed = activeJob.total;
+            activeJob.percent = 100;
           }
           renderJobQueue();
 
           if (res.cancelled) {
             setStatus('압축 작업이 중단되었습니다.', 'warn');
-          } else if (res.errors && res.errors.length > 0) {
-            setStatus('압축 중 일부 오류가 발생했습니다: ' + res.errors[0], 'error');
+          } else if (hasErrors) {
+            setStatus('압축 중 오류가 발생해 스킵했습니다: ' + res.errors[0], 'error');
           } else {
             const createdPath = (res.destinations && res.destinations.length > 0) ? res.destinations[0] : '';
             const createdName = createdPath ? createdPath.split('\\').pop() : '압축파일.zip';
             setStatus('"' + createdName + '" 파일을 최저 단계(무압축·Store)로 생성했습니다.');
-            await checkAllJobsCompleteForShutdown();
           }
-          scheduleJobAutoRemove(jobId, 600);
-        } catch (err) {
-          job.status = 'cancelled';
-          renderJobQueue();
-          scheduleJobAutoRemove(jobId, 600);
-          setStatus('압축 오류: ' + err.message, 'error');
-        } finally {
-          await refreshBoth(true);
-        }
+        });
       }
 
       async function extractArchive(paneKey, item) {
         const pane = state.panes[paneKey];
         if (!pane || !pane.currentPath || !item || !item.path) return;
 
+        const currentDir = pane.currentPath;
         const jobId = 'job_' + Date.now() + '_' + (jobSeq++);
         const job = {
           id: jobId,
           operation: 'extract',
-          detail: item.name + ' → ' + pane.currentPath,
-          speedText: '-',
+          detail: item.name + ' → ' + currentDir,
+          speedText: '대기 중',
           completed: 0,
           total: 1,
           percent: 0,
-          status: 'running'
+          status: 'queued'
         };
-        jobs.unshift(job);
-        renderJobQueue();
 
-        try {
+        enqueueJob(job, async function (activeJob) {
           const res = await callHost('extractArchive', {
             jobId: jobId,
             archivePath: item.path,
-            currentDir: pane.currentPath
+            currentDir: currentDir
           });
-          job.status = res.cancelled ? 'cancelled' : 'done';
-          if (!res.cancelled) {
-            job.completed = job.total;
-            job.percent = 100;
+          const hasErrors = !!(res.errors && res.errors.length > 0);
+          if (res.cancelled) {
+            activeJob.status = 'cancelled';
+          } else if (hasErrors) {
+            activeJob.status = 'failed';
+            activeJob.speedText = '실패 (스킵)';
+          } else {
+            activeJob.status = 'done';
+            activeJob.completed = activeJob.total;
+            activeJob.percent = 100;
           }
           renderJobQueue();
 
           if (res.cancelled) {
             setStatus('압축 해제 작업이 중단되었습니다.', 'warn');
-          } else if (res.errors && res.errors.length > 0) {
-            setStatus('압축 해제 오류: ' + res.errors[0], 'error');
+          } else if (hasErrors) {
+            setStatus('압축 해제 실패(스킵): ' + res.errors[0], 'error');
           } else {
             const destPath = (res.destinations && res.destinations.length > 0) ? res.destinations[0] : '';
             const folderName = destPath ? destPath.split('\\').pop() : item.name.replace(/\.(zip|7z|rar|tar|gz|tgz)$/i, '');
             setStatus('"' + item.name + '" 압축을 현재 위치의 "' + folderName + '" 폴더에 풀었습니다.');
-            await checkAllJobsCompleteForShutdown();
           }
-          scheduleJobAutoRemove(jobId, 600);
-        } catch (err) {
-          job.status = 'cancelled';
-          renderJobQueue();
-          scheduleJobAutoRemove(jobId, 600);
-          setStatus('압축 해제 오류: ' + err.message, 'error');
-        } finally {
-          await refreshBoth(true);
-        }
+        });
       }
 
       function hideContextMenu() {
         document.getElementById('context-menu').hidden = true;
       }
 
+      let propertiesModalSeq = 0;
+
+      function closePropertiesModal() {
+        const modal = document.getElementById('properties-modal');
+        if (modal) modal.hidden = true;
+      }
+
+      function renderPropAttrs(readOnly, hidden) {
+        const el = document.getElementById('prop-attrs');
+        if (!el) return;
+        el.innerHTML =
+          '<label class="prop-attr-item"><input type="checkbox" disabled' + (readOnly ? ' checked' : '') + '><span>읽기 전용</span></label>' +
+          '<label class="prop-attr-item"><input type="checkbox" disabled' + (hidden ? ' checked' : '') + '><span>숨김</span></label>';
+      }
+
+      function openPropertiesModal(paneKey, item) {
+        const modal = document.getElementById('properties-modal');
+        if (!modal || !item) return;
+
+        const seq = ++propertiesModalSeq;
+        const pane = state.panes[paneKey];
+        const isIsoReadOnly = !!(findMountedIsoByPath(item.path) || (pane && findMountedIsoByPath(pane.currentPath)));
+        const titleEl = document.getElementById('properties-modal-title');
+        const iconEl = document.getElementById('prop-icon');
+        const typeEl = document.getElementById('prop-type');
+        const locEl = document.getElementById('prop-location');
+        const sizeEl = document.getElementById('prop-size');
+        const dateEl = document.getElementById('prop-date');
+
+        titleEl.textContent = item.name + ' 속성';
+        titleEl.title = item.name + ' 속성';
+
+        iconEl.innerHTML = '';
+        if (item.iconUrl) {
+          const img = document.createElement('img');
+          img.className = 'os-file-icon';
+          img.src = item.iconUrl;
+          img.alt = '';
+          img.draggable = false;
+          iconEl.appendChild(img);
+        } else {
+          const iconInfo = getFileIconInfo(item);
+          const span = document.createElement('span');
+          span.className = 'icon ' + iconInfo.cls;
+          span.style.width = '20px';
+          span.style.height = '20px';
+          span.innerHTML = svg(iconInfo.icon);
+          iconEl.appendChild(span);
+        }
+
+        const extUpper = (item.ext || '').replace(/^\./, '').toUpperCase();
+        typeEl.textContent = item.type === 'folder'
+          ? '파일 폴더'
+          : (extUpper ? extUpper + ' 파일' : '파일');
+        locEl.textContent = item.path || (pane ? pane.currentPath : '') || '—';
+
+        if (item.type === 'folder') {
+          sizeEl.textContent = item.isEmpty ? '0 바이트 (빈 폴더)' : '계산 중...';
+        } else {
+          const b = typeof item.sizeBytes === 'number' ? item.sizeBytes : 0;
+          sizeEl.textContent = formatBytes(b) + ' (' + b.toLocaleString('ko-KR') + ' 바이트)';
+        }
+
+        dateEl.textContent = item.date || '—';
+        renderPropAttrs(isIsoReadOnly, !!item.hidden);
+
+        modal.hidden = false;
+        const okBtn = document.getElementById('btn-prop-ok');
+        if (okBtn) okBtn.focus();
+        setStatus('"' + item.name + '" 속성 창을 열었습니다.');
+
+        if (item.path) {
+          callHost('getItemProperties', { path: item.path }).then(function (info) {
+            if (seq !== propertiesModalSeq || modal.hidden || !info) return;
+            if (info.typeLabel) typeEl.textContent = info.typeLabel;
+            if (info.path) locEl.textContent = info.path;
+            if (info.date) dateEl.textContent = info.date;
+            const bytes = typeof info.sizeBytes === 'number' ? info.sizeBytes : 0;
+            if (info.isFolder) {
+              if (info.isEmpty) {
+                sizeEl.textContent = '0 바이트 (빈 폴더)';
+              } else {
+                const fc = Number(info.fileCount || 0).toLocaleString('ko-KR');
+                const dc = Number(info.folderCount || 0).toLocaleString('ko-KR');
+                const suffix = info.sizePartial ? ' 이상' : '';
+                sizeEl.textContent = formatBytes(bytes) + ' (' + bytes.toLocaleString('ko-KR') + ' 바이트 · 파일 ' + fc + '개, 폴더 ' + dc + '개' + suffix + ')';
+              }
+            } else {
+              sizeEl.textContent = formatBytes(bytes) + ' (' + bytes.toLocaleString('ko-KR') + ' 바이트)';
+            }
+            renderPropAttrs(!!info.readOnly || isIsoReadOnly, !!info.hidden);
+          }).catch(function () {
+            if (seq !== propertiesModalSeq || modal.hidden) return;
+            if (item.type === 'folder' && !item.isEmpty) {
+              sizeEl.textContent = '폴더';
+            }
+          });
+        }
+      }
+
       function showContextMenu(x, y, paneKey, item) {
-        setAppTreeMenuOpen(false);
         closeDriveMenus();
         const menu = document.getElementById('context-menu');
         menu.innerHTML = '';
@@ -6985,6 +7170,13 @@
             danger: true,
             onClick: function () { openDeleteConfirm(); }
           });
+          entries.push({ sep: true });
+          entries.push({
+            icon: 'info',
+            label: '속성',
+            kbd: 'Alt+Enter',
+            onClick: function () { openPropertiesModal(paneKey, item); }
+          });
         } else {
           const pane = state.panes[paneKey];
           const curPath = pane.currentPath || '';
@@ -7124,43 +7316,6 @@
           applyTheme(next);
           notifyHost('saveTheme', { theme: next });
         });
-
-        // Interactive App Tree Menu (In front of Workspace Tabs)
-        const appMenuBtn = document.getElementById('btn-app-menu');
-        const appTreeMenu = document.getElementById('app-tree-menu');
-        if (appMenuBtn && appTreeMenu) {
-          appMenuBtn.addEventListener('click', function (e) {
-            e.stopPropagation();
-            const willOpen = appTreeMenu.hidden;
-            hideContextMenu();
-            closeDriveMenus();
-            setAppTreeMenuOpen(willOpen);
-          });
-
-          appTreeMenu.querySelectorAll('[data-tree-toggle]').forEach(function (btn) {
-            btn.addEventListener('click', function (e) {
-              e.stopPropagation();
-              const key = btn.getAttribute('data-tree-toggle');
-              const children = appTreeMenu.querySelector('[data-tree-children="' + key + '"]');
-              const chevron = btn.querySelector('[data-tree-chevron]');
-              if (!children) return;
-              const willExpand = children.hidden;
-              children.hidden = !willExpand;
-              btn.setAttribute('aria-expanded', willExpand ? 'true' : 'false');
-              if (chevron) {
-                chevron.innerHTML = svg(willExpand ? 'expand_more' : 'chevron_right');
-              }
-            });
-          });
-
-          appTreeMenu.addEventListener('click', function (e) {
-            if (e.target && e.target.closest('button[role="menuitem"]')) {
-              setAppTreeMenuOpen(false);
-            } else {
-              e.stopPropagation();
-            }
-          });
-        }
 
         // Pane focus & empty-area context menu
         ['left', 'right'].forEach(function (paneKey) {
@@ -7347,6 +7502,16 @@
         document.getElementById('btn-delete-modal-close').addEventListener('click', closeDeleteConfirmModal);
         document.getElementById('btn-delete-confirm').addEventListener('click', confirmDelete);
 
+        // Properties modal
+        const propModal = document.getElementById('properties-modal');
+        if (propModal) {
+          document.getElementById('btn-prop-ok').addEventListener('click', closePropertiesModal);
+          document.getElementById('btn-prop-close-x').addEventListener('click', closePropertiesModal);
+          propModal.addEventListener('click', function (e) {
+            if (e.target === propModal) closePropertiesModal();
+          });
+        }
+
         // Hidden files visibility toggle
         document.getElementById('chk-show-hidden').addEventListener('change', function (e) {
           state.showHiddenFiles = e.target.checked;
@@ -7368,6 +7533,19 @@
         });
 
         // Progress queue & shutdown-after-complete actions
+        const queueExpandBtn = document.getElementById('btn-queue-expand');
+        if (queueExpandBtn) {
+          queueExpandBtn.addEventListener('click', function () {
+            const lblEl = document.getElementById('queue-expand-label');
+            const iconEl = document.getElementById('queue-expand-icon');
+            queueExpanded = !queueExpanded;
+            syncQueueListHeight();
+            queueExpandBtn.setAttribute('aria-expanded', queueExpanded ? 'true' : 'false');
+            queueExpandBtn.title = queueExpanded ? '대기열 접기 (1개 작업 표시)' : '대기열 펼쳐보기 (남은 작업 수만큼 · 최대 10개 표시)';
+            if (lblEl) lblEl.textContent = queueExpanded ? '접기' : '펼쳐보기';
+            if (iconEl) iconEl.innerHTML = svg(queueExpanded ? 'expand_more' : 'expand_less');
+          });
+        }
         document.getElementById('btn-cancel-shutdown').addEventListener('click', function () {
           cancelScheduledShutdown(false);
         });
@@ -7539,11 +7717,10 @@
           }
         });
 
-        // Global click to hide context menu, drive popovers & app tree menu
+        // Global click to hide context menu & drive popovers
         document.addEventListener('click', function () {
           hideContextMenu();
           closeDriveMenus();
-          setAppTreeMenuOpen(false);
         });
 
         // Keyboard Shortcuts
@@ -7557,6 +7734,15 @@
             if (e.key === 'Control' && !dragState.copyMode) {
               dragState.copyMode = true;
               updateDragTarget(dragState.lastX, dragState.lastY);
+              return;
+            }
+          }
+
+          const propModalEl = document.getElementById('properties-modal');
+          if (propModalEl && !propModalEl.hidden) {
+            if (e.key === 'Escape' || e.key === 'Enter') {
+              e.preventDefault();
+              closePropertiesModal();
               return;
             }
           }
@@ -7585,10 +7771,10 @@
           if (e.key === 'Escape') {
             hideContextMenu();
             closeDriveMenus();
-            setAppTreeMenuOpen(false);
             closeDeleteConfirmModal();
             closeTransferConfirmModal();
             closeBackupSettingsModal();
+            closePropertiesModal();
             document.getElementById('network-modal').hidden = true;
             document.getElementById('newfolder-modal').hidden = true;
             document.getElementById('newfile-modal').hidden = true;
@@ -7636,6 +7822,12 @@
           } else if (e.key === 'Delete') {
             e.preventDefault();
             openDeleteConfirm();
+          } else if (e.altKey && e.key === 'Enter') {
+            e.preventDefault();
+            const selItems = state.panes[state.activePane].items.filter(function (i) { return i.selected; });
+            if (selItems.length > 0) {
+              openPropertiesModal(state.activePane, selItems[0]);
+            }
           } else if (e.altKey && e.key === 'ArrowLeft') {
             e.preventDefault();
             goBackPane(state.activePane);
