@@ -247,3 +247,14 @@ Component implementations live as individual HTML sticker sheet files in
 - **Breadcrumb** → `@components/breadcrumb.html` — `breadcrumb-standard`, `breadcrumb-with-icon`
 - **Button** → `@components/button.html` — `button-primary`, `button-icon`, `button-with-icon`
 - **Table** → `@components/table.html` — `table-standard`, `table-interactive`, `table-selectable`
+
+## Screens
+
+- `screens/dual-file-explorer.html` — 메인 듀얼 파일 탐색기 (상단 타이틀바 Wi-Fi 상태 버튼 포함)
+- `screens/drive-dropdown.html` — 드라이브 및 네트워크 경로 드롭다운
+- `screens/delete-confirm.html` — 선택 삭제 확인 모달
+- `screens/folder-context-menu.html` — 폴더 우클릭 컨텍스트 메뉴
+- `screens/empty-area-context-menu.html` — 파일 목록 여백 우클릭 메뉴
+- `screens/copy-move-confirm.html` — 복사·이동 확인 모달
+- `screens/backup-settings.html` — 타임스탬프 백업 설정 모달
+- `screens/wifi-connect.html` — Wi-Fi 연결 및 로컬 장비·NAS 망 관리 모달 (유선/무선 동시 상태, IP 대역 충돌 경고, 게이트웨이 바로 열기)

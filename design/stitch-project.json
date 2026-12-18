@@ -8,7 +8,7 @@
                         "file":  "screens/dual-file-explorer.html",
                         "deviceType":  "DESKTOP",
                         "title":  "듀얼 파일 탐색기",
-                        "height":  1294
+                        "height":  1359
                     },
                     {
                         "name":  "projects/2409005652517213678/screens/node_3160872126394739987",
@@ -16,7 +16,7 @@
                         "file":  "screens/drive-dropdown.html",
                         "deviceType":  "DESKTOP",
                         "title":  "드라이브 드롭박스 디자인",
-                        "height":  1365
+                        "height":  1812
                     },
                     {
                         "name":  "projects/2409005652517213678/screens/node_6301408908743267768",
@@ -24,7 +24,7 @@
                         "file":  "screens/delete-confirm.html",
                         "deviceType":  "DESKTOP",
                         "title":  "선택 삭제 확인 화면",
-                        "height":  1365
+                        "height":  1359
                     },
                     {
                         "name":  "projects/2409005652517213678/screens/node_1163385430316599228",
@@ -32,7 +32,7 @@
                         "file":  "screens/folder-context-menu.html",
                         "deviceType":  "DESKTOP",
                         "title":  "폴더 우클릭 메뉴 화면",
-                        "height":  1365
+                        "height":  1359
                     },
                     {
                         "name":  "projects/2409005652517213678/screens/node_4695399169696747926",
@@ -40,7 +40,7 @@
                         "file":  "screens/empty-area-context-menu.html",
                         "deviceType":  "DESKTOP",
                         "title":  "파일목록 여백 우클릭 메뉴 화면",
-                        "height":  1363
+                        "height":  1357
                     },
                     {
                         "name":  "projects/2409005652517213678/screens/node_17579157307070491201",
@@ -48,7 +48,7 @@
                         "file":  "screens/copy-move-confirm.html",
                         "deviceType":  "DESKTOP",
                         "title":  "복사·이동 확인 팝업 화면",
-                        "height":  1445
+                        "height":  1439
                     },
                     {
                         "name":  "projects/2409005652517213678/screens/node_16276284792387860899",
@@ -56,7 +56,15 @@
                         "file":  "screens/backup-settings.html",
                         "deviceType":  "DESKTOP",
                         "title":  "백업 설정 팝업 화면",
-                        "height":  1365
+                        "height":  1359
+                    },
+                    {
+                        "name":  "local/screens/wifi-connect",
+                        "width":  1280,
+                        "file":  "screens/wifi-connect.html",
+                        "deviceType":  "DESKTOP",
+                        "title":  "Wi-Fi 연결 팝업 화면",
+                        "height":  1359
                     }
                 ],
     "designSystem":  {

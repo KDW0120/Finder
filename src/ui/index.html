@@ -337,6 +337,351 @@
       color: var(--on-error);
     }
 
+    /* Wi-Fi Caption Pill & Modal */
+    .wifi-caption-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      height: 26px;
+      padding: 0 9px;
+      margin-right: 4px;
+      border: 1px solid var(--outline-variant);
+      border-radius: var(--radius-full);
+      background: var(--surface-container-low);
+      color: var(--on-surface-variant);
+      font-family: var(--font-body);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      max-width: 190px;
+      transition: background-color var(--t-state), color var(--t-state), border-color var(--t-state);
+    }
+
+    .wifi-caption-btn:hover {
+      background: var(--surface-container-high);
+      color: var(--on-surface);
+    }
+
+    .wifi-caption-btn.connected {
+      background: var(--surface-variant);
+      color: var(--primary);
+      border-color: var(--primary);
+    }
+
+    .wifi-caption-btn.conflict {
+      background: rgba(144, 77, 0, 0.14);
+      color: var(--secondary);
+      border-color: var(--secondary);
+    }
+
+    .wifi-caption-label {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      max-width: 135px;
+    }
+
+    .wifi-summary-strip {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .wifi-summary-card {
+      padding: 9px 11px;
+      border: 1px solid var(--outline-variant);
+      border-radius: var(--radius-default);
+      background: var(--surface-container-low);
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      min-width: 0;
+    }
+
+    .wifi-summary-card.active {
+      border-color: var(--primary);
+      background: var(--surface-variant);
+    }
+
+    .wifi-summary-title {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--on-surface-variant);
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .wifi-summary-val {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--on-surface);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .wifi-summary-sub {
+      font-size: 11.5px;
+      color: var(--on-surface-variant);
+      font-family: var(--font-mono);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .wifi-connected-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 10px 12px;
+      margin-bottom: 12px;
+      border-radius: var(--radius-default);
+      background: var(--surface-container-low);
+      border: 1px solid var(--outline-variant);
+    }
+
+    .wifi-connected-meta {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      font-size: 12px;
+      color: var(--on-surface-variant);
+      min-width: 0;
+    }
+
+    .wifi-connected-meta strong {
+      color: var(--primary);
+      font-size: 13px;
+    }
+
+    .wifi-connected-btns {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .wifi-alert {
+      padding: 10px 12px;
+      border-radius: var(--radius-default);
+      font-size: 12.5px;
+      line-height: 1.45;
+      margin-bottom: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .wifi-alert.warn {
+      background: rgba(144, 77, 0, 0.12);
+      border: 1px solid var(--secondary);
+      color: var(--on-surface);
+    }
+
+    .wifi-alert.error {
+      background: var(--error-container);
+      border: 1px solid var(--error);
+      color: var(--on-error-container);
+    }
+
+    .wifi-list-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 6px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--on-surface-variant);
+    }
+
+    .wifi-list {
+      list-style: none;
+      max-height: 220px;
+      overflow-y: auto;
+      border: 1px solid var(--outline-variant);
+      border-radius: var(--radius-default);
+      background: var(--surface-container-lowest);
+      margin-bottom: 12px;
+    }
+
+    .wifi-list-empty {
+      padding: 20px 14px;
+      text-align: center;
+      font-size: 12.5px;
+      color: var(--on-surface-variant);
+    }
+
+    .wifi-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 9px 12px;
+      border-bottom: 1px solid var(--surface-container-high);
+      cursor: pointer;
+      transition: background-color var(--t-state);
+    }
+
+    .wifi-item:last-child {
+      border-bottom: none;
+    }
+
+    .wifi-item:hover {
+      background: var(--surface-container-low);
+    }
+
+    .wifi-item.selected {
+      background: var(--surface-variant);
+    }
+
+    .wifi-item-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .wifi-signal-bars {
+      display: inline-flex;
+      align-items: flex-end;
+      gap: 2px;
+      height: 14px;
+      width: 18px;
+      flex-shrink: 0;
+    }
+
+    .wifi-signal-bars span {
+      width: 3px;
+      border-radius: 1px;
+      background: var(--outline-variant);
+    }
+
+    .wifi-signal-bars span.on {
+      background: var(--primary);
+    }
+
+    .wifi-item-info {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 0;
+    }
+
+    .wifi-item-ssid-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      min-width: 0;
+    }
+
+    .wifi-item-ssid {
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--on-surface);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .wifi-badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 1px 6px;
+      border-radius: var(--radius-full);
+      font-size: 10.5px;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+
+    .wifi-badge.connected {
+      background: var(--primary);
+      color: var(--on-primary);
+    }
+
+    .wifi-badge.saved {
+      background: var(--surface-container-high);
+      color: var(--on-surface-variant);
+    }
+
+    .wifi-item-meta {
+      font-size: 11.5px;
+      color: var(--on-surface-variant);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .wifi-item-right {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+      font-size: 11.5px;
+      font-family: var(--font-mono);
+      color: var(--on-surface-variant);
+    }
+
+    .wifi-connect-panel {
+      padding: 12px;
+      border: 1px solid var(--outline-variant);
+      border-radius: var(--radius-default);
+      background: var(--surface-container-low);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .wifi-connect-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .wifi-connect-ssid {
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--on-surface);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .wifi-password-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .wifi-password-row .text-input {
+      flex: 1;
+    }
+
+    .wifi-check-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      font-size: 12px;
+      color: var(--on-surface-variant);
+    }
+
+    .wifi-check-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+    }
+
+    .wifi-check-label input {
+      accent-color: var(--primary);
+    }
+
     /* Command Bar */
     .command-bar-wrap {
       padding: 8px 16px;
@@ -2881,6 +3226,10 @@
           <div id="caption-drag" class="caption-drag-spacer" aria-hidden="true"></div>
         </div>
         <div class="caption-controls" role="group" aria-label="창 제어">
+          <button id="btn-wifi" type="button" class="wifi-caption-btn" title="Wi-Fi 연결 및 로컬 장비 망 관리" aria-label="Wi-Fi 연결 관리">
+            <span id="wifi-caption-icon" class="icon" style="width:15px;height:15px;" data-icon="wifi_off"></span>
+            <span id="wifi-caption-label" class="wifi-caption-label">Wi-Fi</span>
+          </button>
           <button id="btn-theme" type="button" class="caption-btn" title="라이트/다크 테마 전환" aria-label="테마 전환">
             <span class="icon" style="width:16px;height:16px;" data-icon="dark_mode"></span>
           </button>
@@ -3286,6 +3635,110 @@
         </div>
         <ul id="saved-synology-list" class="saved-network-list"></ul>
       </div>
+    </div>
+  </div>
+
+  <!-- Wi-Fi Connection & Local Device Network Modal -->
+  <div id="wifi-modal" hidden role="dialog" aria-modal="true" aria-labelledby="wifi-modal-title" class="modal-backdrop">
+    <div class="modal-card" style="width:min(540px, 94vw);">
+      <div class="modal-header">
+        <div class="modal-title-group">
+          <span class="icon color-primary" style="width:20px;height:20px;" data-icon="wifi"></span>
+          <h2 id="wifi-modal-title" class="modal-title">Wi-Fi 연결 (로컬 장비 · NAS 망)</h2>
+        </div>
+        <div style="display:flex; align-items:center; gap:4px;">
+          <button id="wifi-refresh-btn" type="button" class="btn btn-secondary btn-sm" title="주변 Wi-Fi 다시 스캔">
+            <span class="icon" style="width:15px;height:15px;" data-icon="refresh"></span>
+            <span>스캔</span>
+          </button>
+          <button id="wifi-modal-close" type="button" class="caption-btn" aria-label="닫기">
+            <span class="icon" style="width:18px;height:18px;" data-icon="close"></span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Dual Network Summary (Ethernet + Wi-Fi) -->
+      <div class="wifi-summary-strip">
+        <div id="wifi-eth-card" class="wifi-summary-card">
+          <div class="wifi-summary-title">
+            <span class="icon" style="width:14px;height:14px;" data-icon="lan"></span>
+            <span>유선 (이더넷)</span>
+          </div>
+          <div id="wifi-eth-status" class="wifi-summary-val">확인 중...</div>
+          <div id="wifi-eth-ip" class="wifi-summary-sub">—</div>
+        </div>
+        <div id="wifi-wlan-card" class="wifi-summary-card">
+          <div class="wifi-summary-title">
+            <span class="icon" style="width:14px;height:14px;" data-icon="wifi"></span>
+            <span>무선 (Wi-Fi)</span>
+          </div>
+          <div id="wifi-wlan-status" class="wifi-summary-val">확인 중...</div>
+          <div id="wifi-wlan-ip" class="wifi-summary-sub">—</div>
+        </div>
+      </div>
+
+      <!-- Connected Wi-Fi Quick Actions -->
+      <div id="wifi-connected-box" class="wifi-connected-actions" hidden>
+        <div class="wifi-connected-meta">
+          <strong id="wifi-conn-ssid-text">—</strong>
+          <span id="wifi-conn-detail-text">—</span>
+        </div>
+        <div class="wifi-connected-btns">
+          <button id="wifi-open-gateway-btn" type="button" class="btn btn-primary btn-sm" hidden>게이트웨이 열기</button>
+          <button id="wifi-open-netmodal-btn" type="button" class="btn btn-secondary btn-sm">경로 등록</button>
+          <button id="wifi-disconnect-btn" type="button" class="btn btn-destructive-outline btn-sm">연결 해제</button>
+        </div>
+      </div>
+
+      <!-- Subnet Conflict Warning -->
+      <div id="wifi-conflict-alert" class="wifi-alert warn" hidden>
+        <div id="wifi-conflict-text"></div>
+      </div>
+
+      <!-- Error / Location Permission Guide -->
+      <div id="wifi-error-alert" class="wifi-alert error" hidden>
+        <div id="wifi-error-text"></div>
+        <div id="wifi-location-btn-wrap" hidden>
+          <button id="wifi-open-location-btn" type="button" class="btn btn-secondary btn-sm">Windows 위치 설정 열기</button>
+        </div>
+      </div>
+
+      <!-- Available Networks List -->
+      <div class="wifi-list-header">
+        <span>주변 Wi-Fi 네트워크</span>
+        <span id="wifi-network-count" class="saved-networks-count">0개</span>
+      </div>
+      <ul id="wifi-network-list" class="wifi-list">
+        <li class="wifi-list-empty">주변 Wi-Fi 목록을 스캔하는 중입니다...</li>
+      </ul>
+
+      <!-- Selected Network Connect Form -->
+      <form id="wifi-connect-form" class="wifi-connect-panel" hidden>
+        <div class="wifi-connect-head">
+          <span id="wifi-selected-ssid" class="wifi-connect-ssid">—</span>
+          <span id="wifi-selected-sec" class="wifi-badge saved">—</span>
+        </div>
+        <div id="wifi-password-field" class="field" style="gap:5px;">
+          <label for="wifi-password-input">Wi-Fi 비밀번호</label>
+          <div class="wifi-password-row">
+            <input id="wifi-password-input" type="password" class="text-input mono" autocomplete="off" placeholder="비밀번호 입력">
+            <button id="wifi-toggle-pw" type="button" class="btn btn-secondary btn-sm" title="비밀번호 표시/숨김" aria-label="비밀번호 표시 전환">
+              <span id="wifi-toggle-pw-icon" class="icon" style="width:16px;height:16px;" data-icon="visibility"></span>
+            </button>
+          </div>
+        </div>
+        <div class="wifi-check-row">
+          <label class="wifi-check-label">
+            <input id="wifi-autoconnect-chk" type="checkbox">
+            <span>다음부터 자동 연결 허용 (권장: 해제)</span>
+          </label>
+          <button id="wifi-forget-btn" type="button" class="saved-network-del" hidden>저장 프로필 삭제</button>
+        </div>
+        <div class="modal-actions" style="margin-top:2px;">
+          <button id="wifi-connect-cancel" type="button" class="btn btn-secondary btn-sm">선택 취소</button>
+          <button id="wifi-connect-submit" type="submit" class="btn btn-primary btn-sm">연결</button>
+        </div>
+      </form>
     </div>
   </div>
 
@@ -3732,7 +4185,10 @@
         eject: '<svg viewBox="0 0 24 24"><path d="M5 17h14v2H5zm7-12L5.33 15h13.34z"/></svg>',
         menu: '<svg viewBox="0 0 24 24"><path d="M3 18h18v-2H3v2zm0-5h18v-2H3v2zm0-7v2h18V6H3z"/></svg>',
         edit_note: '<svg viewBox="0 0 24 24"><path d="M3 10h11v2H3v-2zm0-4h11v2H3V6zm0 8h7v2H3v-2zm13.01-1.13.71-.71a.996.996 0 0 1 1.41 0l.71.71c.39.39.39 1.02 0 1.41l-.71.71-2.12-2.12zm-.71.71-5.3 5.3V21h2.12l5.3-5.3-2.12-2.12z"/></svg>',
-        settings: '<svg viewBox="0 0 24 24"><path d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58a.49.49 0 0 0 .12-.61l-1.92-3.32a.488.488 0 0 0-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54a.484.484 0 0 0-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58a.49.49 0 0 0-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z"/></svg>'
+        settings: '<svg viewBox="0 0 24 24"><path d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58a.49.49 0 0 0 .12-.61l-1.92-3.32a.488.488 0 0 0-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54a.484.484 0 0 0-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58a.49.49 0 0 0-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z"/></svg>',
+        wifi: '<svg viewBox="0 0 24 24"><path d="M1 9l2 2c4.97-4.97 13.03-4.97 18 0l2-2C16.93 2.93 7.08 2.93 1 9zm8 8 3 3 3-3a4.237 4.237 0 0 0-6 0zm-4-4 2 2a7.074 7.074 0 0 1 10 0l2-2C15.14 9.14 8.87 9.14 5 13z"/></svg>',
+        wifi_off: '<svg viewBox="0 0 24 24"><path d="M22.99 9C19.15 5.16 13.8 3.76 8.84 4.78l2.52 2.52c3.47-.17 6.99 1.05 9.63 3.7l2-2zm-4 4c-1.29-1.29-2.84-2.13-4.49-2.56l3.53 3.53.96-.97zM2 3.05 5.07 6.1C3.6 6.82 2.22 7.78 1 9l1.99 2c1.24-1.24 2.67-2.16 4.2-2.77l2.24 2.24A9.86 9.86 0 0 0 5 13l2 2a7.074 7.074 0 0 1 5.02-2.07l1.8 1.8c-1.87-.14-3.79.48-5.22 1.91L12 20l3.5-3.5 3.45 3.45 1.27-1.27L3.27 1.78 2 3.05z"/></svg>',
+        lock: '<svg viewBox="0 0 24 24"><path d="M18 8h-1V6c0-2.76-2.24-5-5-5S7 3.24 7 6v2H6c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V10c0-1.1-.9-2-2-2zm-6 9c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2zm3.1-9H8.9V6c0-1.71 1.39-3.1 3.1-3.1 1.71 0 3.1 1.39 3.1 3.1v2z"/></svg>'
       };
 
       function svg(name) {
@@ -4630,14 +5086,339 @@
         };
       }
 
-      function openNetworkModal(paneKey, focusAlias) {
+      function openNetworkModal(paneKey, focusAlias, prefillPath) {
         window.__pendingNetworkPane = paneKey || state.activePane;
         closeDriveMenus();
         document.getElementById('net-alias').value = '';
-        document.getElementById('net-path').value = '\\\\';
+        document.getElementById('net-path').value = prefillPath || '\\\\';
         renderSavedNetworks();
         document.getElementById('network-modal').hidden = false;
         if (focusAlias) document.getElementById('net-alias').focus();
+      }
+
+      // ===== Wi-Fi Connection Manager =====
+      const wifiState = {
+        status: null,
+        selectedSsid: '',
+        busy: false
+      };
+
+      function updateWifiCaptionButton(st) {
+        const btn = document.getElementById('btn-wifi');
+        const iconEl = document.getElementById('wifi-caption-icon');
+        const labelEl = document.getElementById('wifi-caption-label');
+        if (!btn || !iconEl || !labelEl) return;
+
+        btn.classList.remove('connected', 'conflict');
+        if (st && st.isConnected && st.connectedSsid) {
+          iconEl.innerHTML = svg('wifi');
+          labelEl.textContent = st.connectedSsid;
+          btn.classList.add(st.subnetConflict ? 'conflict' : 'connected');
+          let tip = 'Wi-Fi 연결됨: ' + st.connectedSsid;
+          if (st.wifiIp) tip += ' (' + st.wifiIp + ')';
+          if (st.subnetConflict) tip += ' · 유선 IP 대역 충돌 주의';
+          btn.title = tip;
+        } else {
+          iconEl.innerHTML = svg('wifi_off');
+          labelEl.textContent = 'Wi-Fi';
+          btn.title = (st && st.available === false)
+            ? 'Wi-Fi 어댑터를 찾을 수 없습니다'
+            : 'Wi-Fi 연결 안 됨 (클릭하여 로컬 장비/NAS Wi-Fi 연결)';
+        }
+      }
+
+      async function refreshWifiHeaderStatus() {
+        try {
+          const st = await callHost('wifiStatus', {});
+          wifiState.status = st;
+          updateWifiCaptionButton(st);
+        } catch (err) {
+          // Non-fatal on startup
+        }
+      }
+
+      function renderSignalBarsHtml(quality) {
+        const q = Number(quality) || 0;
+        const level = q >= 75 ? 4 : q >= 50 ? 3 : q >= 25 ? 2 : q > 0 ? 1 : 0;
+        const heights = [4, 7, 10, 14];
+        let html = '<span class="wifi-signal-bars" title="신호 세기 ' + q + '%">';
+        for (let i = 0; i < 4; i++) {
+          html += '<span class="' + (i < level ? 'on' : '') + '" style="height:' + heights[i] + 'px;"></span>';
+        }
+        html += '</span>';
+        return html;
+      }
+
+      function renderWifiModal(st) {
+        wifiState.status = st;
+        updateWifiCaptionButton(st);
+
+        const ethCard = document.getElementById('wifi-eth-card');
+        const ethStatus = document.getElementById('wifi-eth-status');
+        const ethIp = document.getElementById('wifi-eth-ip');
+        const wlanCard = document.getElementById('wifi-wlan-card');
+        const wlanStatus = document.getElementById('wifi-wlan-status');
+        const wlanIp = document.getElementById('wifi-wlan-ip');
+
+        if (st && st.ethernetConnected) {
+          ethCard.classList.add('active');
+          ethStatus.textContent = '연결됨 (' + (st.ethernetName || '이더넷') + ')';
+          ethIp.textContent = st.ethernetIp + (st.ethernetSubnetCidr ? ' · ' + st.ethernetSubnetCidr : '');
+        } else {
+          ethCard.classList.remove('active');
+          ethStatus.textContent = '연결 안 됨';
+          ethIp.textContent = '—';
+        }
+
+        if (st && st.isConnected) {
+          wlanCard.classList.add('active');
+          wlanStatus.textContent = '연결됨 · ' + (st.connectedSsid || 'Wi-Fi');
+          wlanIp.textContent = st.wifiIp
+            ? (st.wifiIp + (st.wifiGateway ? ' (GW ' + st.wifiGateway + ')' : ''))
+            : 'IP 할당 중...';
+        } else if (st && !st.available) {
+          wlanCard.classList.remove('active');
+          wlanStatus.textContent = '어댑터 없음';
+          wlanIp.textContent = '—';
+        } else {
+          wlanCard.classList.remove('active');
+          wlanStatus.textContent = '연결 안 됨';
+          wlanIp.textContent = st && st.adapterName ? st.adapterName : '—';
+        }
+
+        // Connected Wi-Fi quick action box
+        const connBox = document.getElementById('wifi-connected-box');
+        const connSsidText = document.getElementById('wifi-conn-ssid-text');
+        const connDetailText = document.getElementById('wifi-conn-detail-text');
+        const openGwBtn = document.getElementById('wifi-open-gateway-btn');
+        if (st && st.isConnected) {
+          connBox.hidden = false;
+          connSsidText.textContent = st.connectedSsid + ' (' + (st.signalQuality || 0) + '%)';
+          const parts = [];
+          if (st.wifiIp) parts.push('내 IP: ' + st.wifiIp);
+          if (st.wifiGateway) parts.push('게이트웨이: ' + st.wifiGateway);
+          if (st.securityLabel) parts.push(st.securityLabel);
+          connDetailText.textContent = parts.join(' · ') || 'Wi-Fi 연결됨';
+          if (st.wifiGateway) {
+            openGwBtn.hidden = false;
+            openGwBtn.textContent = '\\\\' + st.wifiGateway + ' 열기';
+          } else {
+            openGwBtn.hidden = true;
+          }
+        } else {
+          connBox.hidden = true;
+        }
+
+        // Subnet conflict warning
+        const conflictBox = document.getElementById('wifi-conflict-alert');
+        const conflictText = document.getElementById('wifi-conflict-text');
+        if (st && st.subnetConflict && st.subnetConflictMessage) {
+          conflictBox.hidden = false;
+          conflictText.textContent = st.subnetConflictMessage;
+        } else {
+          conflictBox.hidden = true;
+        }
+
+        // Error / location permission guide
+        const errBox = document.getElementById('wifi-error-alert');
+        const errText = document.getElementById('wifi-error-text');
+        const locWrap = document.getElementById('wifi-location-btn-wrap');
+        if (st && st.errorMessage) {
+          errBox.hidden = false;
+          errText.textContent = st.errorMessage;
+          locWrap.hidden = !st.locationPermissionDenied;
+        } else {
+          errBox.hidden = true;
+          locWrap.hidden = true;
+        }
+
+        // Network list
+        const listEl = document.getElementById('wifi-network-list');
+        const countEl = document.getElementById('wifi-network-count');
+        const nets = (st && Array.isArray(st.networks)) ? st.networks : [];
+        countEl.textContent = nets.length + '개';
+        listEl.innerHTML = '';
+
+        if (nets.length === 0) {
+          const li = document.createElement('li');
+          li.className = 'wifi-list-empty';
+          li.textContent = (st && st.locationPermissionDenied)
+            ? 'Windows 위치 권한이 허용되면 주변 Wi-Fi 목록이 표시됩니다.'
+            : '검색된 Wi-Fi 네트워크가 없습니다. 상단 [스캔] 버튼을 눌러 다시 검색해 보세요.';
+          listEl.appendChild(li);
+          updateWifiConnectForm(null);
+          return;
+        }
+
+        let selectedObj = null;
+        nets.forEach(function (net) {
+          if (wifiState.selectedSsid && net.ssid === wifiState.selectedSsid) {
+            selectedObj = net;
+          }
+          const li = document.createElement('li');
+          li.className = 'wifi-item' + (net.ssid === wifiState.selectedSsid ? ' selected' : '');
+          li.setAttribute('role', 'option');
+          li.setAttribute('aria-selected', net.ssid === wifiState.selectedSsid ? 'true' : 'false');
+
+          const left = document.createElement('div');
+          left.className = 'wifi-item-left';
+          left.innerHTML = renderSignalBarsHtml(net.signalQuality);
+
+          const info = document.createElement('div');
+          info.className = 'wifi-item-info';
+
+          const ssidRow = document.createElement('div');
+          ssidRow.className = 'wifi-item-ssid-row';
+
+          const ssidSpan = document.createElement('span');
+          ssidSpan.className = 'wifi-item-ssid';
+          ssidSpan.textContent = net.ssid;
+          ssidRow.appendChild(ssidSpan);
+
+          if (net.isConnected) {
+            const b = document.createElement('span');
+            b.className = 'wifi-badge connected';
+            b.textContent = '연결됨';
+            ssidRow.appendChild(b);
+          } else if (net.hasProfile) {
+            const b = document.createElement('span');
+            b.className = 'wifi-badge saved';
+            b.textContent = '저장됨';
+            ssidRow.appendChild(b);
+          }
+
+          const meta = document.createElement('div');
+          meta.className = 'wifi-item-meta';
+          meta.textContent = net.securityLabel || (net.securityEnabled ? '보안' : '개방형');
+
+          info.appendChild(ssidRow);
+          info.appendChild(meta);
+          left.appendChild(info);
+
+          const right = document.createElement('div');
+          right.className = 'wifi-item-right';
+          if (net.securityEnabled) {
+            const lockSpan = document.createElement('span');
+            lockSpan.className = 'icon';
+            lockSpan.style.width = '14px';
+            lockSpan.style.height = '14px';
+            lockSpan.innerHTML = svg('lock');
+            right.appendChild(lockSpan);
+          }
+          const pctSpan = document.createElement('span');
+          pctSpan.textContent = (net.signalQuality || 0) + '%';
+          right.appendChild(pctSpan);
+
+          li.appendChild(left);
+          li.appendChild(right);
+
+          li.addEventListener('click', function () {
+            if (wifiState.busy) return;
+            wifiState.selectedSsid = net.ssid;
+            renderWifiModal(wifiState.status);
+            const pwInput = document.getElementById('wifi-password-input');
+            if (pwInput && !document.getElementById('wifi-password-field').hidden && !net.hasProfile) {
+              pwInput.focus();
+            }
+          });
+
+          listEl.appendChild(li);
+        });
+
+        updateWifiConnectForm(selectedObj);
+      }
+
+      function updateWifiConnectForm(net) {
+        const form = document.getElementById('wifi-connect-form');
+        const ssidEl = document.getElementById('wifi-selected-ssid');
+        const secEl = document.getElementById('wifi-selected-sec');
+        const pwField = document.getElementById('wifi-password-field');
+        const pwInput = document.getElementById('wifi-password-input');
+        const forgetBtn = document.getElementById('wifi-forget-btn');
+        const submitBtn = document.getElementById('wifi-connect-submit');
+
+        if (!net) {
+          form.hidden = true;
+          return;
+        }
+
+        form.hidden = false;
+        ssidEl.textContent = net.ssid;
+        secEl.textContent = net.securityLabel || (net.securityEnabled ? '보안' : '개방형');
+        pwInput.value = '';
+        pwInput.type = 'password';
+        document.getElementById('wifi-toggle-pw-icon').innerHTML = svg('visibility');
+
+        if (!net.securityEnabled) {
+          pwField.hidden = true;
+          pwInput.required = false;
+        } else {
+          pwField.hidden = false;
+          pwInput.required = !net.hasProfile;
+          pwInput.placeholder = net.hasProfile
+            ? '저장된 프로필로 바로 연결 (비번 변경 시 입력)'
+            : 'Wi-Fi 비밀번호 입력 (8자 이상)';
+        }
+
+        forgetBtn.hidden = !net.hasProfile;
+        submitBtn.disabled = wifiState.busy;
+        submitBtn.textContent = net.isConnected
+          ? '다시 연결'
+          : (net.hasProfile ? '연결 (저장 프로필)' : '연결');
+      }
+
+      function setWifiBusy(busy, labelText) {
+        wifiState.busy = busy;
+        const refreshBtn = document.getElementById('wifi-refresh-btn');
+        const submitBtn = document.getElementById('wifi-connect-submit');
+        const discBtn = document.getElementById('wifi-disconnect-btn');
+        if (refreshBtn) refreshBtn.disabled = busy;
+        if (discBtn) discBtn.disabled = busy;
+        if (submitBtn) {
+          submitBtn.disabled = busy;
+          if (busy && labelText) submitBtn.textContent = labelText;
+        }
+      }
+
+      async function scanWifiNetworks(rescan) {
+        const listEl = document.getElementById('wifi-network-list');
+        if (listEl && rescan) {
+          listEl.innerHTML = '<li class="wifi-list-empty">주변 Wi-Fi 네트워크를 스캔하고 있습니다...</li>';
+        }
+        setWifiBusy(true);
+        let failed = false;
+        try {
+          const st = await callHost('wifiScan', { rescan: !!rescan });
+          renderWifiModal(st);
+        } catch (err) {
+          failed = true;
+          const errBox = document.getElementById('wifi-error-alert');
+          const errText = document.getElementById('wifi-error-text');
+          const locWrap = document.getElementById('wifi-location-btn-wrap');
+          if (errBox && errText) {
+            errBox.hidden = false;
+            errText.textContent = 'Wi-Fi 조회 오류: ' + err.message;
+            if (locWrap) locWrap.hidden = true;
+          }
+          setStatus('Wi-Fi 조회 실패: ' + err.message, 'error');
+        } finally {
+          setWifiBusy(false);
+          if (!failed && wifiState.status) renderWifiModal(wifiState.status);
+        }
+      }
+
+      function openWifiModal() {
+        closeDriveMenus();
+        hideContextMenu();
+        wifiState.selectedSsid = '';
+        document.getElementById('wifi-autoconnect-chk').checked = false;
+        document.getElementById('wifi-modal').hidden = false;
+        scanWifiNetworks(true);
+      }
+
+      function closeWifiModal() {
+        const m = document.getElementById('wifi-modal');
+        if (m) m.hidden = true;
       }
 
       function openSynologyModal(paneKey, focusQcId) {
@@ -8340,6 +9121,139 @@
           await connectAndOpenSynology(window.__pendingSynologyPane || state.activePane, qcid, alias, false);
         });
 
+        // Wi-Fi modal & caption button
+        const btnWifi = document.getElementById('btn-wifi');
+        if (btnWifi) {
+          btnWifi.addEventListener('click', openWifiModal);
+        }
+        document.getElementById('wifi-modal-close').addEventListener('click', closeWifiModal);
+        document.getElementById('wifi-modal').addEventListener('click', function (e) {
+          if (e.target === this && !wifiState.busy) closeWifiModal();
+        });
+        document.getElementById('wifi-refresh-btn').addEventListener('click', function () {
+          if (!wifiState.busy) scanWifiNetworks(true);
+        });
+        document.getElementById('wifi-open-location-btn').addEventListener('click', function () {
+          callHost('openLocationSettings', {}).catch(function () {});
+        });
+        document.getElementById('wifi-toggle-pw').addEventListener('click', function () {
+          const inp = document.getElementById('wifi-password-input');
+          const icon = document.getElementById('wifi-toggle-pw-icon');
+          const show = inp.type === 'password';
+          inp.type = show ? 'text' : 'password';
+          icon.innerHTML = svg(show ? 'visibility_off' : 'visibility');
+          inp.focus();
+        });
+        document.getElementById('wifi-connect-cancel').addEventListener('click', function () {
+          if (wifiState.busy) return;
+          wifiState.selectedSsid = '';
+          if (wifiState.status) renderWifiModal(wifiState.status);
+        });
+        document.getElementById('wifi-open-gateway-btn').addEventListener('click', async function () {
+          const gw = wifiState.status && wifiState.status.wifiGateway;
+          if (!gw) return;
+          const unc = '\\\\' + gw;
+          closeWifiModal();
+          setStatus(unc + ' 네트워크 경로를 열고 있습니다...');
+          await loadDirectory(state.activePane, unc);
+        });
+        document.getElementById('wifi-open-netmodal-btn').addEventListener('click', function () {
+          const gw = wifiState.status && wifiState.status.wifiGateway;
+          const ip = wifiState.status && wifiState.status.wifiIp;
+          let prefill = '\\\\';
+          if (gw) {
+            prefill = '\\\\' + gw + '\\';
+          } else if (ip && ip.split('.').length === 4) {
+            const p = ip.split('.');
+            prefill = '\\\\' + p[0] + '.' + p[1] + '.' + p[2] + '.';
+          }
+          closeWifiModal();
+          openNetworkModal(state.activePane, true, prefill);
+        });
+        document.getElementById('wifi-disconnect-btn').addEventListener('click', async function () {
+          if (wifiState.busy) return;
+          setWifiBusy(true);
+          setStatus('Wi-Fi 연결을 해제하는 중입니다...');
+          try {
+            const st = await callHost('wifiDisconnect', {});
+            wifiState.selectedSsid = '';
+            renderWifiModal(st);
+            setStatus('Wi-Fi 연결을 해제했습니다. 유선 이더넷은 그대로 유지됩니다.');
+          } catch (err) {
+            setStatus('Wi-Fi 연결 해제 실패: ' + err.message, 'error');
+          } finally {
+            setWifiBusy(false);
+            if (wifiState.status) renderWifiModal(wifiState.status);
+          }
+        });
+        document.getElementById('wifi-forget-btn').addEventListener('click', async function () {
+          if (wifiState.busy || !wifiState.selectedSsid) return;
+          const nets = (wifiState.status && wifiState.status.networks) || [];
+          const target = nets.find(function (n) { return n.ssid === wifiState.selectedSsid; });
+          const prof = (target && target.profileName) || wifiState.selectedSsid;
+          setWifiBusy(true);
+          try {
+            const st = await callHost('wifiForget', { profileName: prof });
+            renderWifiModal(st);
+            setStatus('저장된 Wi-Fi 프로필 "' + prof + '"을(를) 삭제했습니다.');
+          } catch (err) {
+            setStatus('프로필 삭제 실패: ' + err.message, 'error');
+          } finally {
+            setWifiBusy(false);
+            if (wifiState.status) renderWifiModal(wifiState.status);
+          }
+        });
+        document.getElementById('wifi-connect-form').addEventListener('submit', async function (e) {
+          e.preventDefault();
+          if (wifiState.busy || !wifiState.selectedSsid) return;
+          const ssid = wifiState.selectedSsid;
+          const pw = document.getElementById('wifi-password-input').value;
+          const autoConn = !!document.getElementById('wifi-autoconnect-chk').checked;
+          const nets = (wifiState.status && wifiState.status.networks) || [];
+          const target = nets.find(function (n) { return n.ssid === ssid; });
+          const useSaved = !pw && !!(target && target.hasProfile);
+
+          document.getElementById('wifi-error-alert').hidden = true;
+          setWifiBusy(true, '연결 중...');
+          setStatus('Wi-Fi "' + ssid + '"에 연결하는 중입니다...');
+          let failed = false;
+          try {
+            const st = await callHost('wifiConnect', {
+              ssid: ssid,
+              password: pw,
+              useSavedProfile: useSaved,
+              autoConnect: autoConn
+            });
+            wifiState.selectedSsid = '';
+            renderWifiModal(st);
+            const ipNote = st && st.wifiIp ? (' (IP: ' + st.wifiIp + ')') : '';
+            setStatus('Wi-Fi "' + ssid + '"에 연결했습니다' + ipNote + '.');
+          } catch (err) {
+            failed = true;
+            const errBox = document.getElementById('wifi-error-alert');
+            const errText = document.getElementById('wifi-error-text');
+            const locWrap = document.getElementById('wifi-location-btn-wrap');
+            if (errBox && errText) {
+              errBox.hidden = false;
+              errText.textContent = err.message;
+              if (locWrap) locWrap.hidden = true;
+            }
+            setStatus('Wi-Fi 연결 실패: ' + err.message, 'error');
+          } finally {
+            setWifiBusy(false);
+            if (!failed && wifiState.status) {
+              renderWifiModal(wifiState.status);
+            } else {
+              const submitBtn = document.getElementById('wifi-connect-submit');
+              if (submitBtn) {
+                submitBtn.textContent = (target && target.isConnected)
+                  ? '다시 연결'
+                  : (target && target.hasProfile ? '연결 (저장 프로필)' : '연결');
+              }
+            }
+          }
+        });
+
         // New folder modal
         function closeNewFolderModal() { document.getElementById('newfolder-modal').hidden = true; }
         document.getElementById('newfolder-modal-close').addEventListener('click', closeNewFolderModal);
@@ -8526,6 +9440,7 @@
             closeBackupSettingsModal();
             closePropertiesModal();
             closeSynologyModal();
+            if (!wifiState.busy) closeWifiModal();
             document.getElementById('network-modal').hidden = true;
             document.getElementById('newfolder-modal').hidden = true;
             document.getElementById('newfile-modal').hidden = true;
@@ -8646,6 +9561,7 @@
             loadDirectory('left', active.panes.left.currentPath, true, active, true),
             loadDirectory('right', active.panes.right.currentPath, true, active, true)
           ]);
+          refreshWifiHeaderStatus();
           setStatus('준비됨 · 파일이나 폴더를 끌어서 이동하거나 상단 버튼으로 복사, 이동, 삭제하세요.');
         } catch (err) {
           setStatus('초기화 오류: ' + err.message, 'error');

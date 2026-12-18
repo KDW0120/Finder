@@ -175,6 +175,10 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           </button>
         </div>
         <div class="flex items-center gap-gutter-xs pb-1 shrink-0" role="group" aria-label="창 제어">
+          <button id="btn-wifi" type="button" aria-label="Wi-Fi 연결 관리" title="Wi-Fi 연결됨: DeviceAP_5G (192.168.10.25)" class="inline-flex items-center gap-1.5 h-[26px] px-2.5 mr-1 rounded-full border border-light-primary bg-light-surface-variant text-light-primary hover:bg-light-surface-container-high font-label text-label-sm transition-colors duration-state-change">
+            <span id="icon-wifi" class="material-symbols-outlined text-[15px]" aria-hidden="true">wifi</span>
+            <span id="label-wifi" class="max-w-[120px] truncate">DeviceAP_5G</span>
+          </button>
           <button id="btn-theme" type="button" aria-label="라이트/다크 테마 전환" title="라이트/다크 테마 전환" class="inline-flex items-center justify-center w-8 h-7 rounded-sm text-light-on-surface-variant hover:bg-light-surface-container-high hover:text-light-on-surface transition-colors duration-state-change">
             <span id="icon-theme" class="material-symbols-outlined text-[16px]" aria-hidden="true">dark_mode</span>
           </button>

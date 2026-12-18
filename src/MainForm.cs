@@ -20,6 +20,7 @@ namespace DualPaneFinder
         private WebView2 _webView;
         private readonly FileService _fileService;
         private readonly SynologyService _synologyService;
+        private readonly WifiService _wifiService;
         private readonly JavaScriptSerializer _json;
         private readonly Dictionary<string, CancellationTokenSource> _runningJobs = new Dictionary<string, CancellationTokenSource>();
         private readonly object _opLock = new object();
@@ -82,6 +83,7 @@ namespace DualPaneFinder
         {
             _fileService = new FileService();
             _synologyService = new SynologyService(_fileService);
+            _wifiService = new WifiService();
             _json = new JavaScriptSerializer();
             _json.MaxJsonLength = int.MaxValue;
 
@@ -881,6 +883,51 @@ namespace DualPaneFinder
                 {
                     { "synologyConnections", _synologyService.GetConnectionViewModels() }
                 };
+            }
+
+            if (action == "wifiStatus")
+            {
+                return _wifiService.GetStatus(false, false);
+            }
+
+            if (action == "wifiScan")
+            {
+                bool rescan = GetBool(payload, "rescan", true);
+                return _wifiService.GetStatus(true, rescan);
+            }
+
+            if (action == "wifiConnect")
+            {
+                string ssid = GetString(payload, "ssid");
+                string password = GetString(payload, "password");
+                bool useSaved = GetBool(payload, "useSavedProfile", true);
+                bool autoConnect = GetBool(payload, "autoConnect", false);
+                return _wifiService.Connect(ssid, password, useSaved, autoConnect);
+            }
+
+            if (action == "wifiDisconnect")
+            {
+                return _wifiService.Disconnect();
+            }
+
+            if (action == "wifiForget")
+            {
+                string profileName = GetString(payload, "profileName");
+                return _wifiService.ForgetProfile(profileName);
+            }
+
+            if (action == "openLocationSettings")
+            {
+                try
+                {
+                    System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo
+                    {
+                        FileName = "ms-settings:privacy-location",
+                        UseShellExecute = true
+                    });
+                }
+                catch { }
+                return new Dictionary<string, object> { { "ok", true } };
             }
 
             if (action == "mountIso")

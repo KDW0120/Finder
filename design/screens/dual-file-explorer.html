@@ -175,6 +175,10 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           </button>
         </div>
         <div class="flex items-center gap-gutter-xs pb-1 shrink-0" role="group" aria-label="창 제어">
+          <button id="btn-wifi" type="button" aria-label="Wi-Fi 연결 관리" title="Wi-Fi 연결됨: DeviceAP_5G (192.168.10.25)" class="inline-flex items-center gap-1.5 h-[26px] px-2.5 mr-1 rounded-full border border-light-primary bg-light-surface-variant text-light-primary hover:bg-light-surface-container-high font-label text-label-sm transition-colors duration-state-change">
+            <span id="icon-wifi" class="material-symbols-outlined text-[15px]" aria-hidden="true">wifi</span>
+            <span id="label-wifi" class="max-w-[120px] truncate">DeviceAP_5G</span>
+          </button>
           <button id="btn-theme" type="button" aria-label="라이트/다크 테마 전환" title="라이트/다크 테마 전환" class="inline-flex items-center justify-center w-8 h-7 rounded-sm text-light-on-surface-variant hover:bg-light-surface-container-high hover:text-light-on-surface transition-colors duration-state-change">
             <span id="icon-theme" class="material-symbols-outlined text-[16px]" aria-hidden="true">dark_mode</span>
           </button>
@@ -621,6 +625,165 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
     </div>
 
     <!-- Row Context Menu (Right-click on Folder/File) -->
+
+    <!-- Wi-Fi Connection & Local Device Network Modal -->
+    <div id="wifi-modal" hidden role="dialog" aria-modal="true" aria-labelledby="wifi-modal-title" class="fixed inset-0 z-40 flex items-center justify-center bg-light-on-surface/40 p-gutter-lg">
+      <div class="w-full max-w-[540px] rounded-md border border-light-outline-variant bg-light-surface-container-lowest p-gutter-xl shadow-lg">
+        <div class="flex items-center justify-between gap-gutter-sm mb-gutter-md">
+          <div class="flex items-center gap-gutter-sm">
+            <div class="w-9 h-9 rounded-full bg-light-surface-variant text-light-primary flex items-center justify-center shrink-0">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">wifi</span>
+            </div>
+            <div>
+              <h2 id="wifi-modal-title" data-design-text-token="headline-md" class="font-headline text-headline-md text-light-on-surface">Wi-Fi 연결 (로컬 장비 · NAS 망)</h2>
+              <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">유선 인터넷을 유지한 채 별도 Wi-Fi 망의 로컬 장비·NAS에 연결합니다.</p>
+            </div>
+          </div>
+          <div class="flex items-center gap-1 shrink-0">
+            <button id="wifi-refresh-btn" type="button" title="주변 Wi-Fi 다시 스캔" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded border border-light-outline-variant bg-light-surface-container-low text-light-on-surface hover:bg-light-surface-container font-label text-label-sm transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-[15px]" aria-hidden="true">refresh</span>
+              <span>스캔</span>
+            </button>
+            <button id="wifi-modal-close" type="button" aria-label="닫기" class="inline-flex items-center justify-center w-8 h-8 rounded-sm text-light-on-surface-variant hover:bg-light-surface-container hover:text-light-on-surface transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">close</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Dual Network Status Summary (Ethernet + Wi-Fi) -->
+        <div class="grid grid-cols-2 gap-gutter-sm mb-gutter-md">
+          <div class="px-3 py-2.5 rounded border border-light-primary bg-light-surface-variant/75 flex flex-col gap-0.5 min-w-0">
+            <div class="flex items-center gap-1.5 font-label text-label-sm text-light-on-surface-variant">
+              <span class="material-symbols-outlined text-[14px] text-light-primary" aria-hidden="true">lan</span>
+              <span>유선 (이더넷)</span>
+            </div>
+            <div class="font-label text-label-md text-light-on-surface truncate">연결됨 (이더넷)</div>
+            <div class="font-mono text-mono-sm text-light-on-surface-variant truncate">192.168.0.2 · 192.168.0.0/24</div>
+          </div>
+          <div id="wifi-wlan-card" class="px-3 py-2.5 rounded border border-light-primary bg-light-surface-variant/75 flex flex-col gap-0.5 min-w-0">
+            <div class="flex items-center gap-1.5 font-label text-label-sm text-light-on-surface-variant">
+              <span class="material-symbols-outlined text-[14px] text-light-primary" aria-hidden="true">wifi</span>
+              <span>무선 (Wi-Fi)</span>
+            </div>
+            <div id="wifi-wlan-status" class="font-label text-label-md text-light-on-surface truncate">연결됨 · DeviceAP_5G</div>
+            <div id="wifi-wlan-ip" class="font-mono text-mono-sm text-light-on-surface-variant truncate">192.168.10.25 (GW 192.168.10.1)</div>
+          </div>
+        </div>
+
+        <!-- Connected Wi-Fi Quick Actions -->
+        <div id="wifi-connected-box" class="flex flex-wrap items-center justify-between gap-gutter-sm px-3 py-2.5 mb-gutter-md rounded border border-light-outline-variant bg-light-surface-container-low">
+          <div class="flex flex-col gap-0.5 min-w-0">
+            <strong id="wifi-conn-ssid-text" class="font-label text-label-md text-light-primary">DeviceAP_5G (94%)</strong>
+            <span id="wifi-conn-detail-text" class="font-mono text-mono-sm text-light-on-surface-variant">내 IP: 192.168.10.25 · 게이트웨이: 192.168.10.1 · WPA2-Personal</span>
+          </div>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <button id="wifi-open-gateway-btn" type="button" class="px-2.5 py-1.5 rounded bg-light-primary text-light-on-primary hover:bg-light-primary-container font-label text-label-sm transition-colors duration-state-change">\\192.168.10.1 열기</button>
+            <button id="wifi-open-netmodal-btn" type="button" class="px-2.5 py-1.5 rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface hover:bg-light-surface-container font-label text-label-sm transition-colors duration-state-change">경로 등록</button>
+            <button id="wifi-disconnect-btn" type="button" class="px-2.5 py-1.5 rounded border border-light-error bg-light-error-container text-light-on-error-container hover:bg-light-error hover:text-light-on-error font-label text-label-sm transition-colors duration-state-change">연결 해제</button>
+          </div>
+        </div>
+
+        <!-- Available Wi-Fi Networks List -->
+        <div class="flex items-center justify-between mb-1.5">
+          <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface-variant">주변 Wi-Fi 네트워크</span>
+          <span class="font-body text-body-sm text-light-on-surface-variant">4개</span>
+        </div>
+        <ul id="wifi-network-list" class="mb-gutter-md rounded border border-light-outline-variant bg-light-surface-container-lowest divide-y divide-light-surface-container max-h-[200px] overflow-y-auto">
+          <li data-wifi-ssid="DeviceAP_5G" class="flex items-center justify-between gap-2 px-3 py-2 hover:bg-light-surface-container-low cursor-pointer">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <span class="inline-flex items-end gap-[2px] h-[14px] w-[18px] shrink-0"><span class="w-[3px] h-[4px] rounded-[1px] bg-light-primary"></span><span class="w-[3px] h-[7px] rounded-[1px] bg-light-primary"></span><span class="w-[3px] h-[10px] rounded-[1px] bg-light-primary"></span><span class="w-[3px] h-[14px] rounded-[1px] bg-light-primary"></span></span>
+              <div class="min-w-0">
+                <div class="flex items-center gap-1.5">
+                  <span class="font-label text-label-md text-light-on-surface truncate">DeviceAP_5G</span>
+                  <span class="px-1.5 py-0.5 rounded-full bg-light-primary text-light-on-primary font-label text-[10.5px]">연결됨</span>
+                </div>
+                <div class="font-body text-body-sm text-light-on-surface-variant">WPA2-Personal</div>
+              </div>
+            </div>
+            <div class="flex items-center gap-1.5 font-mono text-mono-sm text-light-on-surface-variant shrink-0">
+              <span class="material-symbols-outlined text-[14px]" aria-hidden="true">lock</span>
+              <span>94%</span>
+            </div>
+          </li>
+          <li data-wifi-ssid="FieldNAS_Direct" class="flex items-center justify-between gap-2 px-3 py-2 bg-light-surface-variant cursor-pointer">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <span class="inline-flex items-end gap-[2px] h-[14px] w-[18px] shrink-0"><span class="w-[3px] h-[4px] rounded-[1px] bg-light-primary"></span><span class="w-[3px] h-[7px] rounded-[1px] bg-light-primary"></span><span class="w-[3px] h-[10px] rounded-[1px] bg-light-primary"></span><span class="w-[3px] h-[14px] rounded-[1px] bg-light-primary"></span></span>
+              <div class="min-w-0">
+                <div class="flex items-center gap-1.5">
+                  <span class="font-label text-label-md text-light-on-surface truncate">FieldNAS_Direct</span>
+                  <span class="px-1.5 py-0.5 rounded-full bg-light-surface-container-high text-light-on-surface-variant font-label text-[10.5px]">저장됨</span>
+                </div>
+                <div class="font-body text-body-sm text-light-on-surface-variant">WPA3-Personal</div>
+              </div>
+            </div>
+            <div class="flex items-center gap-1.5 font-mono text-mono-sm text-light-on-surface-variant shrink-0">
+              <span class="material-symbols-outlined text-[14px]" aria-hidden="true">lock</span>
+              <span>86%</span>
+            </div>
+          </li>
+          <li data-wifi-ssid="CamTransfer_WiFi" class="flex items-center justify-between gap-2 px-3 py-2 hover:bg-light-surface-container-low cursor-pointer">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <span class="inline-flex items-end gap-[2px] h-[14px] w-[18px] shrink-0"><span class="w-[3px] h-[4px] rounded-[1px] bg-light-primary"></span><span class="w-[3px] h-[7px] rounded-[1px] bg-light-primary"></span><span class="w-[3px] h-[10px] rounded-[1px] bg-light-primary"></span><span class="w-[3px] h-[14px] rounded-[1px] bg-light-outline-variant"></span></span>
+              <div class="min-w-0">
+                <div class="flex items-center gap-1.5">
+                  <span class="font-label text-label-md text-light-on-surface truncate">CamTransfer_WiFi</span>
+                </div>
+                <div class="font-body text-body-sm text-light-on-surface-variant">WPA2-Personal</div>
+              </div>
+            </div>
+            <div class="flex items-center gap-1.5 font-mono text-mono-sm text-light-on-surface-variant shrink-0">
+              <span class="material-symbols-outlined text-[14px]" aria-hidden="true">lock</span>
+              <span>72%</span>
+            </div>
+          </li>
+          <li data-wifi-ssid="Studio_Guest_Open" class="flex items-center justify-between gap-2 px-3 py-2 hover:bg-light-surface-container-low cursor-pointer">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <span class="inline-flex items-end gap-[2px] h-[14px] w-[18px] shrink-0"><span class="w-[3px] h-[4px] rounded-[1px] bg-light-primary"></span><span class="w-[3px] h-[7px] rounded-[1px] bg-light-primary"></span><span class="w-[3px] h-[10px] rounded-[1px] bg-light-outline-variant"></span><span class="w-[3px] h-[14px] rounded-[1px] bg-light-outline-variant"></span></span>
+              <div class="min-w-0">
+                <div class="flex items-center gap-1.5">
+                  <span class="font-label text-label-md text-light-on-surface truncate">Studio_Guest_Open</span>
+                </div>
+                <div class="font-body text-body-sm text-light-on-surface-variant">개방형 (비밀번호 없음)</div>
+              </div>
+            </div>
+            <div class="flex items-center gap-1.5 font-mono text-mono-sm text-light-on-surface-variant shrink-0">
+              <span>48%</span>
+            </div>
+          </li>
+        </ul>
+
+        <!-- Selected Network Password & Connect Panel -->
+        <form id="wifi-connect-form" class="p-3 rounded border border-light-outline-variant bg-light-surface-container-low flex flex-col gap-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <span id="wifi-selected-ssid" class="font-label text-label-md text-light-on-surface">FieldNAS_Direct</span>
+            <span class="px-2 py-0.5 rounded-full bg-light-surface-container-high text-light-on-surface-variant font-label text-label-sm">WPA3-Personal</span>
+          </div>
+          <div class="flex flex-col gap-1">
+            <label for="wifi-password-input" class="font-label text-label-sm text-light-on-surface-variant">Wi-Fi 비밀번호</label>
+            <div class="flex items-center gap-1.5">
+              <input id="wifi-password-input" type="password" value="••••••••••" placeholder="저장된 프로필로 바로 연결 (비번 변경 시 입력)" class="flex-1 min-w-0 px-3 py-1.5 rounded border border-light-outline-variant bg-light-surface-container-lowest font-mono text-mono-sm text-light-on-surface focus:border-light-primary focus:ring-light-primary">
+              <button id="wifi-toggle-pw" type="button" title="비밀번호 표시/숨김" class="inline-flex items-center justify-center px-2.5 py-1.5 rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface-variant hover:bg-light-surface-container">
+                <span class="material-symbols-outlined text-[16px]" aria-hidden="true">visibility</span>
+              </button>
+            </div>
+          </div>
+          <div class="flex items-center justify-between gap-2 flex-wrap">
+            <label class="inline-flex items-center gap-1.5 font-body text-body-sm text-light-on-surface-variant cursor-pointer">
+              <input type="checkbox" class="rounded-sm border-light-outline text-light-primary focus:ring-light-primary">
+              <span>다음부터 자동 연결 허용 (권장: 해제)</span>
+            </label>
+            <button type="button" class="px-2 py-1 rounded-sm bg-light-error-container text-light-on-error-container hover:bg-light-error hover:text-light-on-error font-label text-label-sm">저장 프로필 삭제</button>
+          </div>
+          <div class="flex items-center justify-end gap-gutter-sm pt-1">
+            <button id="wifi-connect-cancel" type="button" class="px-3 py-1.5 rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface hover:bg-light-surface-container font-label text-label-md">선택 취소</button>
+            <button type="submit" class="inline-flex items-center gap-1 px-4 py-1.5 rounded bg-light-primary text-light-on-primary hover:bg-light-primary-container font-label text-label-md">
+              <span class="material-symbols-outlined text-[16px]" aria-hidden="true">wifi</span>
+              <span>연결</span>
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
 
     <!-- Backup Settings Modal (Hidden by default) -->
     <div id="backup-settings-modal" hidden role="dialog" aria-modal="true" aria-labelledby="backup-modal-title" class="fixed inset-0 z-40 flex items-center justify-center bg-light-on-surface/40 p-gutter-lg">
@@ -2391,6 +2554,24 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       });
 
 
+      const btnWifi = document.getElementById('btn-wifi');
+      const wifiModalEl = document.getElementById('wifi-modal');
+      const wifiCloseBtn = document.getElementById('wifi-modal-close');
+      if (btnWifi && wifiModalEl) {
+        btnWifi.addEventListener('click', function () {
+          wifiModalEl.hidden = false;
+        });
+      }
+      if (wifiCloseBtn && wifiModalEl) {
+        wifiCloseBtn.addEventListener('click', function () {
+          wifiModalEl.hidden = true;
+        });
+      }
+      if (wifiModalEl) {
+        wifiModalEl.addEventListener('click', function (e) {
+          if (e.target === wifiModalEl) wifiModalEl.hidden = true;
+        });
+      }
       const btnTheme = document.getElementById('btn-theme');
       const iconTheme = document.getElementById('icon-theme');
       if (btnTheme) {
