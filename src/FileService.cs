@@ -364,7 +364,7 @@ namespace DualPaneFinder
             if (!string.IsNullOrWhiteSpace(saved))
             {
                 string norm = NormalizePath(saved);
-                if (norm.StartsWith("\\\\") || Directory.Exists(norm))
+                if (IsThisPcPath(norm) || norm.StartsWith("\\\\") || Directory.Exists(norm))
                 {
                     return norm;
                 }

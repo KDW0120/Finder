@@ -4765,8 +4765,9 @@
           const btn = document.getElementById('home-' + k);
           if (!btn) return;
           const full = getPaneHomePath(k);
-          btn.title = '홈으로 이동 (' + full + ')';
-          btn.setAttribute('aria-label', (k === 'left' ? '왼쪽' : '오른쪽') + ' 패널 홈 위치로 이동 (' + full + ')');
+          const displayLabel = isThisPcPath(full) ? '내 PC' : full;
+          btn.title = '홈으로 이동 (' + displayLabel + ')';
+          btn.setAttribute('aria-label', (k === 'left' ? '왼쪽' : '오른쪽') + ' 패널 홈 위치로 이동 (' + displayLabel + ')');
         });
       }
 
@@ -4919,7 +4920,8 @@
             state.homePaths[paneKey] = targetPath;
           }
           updateHomeButtons();
-          setStatus((paneKey === 'left' ? '왼쪽' : '오른쪽') + ' 패널 홈 위치를 "' + targetPath + '"(으)로 지정했습니다.');
+          const displayHome = isThisPcPath(targetPath) ? '내 PC' : targetPath;
+          setStatus((paneKey === 'left' ? '왼쪽' : '오른쪽') + ' 패널 홈 위치를 "' + displayHome + '"(으)로 지정했습니다.');
         } catch (err) {
           setStatus('홈 위치 저장 실패: ' + err.message, 'error');
         }
@@ -8524,11 +8526,19 @@
             onClick: function () { openPropertiesModal(paneKey, item); }
           });
         } else if (!item && inThisPc) {
+          const isCurHome = isFolderHome(paneKey, THIS_PC_PATH);
           entries.push({
             icon: 'refresh',
             label: '새로고침',
             kbd: 'F5',
             onClick: function () { refreshBoth(false); }
+          });
+          entries.push({ sep: true });
+          entries.push({
+            icon: 'home',
+            iconCls: 'color-primary',
+            label: isCurHome ? '현재 홈 위치 (지정됨)' : '현재 폴더를 홈으로 지정',
+            onClick: function () { setPaneHomePath(paneKey, THIS_PC_PATH); }
           });
         } else if (item) {
           entries.push({
@@ -8881,7 +8891,8 @@
             if (!target) return;
             state.activePane = paneKey;
             loadDirectory(paneKey, target, true).then(function () {
-              setStatus((paneKey === 'left' ? '왼쪽' : '오른쪽') + ' 패널 홈 위치(' + target + ')로 이동했습니다.');
+              const displayTarget = isThisPcPath(target) ? '내 PC' : target;
+              setStatus((paneKey === 'left' ? '왼쪽' : '오른쪽') + ' 패널 홈 위치(' + displayTarget + ')로 이동했습니다.');
             });
           });
 
